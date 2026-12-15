@@ -38,6 +38,32 @@ export const reportRealtimeConnectFailure = async (input: {
   await logError("client", "realtime connect failed", { ...input });
 };
 
+// VOICE-2 -- a Realtime `error` event, recorded as a row in `events`.
+//
+// The controller had no branch for these, so a rejected response.create (the
+// server allows one active response, and the controller sends its own as well
+// as the server's auto-response) was silent: the question just never spoke.
+// A server action for the same reason as reportRealtimeConnectFailure above.
+//
+// Bounded here as well as on the client: this is callable by anyone, and what
+// it writes lands in a jsonb column.
+export const reportRealtimeError = async (input: {
+  run_id: string | null;
+  code: string;
+  message: string;
+  phase: string;
+  wrap_detour_active: boolean;
+}): Promise<void> => {
+  await track("voice_realtime_error", {
+    run_id: input.run_id,
+    job_id: input.run_id,
+    code: String(input.code).slice(0, 100),
+    message: String(input.message).slice(0, 300),
+    phase: String(input.phase).slice(0, 40),
+    wrap_detour_active: Boolean(input.wrap_detour_active),
+  });
+};
+
 // Reports a render-phase crash from any of the three error boundaries (global,
 // route, or voice-intake). Called fire-and-forget from error boundary useEffect
 // hooks so a failed report never blocks rendering.

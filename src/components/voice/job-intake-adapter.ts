@@ -14,6 +14,11 @@ export type IntakeSession = {
   // aggregate, so there is deliberately no identifier to carry.
   sessionKey: string | null;
   clientSecret: string;
+  /**
+   * VOICE-0: which intake path the account runs. Omitted (guest) means "v1".
+   * v2 is currently an exact copy of v1; later tickets change only that path.
+   */
+  variant?: "v1" | "v2";
 };
 
 export type IntakeCompletion = {
@@ -23,6 +28,8 @@ export type IntakeCompletion = {
   conversationTurns: TranscriptTurn[];
   wrapReason: WrapReason;
   questionsAsked: number;
+  /** Every response.done, spoken or not -- see is-spoken-response.ts. */
+  responsesTotal: number;
   requiredSlotsAsked: ChecklistQuestionId[];
   unaskedRequired: ChecklistQuestionId[];
   customerNameAsked: boolean;

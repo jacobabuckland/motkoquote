@@ -135,9 +135,18 @@ const startLiveCall = async () => {
   });
 };
 
+// Motko speaks. A SPOKEN response, because the detour no longer counts a bare
+// response.done as its ask having been heard (VOICE-3): a detour that ends on
+// contractor turns alone can end before Motko has said a word, which is how
+// session 776fcf56 drafted without asking for the name.
 const assistantTurn = async () => {
   await act(async () => {
-    channel.onmessage?.({ data: JSON.stringify({ type: "response.done" }) });
+    channel.onmessage?.({ data: JSON.stringify({ type: "response.created" }) });
+  });
+  await act(async () => {
+    channel.onmessage?.({
+      data: JSON.stringify({ type: "response.done", response: { output: [{ type: "message" }] } }),
+    });
   });
 };
 
@@ -196,6 +205,7 @@ describe("the contractor gets to answer the wrap-up question", () => {
     await startLiveCall();
     await contractorSays("Reskimming a bathroom, three by four metres.");
     await finishAndDetour();
+    await assistantTurn(); // the compact ask is heard
 
     await contractorSays("Two hundred a day, just me.");
     await settle();
@@ -205,6 +215,7 @@ describe("the contractor gets to answer the wrap-up question", () => {
     await settle();
     expect(completions).toHaveLength(0);
 
+    await assistantTurn(); // and so is the name-only retry
     await contractorSays("I'll give you the name later.");
     await settle();
     expect(completions).toHaveLength(1);

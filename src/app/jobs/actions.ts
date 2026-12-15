@@ -10,6 +10,7 @@ import {
 import { extractStatedQuantities } from "@/lib/voice/stated-quantities";
 import { contractorSaid } from "@/lib/voice/contractor-said";
 import { parseDeposit } from "@/lib/quote-deposit";
+import { reportablePricingMismatches } from "@/lib/fixed-price-flags";
 import { extractPricingDeferrals } from "@/lib/voice/pricing-deferrals";
 import { createRealtimeClientSecret, type RealtimeToolDef } from "@/lib/realtime";
 import {
@@ -112,9 +113,37 @@ const REALTIME_TOOLS: RealtimeToolDef[] = [
   ...ACCOUNT_REALTIME_TOOLS,
 ];
 
+export type VoiceVariant = "v1" | "v2";
+
 export type RealtimeSessionResult = {
   jobId: string;
   clientSecret: string;
+  /** VOICE-0: which intake path this account runs. "v1" unless flagged on. */
+  variant: VoiceVariant;
+};
+
+// VOICE-0. A separate, tolerant read rather than another column on the
+// contractor select: this runs on the path to the first spoken word, and a
+// merge that lands before the migration is applied must mean "flag off", not
+// "every voice session fails". An error or a missing column is v1.
+const readVoiceVariant = async (
+  supabase: Awaited<ReturnType<typeof import("@/lib/supabase/server").createClient>>,
+  contractorId: string,
+): Promise<VoiceVariant> => {
+  try {
+    const { data, error } = await supabase
+      .from("contractors")
+      .select("voice_v2")
+      .eq("id", contractorId)
+      .maybeSingle();
+    if (error) {
+      console.warn("[voice] could not read voice_v2; using v1", error.message);
+      return "v1";
+    }
+    return (data as { voice_v2?: boolean | null } | null)?.voice_v2 === true ? "v2" : "v1";
+  } catch {
+    return "v1";
+  }
 };
 
 const createRealtimeSessionSchema = z.object({
@@ -275,7 +304,8 @@ export const createRealtimeSession = async (
   // session followable across stages, and a retry sharing its original id,
   // since redraftJob reuses the same job — and a column that adds nothing the
   // contract needs is a manual production migration for no gain.
-  await track("voice_session_started", { run_id: jobId, job_id: jobId });
+  const variant = await readVoiceVariant(supabase, contractor.id);
+  await track("voice_session_started", { run_id: jobId, job_id: jobId, variant });
 
   const instructions = buildJobIntakeInstructions({
     firstName: contractor.first_name,
@@ -290,7 +320,7 @@ export const createRealtimeSession = async (
 
   const clientSecret = await createRealtimeClientSecret({ instructions, tools: REALTIME_TOOLS });
 
-  return { jobId, clientSecret };
+  return { jobId, clientSecret, variant };
 };
 
 // Typed-quote fallback for when the voice intake can't run (microphone denied,
@@ -472,6 +502,9 @@ const completeSowSchema = z.object({
     .enum(["slots", "user", "cap_questions", "cap_time", "manual"])
     .optional(),
   questionsAsked: z.number().int().nonnegative().optional(),
+  // Every response.done, spoken or not, beside questionsAsked (which counts only
+  // spoken ones), so the two can be compared on the same call.
+  responsesTotal: z.number().int().nonnegative().optional(),
   // Which required slots (crew/duration/materials_supply) the client actually
   // put to the contractor during the call — used to log slot coverage
   // alongside voice_session_completed. Optional, so the manual/typed
@@ -503,6 +536,7 @@ export const completeSowConversation = async (
     conversationTurns,
     wrapReason,
     questionsAsked,
+    responsesTotal,
     requiredSlotsAsked,
     unaskedRequired,
     customerNameAsked,
@@ -764,7 +798,9 @@ export const completeSowConversation = async (
       statedQuantities,
     );
 
-    for (const mismatch of mismatches) {
+    // Not for a price the model proposed on a line a fixed price replaces: see
+    // reportablePricingMismatches.
+    for (const mismatch of reportablePricingMismatches(mismatches, sowState, compiledItems)) {
       await track("pricing_mismatch", {
         kind: mismatch.kind,
         reason: mismatch.reason,
@@ -975,6 +1011,7 @@ export const completeSowConversation = async (
       job_id: job.id,
       wrap_reason: wrapReason,
       questions_asked: questionsAsked ?? null,
+      responses_total: responsesTotal ?? null,
       required_slots_asked: coverage.asked,
       required_slots_answered: coverage.answered,
       required_slots_unknown: coverage.unknown,

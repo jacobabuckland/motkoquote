@@ -192,6 +192,19 @@ const contractorSays = async (transcript: string) => {
 const sentPayloads = () =>
   channel.send.mock.calls.map((call) => String(call[0])).join("\n");
 
+/** Motko speaks: a response is created and finishes with a message. */
+const motkoSpeaks = async () => {
+  await act(async () => {
+    channel.onmessage?.({ data: JSON.stringify({ type: "response.created" }) });
+  });
+  await act(async () => {
+    channel.onmessage?.({
+      data: JSON.stringify({ type: "response.done", response: { output: [{ type: "message" }] } }),
+    });
+  });
+  await settle();
+};
+
 /** How many sends mention the name question. The compact ask is the first. */
 const nameAsks = () =>
   channel.send.mock.calls.filter((call) =>
@@ -206,7 +219,14 @@ const nameAsks = () =>
 const wrapWithoutGivingTheName = async (after: SowState = NO_NAME) => {
   await startLiveCall(adapterReturning([after]));
   await modelCalls("update_sow", { job_type: "plastering" });
-  await modelCalls("finish_job");
+  // wrap_up, not finish_job. finish_job in the description phase now asks the
+  // name EARLY, as the first follow-up (VOICE-3), so the compact wrap-up ask this
+  // file is about is reached through the route a cap or wrap_up takes.
+  await modelCalls("wrap_up");
+  // The compact ask has to be HEARD before the contractor's replies are replies
+  // to it. A detour used to end on contractor turns alone, even if Motko never
+  // said the ask -- which is how 776fcf56 drafted without asking.
+  await motkoSpeaks();
   await contractorSays("Nothing agreed, no.");
   await contractorSays("That's everything, thanks.");
 };
@@ -239,6 +259,7 @@ describe("a wrap whose compact ask got half an answer", () => {
 
   it("does not ask a third time", async () => {
     await wrapWithoutGivingTheName();
+    await motkoSpeaks(); // the name-only retry is heard
     // Two more turns, still no name. The bound is a bound.
     await contractorSays("I'll get it to you later.");
     await contractorSays("Yeah, that's me done.");
@@ -248,6 +269,7 @@ describe("a wrap whose compact ask got half an answer", () => {
 
   it("still drafts, rather than holding the call open for a name", async () => {
     await wrapWithoutGivingTheName();
+    await motkoSpeaks(); // the name-only retry is heard
     await contractorSays("I'll get it to you later.");
     await contractorSays("Yeah, that's me done.");
 

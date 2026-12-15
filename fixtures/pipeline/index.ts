@@ -7,3 +7,4 @@
 export * as scenario1 from "./scenario-1";
 export * as scenario2 from "./scenario-2";
 export * as scenario3 from "./scenario-3";
+export * as scenario4 from "./scenario-4";

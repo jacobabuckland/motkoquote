@@ -32,8 +32,8 @@ export default function NewJobPage() {
       "Your job and everything you said are saved. Try pricing it again, or come back to it later.",
 
     startSession: async () => {
-      const { jobId, clientSecret } = await createRealtimeSession();
-      return { sessionKey: jobId, clientSecret };
+      const { jobId, clientSecret, variant } = await createRealtimeSession();
+      return { sessionKey: jobId, clientSecret, variant };
     },
 
     persistDelta: async ({ sessionKey, delta }) => {
@@ -47,8 +47,10 @@ export default function NewJobPage() {
       conversationTurns,
       wrapReason,
       questionsAsked,
+      responsesTotal,
       requiredSlotsAsked,
       unaskedRequired,
+      customerNameAsked,
     }) => {
       const jobId = sessionKey!;
       await completeSowConversation({
@@ -57,8 +59,16 @@ export default function NewJobPage() {
         conversationTurns,
         wrapReason,
         questionsAsked,
+        responsesTotal,
         requiredSlotsAsked,
         unaskedRequired,
+        // Forwarded, which it never was. The adapter type carried it and the
+        // server action accepted it, but this destructure dropped it, so
+        // `customer_name_asked` on voice_session_completed was false on every
+        // one of 167 calls, 22 of which captured a name regardless. Production
+        // evidence that the name was not asked is only worth anything if the
+        // field can say it was.
+        customerNameAsked,
       });
       router.push(`/jobs/${jobId}`);
     },
