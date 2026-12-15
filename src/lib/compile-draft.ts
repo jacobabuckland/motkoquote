@@ -374,6 +374,22 @@ export const unattachedStatedPriceFlag = (amount: number, span: string): string 
   `${UNATTACHED_STATED_PRICE_PREFIX}you said £${amount.toFixed(2)} — "${span}" — ` +
   `but it isn't on any line of this quote. Put it on the right line before sending.`;
 
+/**
+ * The amount an unattachedStatedPriceFlag names, in pounds -- or null when `flag`
+ * is not one.
+ *
+ * Lives beside its producer so the two cannot drift: both read the same prefix
+ * and the same `£x.xx` rendering, and a test builds a flag with the producer and
+ * reads it back. Needed by the fixed-price collapse (fixed-price-flags.ts), which
+ * has to tell "you said £600" on a job whose fixed price IS £600 -- attached, to
+ * the works line -- from a stated figure that really reached nothing.
+ */
+export const unattachedStatedPriceAmount = (flag: string): number | null => {
+  if (!flag.startsWith(UNATTACHED_STATED_PRICE_PREFIX)) return null;
+  const match = /^you said £(\d+\.\d{2})(?!\d)/.exec(flag.slice(UNATTACHED_STATED_PRICE_PREFIX.length));
+  return match ? Number(match[1]) : null;
+};
+
 export const CAPPED_LINE_PREFIX = "Capped: ";
 
 /**
@@ -557,6 +573,21 @@ export const unconfirmedEstimateFlag = (
   `${UNCONFIRMED_ESTIMATE_PREFIX}"${description}" is on the quote with no price, because ` +
   `nothing you have confirmed says what it costs. We would have guessed £${estimate.toFixed(2)} ` +
   `per ${unit} — that is our figure, not yours, so it is not charged. Enter what you charge.`;
+
+/**
+ * The line an unconfirmedEstimateFlag is about, or null when `flag` is not one.
+ *
+ * Cut at the producer's own closing phrase rather than at the next quote mark,
+ * because a description may itself contain one. Beside the producer for the same
+ * reason as unattachedStatedPriceAmount above.
+ */
+export const unconfirmedEstimateSubject = (flag: string): string | null => {
+  const opening = `${UNCONFIRMED_ESTIMATE_PREFIX}"`;
+  if (!flag.startsWith(opening)) return null;
+  const rest = flag.slice(opening.length);
+  const end = rest.indexOf('" is on the quote with no price');
+  return end === -1 ? null : rest.slice(0, end);
+};
 
 export const STATED_QUANTITY_PREFIX = "Quantity from what you said: ";
 

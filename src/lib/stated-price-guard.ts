@@ -2,6 +2,7 @@ import { definedWorksLines, isProvisional } from "@/lib/quote-lines";
 import { FIXED_PRICE_ABSORBED_PREFIX, absorbedByFixedPrice } from "@/lib/pricing-mode";
 import { lineItemTotal, sumLines } from "@/lib/quote-math";
 import { samePrice } from "@/lib/money-compare";
+import { withoutFlagsForAbsorbedLines } from "@/lib/fixed-price-flags";
 import type { LineItem } from "@/lib/schemas/job";
 import type { SowState } from "@/lib/schemas/sow";
 
@@ -526,7 +527,14 @@ export const withStatedPriceFlag = (
    */
   calculatedLineItems?: LineItem[] | null,
 ): string[] => {
-  const kept = (flags ?? []).filter((flag) => !isReconciliationFlag(flag));
+  const stillRaised = (flags ?? []).filter((flag) => !isReconciliationFlag(flag));
+  // Flags about lines a fixed price has collapsed away go with the lines. Only
+  // possible when the caller has the breakdown, for the same reason as the
+  // absorbed flag below: the lines that were replaced exist only there. See
+  // fixed-price-flags.ts.
+  const kept = calculatedLineItems
+    ? withoutFlagsForAbsorbedLines(stillRaised, sow, lineItems, calculatedLineItems)
+    : stillRaised;
   const mismatch = reconcileStatedPrice(sow, lineItems);
   const absorbed = calculatedLineItems
     // No cast. It used to read `sow as Pick<SowState, "pricing">`, which erased

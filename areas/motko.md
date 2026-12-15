@@ -7365,3 +7365,47 @@ error gives the same safety visibly.
 Ticket: VOICE-2
 Reversible: yes
 Precedent: yes
+
+## 2026-12-15 — On a fixed-price job, flags about collapsed lines go with the lines
+Decision: `withStatedPriceFlag` (the one choke point every draft, redraft, mode
+switch and save passes through) drops three kinds of flag when the job is priced
+as one fixed amount and the breakdown is available: "Not on any line" for an
+amount equal to the fixed price; "Not priced: <line>" for a line the collapse
+replaced; and a per-line note "<line>: ..." for a replaced line. The two
+send-blocking flags are then re-derived from the lines that remain. Provisional
+sums, a stated figure that is NOT the fixed price, the fixed-price-is-under-the-
+priced-work flag, customer details, and the model's free-text job-level notes all
+stay. `pricing_mismatch` is not reported for a price on a replaced line.
+Rationale: session 776fcf56 showed twelve warnings on a quote with one priced
+line. The compiler raises its warnings against the itemised draft and nothing
+re-derived them after applyPricingMode collapsed it. One of the twelve was RIGHT
+(a GBP 600 fixed price against GBP 1,200 from the contractor's own day rate for
+the same three days), so a blanket "no warnings on a fixed job" fix was rejected.
+Not done: the drafting prompt is not told to stop emitting priced materials on a
+fixed job. Changing it orphans the pipeline recordings (scripts/check-pipeline-
+fixtures.sh fails the pull request) and re-recording needs a live key; and a
+prompt change is measurable, not guaranteed. The compile boundary makes those
+prices inert instead.
+Consequence accepted: the per-line explanatory flags are dropped from stored
+contractor_flags_json at draft time. Switching the job back to itemised later
+re-derives the blocking flag from the restored lines but does not bring the
+explanatory ones back.
+Ticket: QUOTE-1 (brief of 15 Dec)
+Reversible: yes
+Precedent: yes — the principle the pricing-mode switch has stated since 3 Sep
+("a flag raised against a line that no longer exists must go with it"), applied
+to the first draft, which never went through the switch
+
+## 2026-12-15 — A pipeline fixture with no recordings is reconstructed, labelled, and checked against its source
+Decision: fixtures/pipeline/scenario-4.ts reproduces a production session without
+a model call, from the real quote row, and is labelled RECONSTRUCTED, NOT RECORDED.
+It runs only the deterministic stages (tests/helpers/pipeline-deterministic.ts)
+and asserts its own REPRODUCTION (production's flags 1-10 in order, mismatch
+values 250/100/150, GBP 720) before it asserts the fix.
+Rationale: recording needs a live ANTHROPIC_API_KEY. A reconstruction that is not
+checked against what it reconstructs proves only that the author can reproduce
+their own assumptions. Run in both the pipeline project and `npm test`, because
+npm test excludes tests/pipeline and CI gates that project only for staleness.
+Ticket: QUOTE-1
+Reversible: yes
+Precedent: yes

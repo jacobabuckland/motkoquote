@@ -10,6 +10,7 @@ import {
 import { extractStatedQuantities } from "@/lib/voice/stated-quantities";
 import { contractorSaid } from "@/lib/voice/contractor-said";
 import { parseDeposit } from "@/lib/quote-deposit";
+import { reportablePricingMismatches } from "@/lib/fixed-price-flags";
 import { extractPricingDeferrals } from "@/lib/voice/pricing-deferrals";
 import { createRealtimeClientSecret, type RealtimeToolDef } from "@/lib/realtime";
 import {
@@ -768,7 +769,9 @@ export const completeSowConversation = async (
       statedQuantities,
     );
 
-    for (const mismatch of mismatches) {
+    // Not for a price the model proposed on a line a fixed price replaces: see
+    // reportablePricingMismatches.
+    for (const mismatch of reportablePricingMismatches(mismatches, sowState, compiledItems)) {
       await track("pricing_mismatch", {
         kind: mismatch.kind,
         reason: mismatch.reason,
