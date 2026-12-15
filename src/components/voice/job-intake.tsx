@@ -5,7 +5,7 @@ import {
   classifyRealtimeConnectFailure,
   realtimeConnectFailureContext,
 } from "@/lib/realtime-connect-failure";
-import { reportRealtimeConnectFailure } from "@/app/actions";
+import { reportRealtimeConnectFailure, reportRealtimeError } from "@/app/actions";
 import type { JobIntakeAdapter } from "@/components/voice/job-intake-adapter";
 import {
   EMPTY_SOW_STATE,
@@ -86,6 +86,11 @@ const WRAP_DETOUR_TIMEOUT_MS = 15_000;
 // contractor who says nothing at all, and it is short because the alternative
 // is a wrap that appears to hang.
 const WRAP_DEFER_TIMEOUT_MS = 7_000;
+
+// Realtime `error` events recorded per call. A misbehaving session can emit one
+// per frame; each is still written to the console ring buffer, but only this many
+// become rows in `events`, so one bad call cannot flood the table.
+const MAX_REALTIME_ERROR_EVENTS = 10;
 
 // How long the mic has to sit below the speech threshold, after speech has
 // happened, before we treat the contractor as "done talking for now" and
@@ -252,6 +257,34 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // Every response.done, spoken or not. Reported beside questionsAsked, never
   // compared against a cap: it exists so the gap between the two is visible.
   const responsesTotalRef = useRef(0);
+
+  // ONE OWNER OF response.create.
+  //
+  // The server auto-creates a response after every contractor turn
+  // (turn_detection.create_response is not set), and the controller sends its
+  // own response.create too: after a tool ack, for a follow-up question, for a
+  // wrap detour. The Realtime API allows ONE active response, so whichever
+  // arrived second was rejected with an `error` event -- which this handler had
+  // no branch for, so the rejection was silent and the question, or the whole
+  // wrap-up ask, simply never spoke. sendResponse reported success regardless.
+  //
+  // `active` is the server's truth: response.created -> response.done. A request
+  // made while one is running waits in the queue and goes out on the next
+  // response.done, one per response.
+  //
+  // Requests made in the SAME tick are collected before anything is sent (see
+  // sendResponse): the update_sow path sends a bare "carry on" and then, on the
+  // fifth tool call, an instructed follow-up question, back to back. Sent
+  // immediately the second is the one the server rejects, and it is the one that
+  // carries the question.
+  const responseActiveRef = useRef(false);
+  const responseQueueRef = useRef<{ instructions?: string }[]>([]);
+  // Tool calls handed to handleToolCall that have not yet had their output sent.
+  // A response.create made before a function call's output is in the
+  // conversation is made against a dangling call, so nothing is pumped while any
+  // is outstanding. See handleToolCall.
+  const toolCallsPendingRef = useRef(0);
+  const realtimeErrorsReportedRef = useRef(0);
   const userDoneRef = useRef(false);
   // Held so retry() can re-draft with the same reason after a network blip.
   const wrapReasonRef = useRef<WrapReason>("slots");
@@ -509,6 +542,10 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
       clearTimeout(wrapDetourTimerRef.current);
       wrapDetourTimerRef.current = null;
     }
+    // Nothing queued survives the call it was queued in.
+    responseQueueRef.current = [];
+    responseActiveRef.current = false;
+    toolCallsPendingRef.current = 0;
     // A wrap held behind an unanswered question, on a call that is now over.
     // Its backstop guards endedRef too, but a timer left running on a torn-down
     // call is how a stale one fires into the next.
@@ -985,7 +1022,31 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
       elapsedMs: sessionStartedAtRef.current ? Date.now() - sessionStartedAtRef.current : 0,
     });
 
+  // A tool call is "pending" from the moment its arguments arrive until its
+  // handler has finished, which is after the function_call_output ack went out.
+  //
+  // WHY THE QUEUE HAS TO KNOW. response.done releases a queued request at once,
+  // but the ack for the tool call that response contained is only sent after
+  // `await adapter.persistDelta(...)`, a network write. Without this, a request
+  // queued during the response goes out in that gap: a new response made against
+  // a function call that has no output yet. Before the queue existed the ack
+  // always came first, because nothing else was sending.
+  //
+  // finally{}, not just the happy path: a handler that throws or returns early
+  // must still release the hold, or no response would ever be created again.
   const handleToolCall = async (name: string, callId: string, argsJson: string) => {
+    toolCallsPendingRef.current += 1;
+    try {
+      await handleToolCallBody(name, callId, argsJson);
+    } finally {
+      // Clamped: cleanup() resets the count when a call ends, and a handler that
+      // finishes afterwards must not drive it negative and undercount the next.
+      toolCallsPendingRef.current = Math.max(0, toolCallsPendingRef.current - 1);
+      queueMicrotask(() => pumpResponses(dcRef.current));
+    }
+  };
+
+  const handleToolCallBody = async (name: string, callId: string, argsJson: string) => {
     const sessionKey = sessionKeyRef.current;
     const dc = dcRef.current;
     // A guest has no session key on purpose — only the account intake needs one
@@ -1145,15 +1206,47 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // is not open silently swallowed the ask before, which mattered for the wrap
   // detour: it would mark the slots asked, wait out the whole backstop, and
   // conclude — having never put anything to the contractor.
+  //
+  // "Went out" now includes "queued behind a response that is still running":
+  // true means the request WILL be delivered, not that it has been spoken. A
+  // request coalesced into one already queued also counts, since something is
+  // coming that will answer it.
   const sendResponse = (dc: RTCDataChannel, instructions?: string): boolean => {
     if (dc.readyState !== "open") return false;
+
+    const queue = responseQueueRef.current;
+    if (instructions) {
+      // An instructed request supersedes a bare "carry on": the bare one would
+      // only produce a second, unscripted turn ahead of it.
+      responseQueueRef.current = queue.filter((request) => request.instructions);
+      responseQueueRef.current.push({ instructions });
+    } else if (queue.length === 0) {
+      queue.push({});
+    }
+    // else: a bare request behind anything already queued is redundant -- every
+    // tool ack in one turn would otherwise queue its own back-to-back response.
+
+    // Deferred a microtask so everything requested in this tick is in the queue
+    // before the first one is chosen. See responseActiveRef.
+    queueMicrotask(() => pumpResponses(dc));
+    return true;
+  };
+
+  // Sends the head of the queue if no response is running, and nothing
+  // otherwise. The ONLY place a response.create is written to the channel, and it
+  // writes at most one: the next goes out on the next response.done.
+  const pumpResponses = (dc: RTCDataChannel | null) => {
+    if (!dc || dc.readyState !== "open") return;
+    if (responseActiveRef.current) return;
+    if (toolCallsPendingRef.current > 0) return;
+    const next = responseQueueRef.current.shift();
+    if (!next) return;
     dc.send(
       JSON.stringify({
         type: "response.create",
-        ...(instructions ? { response: { instructions } } : {}),
+        ...(next.instructions ? { response: { instructions: next.instructions } } : {}),
       }),
     );
-    return true;
   };
 
   // Auto-scroll the transcript when new text arrives, unless user has scrolled up
@@ -1201,6 +1294,10 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
     transcriptRef.current = [];
     conversationTurnsRef.current = [];
     wrapIncompleteSlotsRef.current = [];
+    responseQueueRef.current = [];
+    responseActiveRef.current = false;
+    toolCallsPendingRef.current = 0;
+    realtimeErrorsReportedRef.current = 0;
     setIsAutoScrollEnabled(true);
   }, [attempt]);
 
@@ -1284,6 +1381,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             name?: string;
             arguments?: string;
             transcript?: string;
+            error?: { code?: unknown; type?: unknown; message?: unknown };
           };
           try {
             data = JSON.parse(event.data);
@@ -1305,7 +1403,33 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             // "Hearing you…" indicator had nothing to turn it off, which is
             // half of why it was driven off the level instead (#386).
             setSpeechActive(false);
+          } else if (data.type === "error") {
+            // A Realtime error used to fall through every branch and vanish,
+            // which is how a rejected response.create looked identical to one
+            // that worked. Console first (the client-log ring buffer wraps it,
+            // so a tester's report carries it), then one `events` row.
+            const code =
+              typeof data.error?.code === "string" && data.error.code
+                ? data.error.code
+                : typeof data.error?.type === "string" && data.error.type
+                  ? data.error.type
+                  : "unknown";
+            const message = typeof data.error?.message === "string" ? data.error.message : "";
+            console.warn("[realtime] error", code, message);
+            if (realtimeErrorsReportedRef.current < MAX_REALTIME_ERROR_EVENTS) {
+              realtimeErrorsReportedRef.current += 1;
+              void reportRealtimeError({
+                run_id: sessionKeyRef.current,
+                code,
+                message,
+                phase: phaseRef.current,
+                wrap_detour_active: wrapDetourActiveRef.current,
+              }).catch(() => {});
+            }
           } else if (data.type === "response.created") {
+            // The server's own marker that a response is running -- ours or its
+            // auto-response. From here until response.done, requests queue.
+            responseActiveRef.current = true;
             if (callStateRef.current !== "finishing") {
               fireWorkingCue();
               updateCallState("thinking");
@@ -1430,6 +1554,11 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             // two can be compared on the same call.
             responsesTotalRef.current += 1;
             if (isSpokenResponse(data)) questionsAskedRef.current += 1;
+            // Whatever was running has finished: the next queued request, if
+            // any, may go. Cleared HERE so a cap that ends the call below sees
+            // a clean slate, and pumped AFTER the cap logic so it never speaks
+            // into a call that logic just ended.
+            responseActiveRef.current = false;
             if (wrapDetourActiveRef.current && !endedRef.current) {
               // The channel is alive, so push the inactivity backstop out rather
               // than firing it mid-conversation.
@@ -1463,6 +1592,8 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
                 return;
               }
             }
+            if (!endedRef.current) pumpResponses(dcRef.current);
+
             // response.done means the model finished GENERATING. On the
             // instrumented run it landed at +724ms while the speaker played on
             // until +3213ms. Flipping to "listening" here is what opened the
