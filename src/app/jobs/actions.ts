@@ -472,6 +472,9 @@ const completeSowSchema = z.object({
     .enum(["slots", "user", "cap_questions", "cap_time", "manual"])
     .optional(),
   questionsAsked: z.number().int().nonnegative().optional(),
+  // Every response.done, spoken or not, beside questionsAsked (which counts only
+  // spoken ones), so the two can be compared on the same call.
+  responsesTotal: z.number().int().nonnegative().optional(),
   // Which required slots (crew/duration/materials_supply) the client actually
   // put to the contractor during the call — used to log slot coverage
   // alongside voice_session_completed. Optional, so the manual/typed
@@ -503,6 +506,7 @@ export const completeSowConversation = async (
     conversationTurns,
     wrapReason,
     questionsAsked,
+    responsesTotal,
     requiredSlotsAsked,
     unaskedRequired,
     customerNameAsked,
@@ -975,6 +979,7 @@ export const completeSowConversation = async (
       job_id: job.id,
       wrap_reason: wrapReason,
       questions_asked: questionsAsked ?? null,
+      responses_total: responsesTotal ?? null,
       required_slots_asked: coverage.asked,
       required_slots_answered: coverage.answered,
       required_slots_unknown: coverage.unknown,

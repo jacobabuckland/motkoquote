@@ -39,6 +39,7 @@ import {
 } from "@/lib/voice-transcript";
 import { MicLevelMeter } from "@/components/voice/mic-level-meter";
 import { MicExplainer, MicFailureScreen } from "@/components/voice/mic-permission-screen";
+import { isSpokenResponse } from "@/lib/voice/is-spoken-response";
 import * as haptics from "@/lib/haptics";
 
 type CallState =
@@ -248,6 +249,9 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // once the contractor says "that's it" so the wrap reason logs as 'user'.
   const sessionStartedAtRef = useRef(0);
   const questionsAskedRef = useRef(0);
+  // Every response.done, spoken or not. Reported beside questionsAsked, never
+  // compared against a cap: it exists so the gap between the two is visible.
+  const responsesTotalRef = useRef(0);
   const userDoneRef = useRef(false);
   // Held so retry() can re-draft with the same reason after a network blip.
   const wrapReasonRef = useRef<WrapReason>("slots");
@@ -553,6 +557,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
           conversationTurns: conversationTurnsRef.current,
           wrapReason: wrapReasonRef.current,
           questionsAsked: questionsAskedRef.current,
+          responsesTotal: responsesTotalRef.current,
           requiredSlotsAsked: askedRequiredSlotsRef.current,
           unaskedRequired: wrapIncompleteSlotsRef.current,
           customerNameAsked: customerNameAskedRef.current,
@@ -1410,11 +1415,21 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
               }
             }
           } else if (data.type === "response.done") {
-            // Each completed assistant turn counts toward the hard question
-            // cap (an upper bound — see questionsAskedRef). Enforce both hard
-            // caps here so a model that never calls wrap_up still can't loop
-            // forever: the call ends and prices from whatever's been gathered.
-            questionsAskedRef.current += 1;
+            // Each SPOKEN assistant turn counts toward the hard question cap.
+            // Enforce both hard caps here so a model that never calls wrap_up
+            // still can't loop forever: the call ends and prices from whatever's
+            // been gathered.
+            //
+            // SPOKEN, NOT EVERY response.done. The Realtime API emits one for
+            // every response, including the silent update_sow tool-call ones,
+            // and each contractor answer produces both. Counting them all made
+            // each answer cost two of the twelve: across 130 production calls
+            // every one that ended on this cap had fewer than twelve spoken
+            // turns, and session 776fcf56 hit it after six. See
+            // is-spoken-response.ts. The raw count is kept beside it, so the
+            // two can be compared on the same call.
+            responsesTotalRef.current += 1;
+            if (isSpokenResponse(data)) questionsAskedRef.current += 1;
             if (wrapDetourActiveRef.current && !endedRef.current) {
               // The channel is alive, so push the inactivity backstop out rather
               // than firing it mid-conversation.

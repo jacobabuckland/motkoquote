@@ -23,6 +23,8 @@ export type IntakeCompletion = {
   conversationTurns: TranscriptTurn[];
   wrapReason: WrapReason;
   questionsAsked: number;
+  /** Every response.done, spoken or not -- see is-spoken-response.ts. */
+  responsesTotal: number;
   requiredSlotsAsked: ChecklistQuestionId[];
   unaskedRequired: ChecklistQuestionId[];
   customerNameAsked: boolean;

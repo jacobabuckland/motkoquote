@@ -47,6 +47,7 @@ export default function NewJobPage() {
       conversationTurns,
       wrapReason,
       questionsAsked,
+      responsesTotal,
       requiredSlotsAsked,
       unaskedRequired,
     }) => {
@@ -57,6 +58,7 @@ export default function NewJobPage() {
         conversationTurns,
         wrapReason,
         questionsAsked,
+        responsesTotal,
         requiredSlotsAsked,
         unaskedRequired,
       });
