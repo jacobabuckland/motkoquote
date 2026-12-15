@@ -113,9 +113,37 @@ const REALTIME_TOOLS: RealtimeToolDef[] = [
   ...ACCOUNT_REALTIME_TOOLS,
 ];
 
+export type VoiceVariant = "v1" | "v2";
+
 export type RealtimeSessionResult = {
   jobId: string;
   clientSecret: string;
+  /** VOICE-0: which intake path this account runs. "v1" unless flagged on. */
+  variant: VoiceVariant;
+};
+
+// VOICE-0. A separate, tolerant read rather than another column on the
+// contractor select: this runs on the path to the first spoken word, and a
+// merge that lands before the migration is applied must mean "flag off", not
+// "every voice session fails". An error or a missing column is v1.
+const readVoiceVariant = async (
+  supabase: Awaited<ReturnType<typeof import("@/lib/supabase/server").createClient>>,
+  contractorId: string,
+): Promise<VoiceVariant> => {
+  try {
+    const { data, error } = await supabase
+      .from("contractors")
+      .select("voice_v2")
+      .eq("id", contractorId)
+      .maybeSingle();
+    if (error) {
+      console.warn("[voice] could not read voice_v2; using v1", error.message);
+      return "v1";
+    }
+    return (data as { voice_v2?: boolean | null } | null)?.voice_v2 === true ? "v2" : "v1";
+  } catch {
+    return "v1";
+  }
 };
 
 const createRealtimeSessionSchema = z.object({
@@ -276,7 +304,8 @@ export const createRealtimeSession = async (
   // session followable across stages, and a retry sharing its original id,
   // since redraftJob reuses the same job — and a column that adds nothing the
   // contract needs is a manual production migration for no gain.
-  await track("voice_session_started", { run_id: jobId, job_id: jobId });
+  const variant = await readVoiceVariant(supabase, contractor.id);
+  await track("voice_session_started", { run_id: jobId, job_id: jobId, variant });
 
   const instructions = buildJobIntakeInstructions({
     firstName: contractor.first_name,
@@ -291,7 +320,7 @@ export const createRealtimeSession = async (
 
   const clientSecret = await createRealtimeClientSecret({ instructions, tools: REALTIME_TOOLS });
 
-  return { jobId, clientSecret };
+  return { jobId, clientSecret, variant };
 };
 
 // Typed-quote fallback for when the voice intake can't run (microphone denied,

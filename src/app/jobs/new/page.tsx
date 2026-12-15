@@ -32,8 +32,8 @@ export default function NewJobPage() {
       "Your job and everything you said are saved. Try pricing it again, or come back to it later.",
 
     startSession: async () => {
-      const { jobId, clientSecret } = await createRealtimeSession();
-      return { sessionKey: jobId, clientSecret };
+      const { jobId, clientSecret, variant } = await createRealtimeSession();
+      return { sessionKey: jobId, clientSecret, variant };
     },
 
     persistDelta: async ({ sessionKey, delta }) => {

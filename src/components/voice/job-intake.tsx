@@ -251,6 +251,9 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // The account intake's job row id; always null for a guest, which has no
   // row anywhere. Named for what it is rather than what one mode calls it.
   const sessionKeyRef = useRef<string | null>(null);
+  // VOICE-0: which path this account runs. Nothing reads it yet; v2 is an exact
+  // copy of v1 until VOICE-5 onward change only the v2 branch.
+  const intakeVariantRef = useRef<"v1" | "v2">("v1");
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const dcRef = useRef<RTCDataChannel | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -1435,9 +1438,10 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
 
     const connect = async () => {
       try {
-        const { sessionKey, clientSecret } = await adapter.startSession();
+        const { sessionKey, clientSecret, variant } = await adapter.startSession();
         if (cancelled) return;
         sessionKeyRef.current = sessionKey;
+        intakeVariantRef.current = variant ?? "v1";
 
         let stream: MediaStream;
         try {

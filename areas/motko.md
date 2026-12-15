@@ -7416,3 +7416,10 @@ Rationale: Drafts are not receivables, so the ledger figure is not inflated; but
 Ticket: DASH-1
 Reversible: yes
 Precedent: no
+
+## 2026-12-15 — How is the VOICE-0 flag read, and what if the column is missing?
+Decision: `createRealtimeSession` reads `contractors.voice_v2` in its own tolerant query; error or absent column means v1. Variant returns on the session result, rides `IntakeSession.variant`, and is on `voice_session_started`.
+Rationale: A merge ahead of the hand-applied migration must degrade to "flag off", not break every voice session. Separate query keeps existing stubs of the contractor select valid.
+Ticket: VOICE-0
+Reversible: yes
+Precedent: yes
