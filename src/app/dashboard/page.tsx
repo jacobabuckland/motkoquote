@@ -369,6 +369,14 @@ export default async function DashboardPage() {
     (draft) => !isEmptyDraft(draft),
   );
 
+  // Priced drafts only: a £0 draft is not money the contractor is sitting on.
+  // Oldest first by created_at, because that is the one most likely forgotten.
+  const pricedDrafts = draftQuotes
+    .filter((d) => d.total > 0)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const draftsTotal = pricedDrafts.reduce((sum, d) => sum + d.total, 0);
+  const oldestDraftJobId = pricedDrafts[0]?.job?.id;
+
   // "Your move" = everything the contractor has to act on next.
   const yourMoveCount =
     draftQuotes.length + quotesNeedingContract.length + quotesNeedingInvoice.length;
@@ -392,7 +400,13 @@ export default async function DashboardPage() {
           <div className="flex min-w-0 flex-col">
             <h1 className="eyebrow mb-3">Your work</h1>
             {!isFirstRun && (
-              <DashboardHero outstandingTotal={outstandingTotal} uninvoicedTotal={uninvoicedTotal} />
+              <DashboardHero
+                outstandingTotal={outstandingTotal}
+                uninvoicedTotal={uninvoicedTotal}
+                draftsTotal={draftsTotal}
+                draftsCount={pricedDrafts.length}
+                oldestDraftHref={oldestDraftJobId ? jobQuoteHref(oldestDraftJobId) : undefined}
+              />
             )}
             {freeJobsRemaining > 0 && (
               <Link

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatGBP } from "@/lib/format";
 import { getGreeting } from "@/lib/greeting";
 
@@ -12,6 +13,17 @@ interface DashboardHeroProps {
    * while £1,080 sat uninvoiced and on no screen in the app (reported 13 Sep).
    */
   uninvoicedTotal?: number;
+  /**
+   * Priced quotes that were drafted and never sent. Not a receivable and not
+   * added to `outstandingTotal`, for the same reason as `uninvoicedTotal`; it
+   * exists so the zero state stops saying "all square" over quotes the
+   * contractor has finished and not sent (Dec review, DASH-1: three drafts
+   * worth £3,762 sat under "You're all square").
+   */
+  draftsTotal?: number;
+  draftsCount?: number;
+  /** Where the oldest unsent draft lives; the headline links to it. */
+  oldestDraftHref?: string;
 }
 
 // THE LEDGER FIGURE — the one element motko is remembered by.
@@ -26,8 +38,38 @@ interface DashboardHeroProps {
 // it should arrive, not tally. The animation is the ONLY orchestrated motion
 // in the product and is disabled under prefers-reduced-motion (see the
 // `.animate-ledger` keyframes in globals.css).
-export function DashboardHero({ outstandingTotal, uninvoicedTotal = 0 }: DashboardHeroProps) {
+export function DashboardHero({
+  outstandingTotal,
+  uninvoicedTotal = 0,
+  draftsTotal = 0,
+  draftsCount = 0,
+  oldestDraftHref,
+}: DashboardHeroProps) {
   if (outstandingTotal === 0) {
+    if (draftsCount > 0 && draftsTotal > 0) {
+      const headline = `${formatGBP(draftsTotal)} in ${draftsCount} ${
+        draftsCount === 1 ? "quote" : "quotes"
+      } not sent yet`;
+      return (
+        <div className="flex flex-col gap-1.5">
+          <p className="display text-3xl font-bold">
+            {oldestDraftHref ? (
+              <Link href={oldestDraftHref} className="underline-offset-4 hover:underline">
+                {headline}
+              </Link>
+            ) : (
+              headline
+            )}
+          </p>
+          <p className="text-sm text-ink-secondary">
+            Every invoice you&apos;ve sent has been paid.
+            {uninvoicedTotal > 0
+              ? ` ${formatGBP(uninvoicedTotal)} of agreed work hasn't been invoiced yet.`
+              : ""}
+          </p>
+        </div>
+      );
+    }
     // Every invoice IS paid — that sentence was never wrong. "Nothing
     // outstanding" was, whenever agreed work had not been billed yet, so the
     // second line names the figure and what to do about it instead.

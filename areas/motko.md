@@ -7409,3 +7409,10 @@ npm test excludes tests/pipeline and CI gates that project only for staleness.
 Ticket: QUOTE-1
 Reversible: yes
 Precedent: yes
+
+## 2026-12-15 — Does the dashboard headline count unsent drafts, and which ones?
+Decision: Zero-state headline names priced unsent drafts ("£X in N quotes not sent yet", linked to the oldest). The ledger figure stays invoices-only; outstanding invoices win over drafts. Drafts of any age count.
+Rationale: Drafts are not receivables, so the ledger figure is not inflated; but "all square" over finished unsent quotes was misleading. Production: 9 priced drafts, 4 older than 90 days — Jacob may want an age cut-off.
+Ticket: DASH-1
+Reversible: yes
+Precedent: no
