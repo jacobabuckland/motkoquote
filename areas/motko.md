@@ -7423,3 +7423,24 @@ Rationale: A merge ahead of the hand-applied migration must degrade to "flag off
 Ticket: VOICE-0
 Reversible: yes
 Precedent: yes
+
+## 2026-12-15 — Which direction is the voice product: conversational or talk-first?
+Decision: Conversational voice (VOICE-5 onward) is the direction. VOICE-10 stays a spike behind `voice_v2` and does not replace it.
+Rationale: Jacob delegated the call to me ("more realtime code on the voice element"). The invariant in CLAUDE.md (pricing slots asked out loud) fits the spoken flow, and talk-first would put it on screen.
+Ticket: VOICE-10 / VOICE-5
+Reversible: yes
+Precedent: yes
+
+## 2026-12-15 — Do old drafts count in the dashboard headline?
+Decision: No. Drafts older than 30 days are left out of the "£X in N quotes not sent yet" headline, but stay in the draft list.
+Rationale: Jacob said old drafts do not count; he gave no age, so 30 days is my number, held in `HEADLINE_DRAFT_MAX_AGE_DAYS`.
+Ticket: DASH-1
+Reversible: yes
+Precedent: no
+
+## 2026-12-15 — Is the site address asked on the call? (supersedes the call-side of #707)
+Decision: Optional, "now or later". The call offers the site address as one optional ask (one attempt, declinable, never blocks the wrap); it can equally be added on the job page afterwards. It joins deadline and deposit as an optional slot in the ask policy.
+Rationale: Jacob's instruction. #707 kept the address out of the call entirely; this reverses that to an optional ask only, not a required slot.
+Ticket: VOICE-5
+Reversible: yes
+Precedent: yes
