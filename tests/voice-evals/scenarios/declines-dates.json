@@ -1,0 +1,30 @@
+{
+  "id": "declines-dates",
+  "title": "Contractor declines dates",
+  "basis": "A decline is an answer and must not be chased",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "plasterer",
+    "hasDayRate": true
+  },
+  "opening": "Skim the lounge and hallway, fixed price nine hundred, just me, I'm supplying the plaster.",
+  "replies": [
+    {
+      "when": "(when|start|dates|days)",
+      "say": "I can't say yet, don't want to give dates."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "pricing",
+    "crew",
+    "materials"
+  ],
+  "declines": [
+    "dates"
+  ]
+}

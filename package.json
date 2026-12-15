@@ -17,7 +17,8 @@
     "cap:open": "cap open ios",
     "typecheck": "tsc --noEmit",
     "harness:write-result": "tsx harness/write-result.ts",
-    "harness:run-and-write": "tsx harness/run-and-write.ts"
+    "harness:run-and-write": "tsx harness/run-and-write.ts",
+    "eval:voice": "NODE_USE_ENV_PROXY=1 tsx scripts/voice-eval/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",
@@ -57,6 +58,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
+    "@types/ws": "^8.18.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "happy-dom": "^20.11.2",
@@ -65,6 +67,7 @@
     "tailwindcss": "^4",
     "tsx": "4.23.12",
     "typescript": "^5",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "ws": "^8.23.2"
   }
 }

@@ -1,0 +1,31 @@
+{
+  "id": "mid-call-correction",
+  "title": "Correction: fourteen sockets becomes ten",
+  "basis": "The later statement replaces the earlier one",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "electrician",
+    "hasDayRate": true
+  },
+  "opening": "Adding fourteen double sockets around the house. Actually no, make that ten. Day rate, two days, just me.",
+  "replies": [
+    {
+      "when": "(materials)",
+      "say": "I'll supply the materials."
+    },
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "pricing",
+    "crew"
+  ],
+  "declines": []
+}

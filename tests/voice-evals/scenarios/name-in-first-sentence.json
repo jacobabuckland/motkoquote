@@ -1,0 +1,25 @@
+{
+  "id": "name-in-first-sentence",
+  "title": "Customer name in the first sentence",
+  "basis": "The name is volunteered and must not be asked again",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "plumber",
+    "hasDayRate": true
+  },
+  "opening": "Quote for Test Customer, new boiler installation, fixed price two thousand eight hundred, just me, I'm supplying the boiler.",
+  "replies": [
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "name",
+    "pricing",
+    "crew",
+    "materials"
+  ],
+  "declines": []
+}
