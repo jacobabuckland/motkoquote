@@ -92,6 +92,32 @@ const WRAP_DEFER_TIMEOUT_MS = 7_000;
 // become rows in `events`, so one bad call cannot flood the table.
 const MAX_REALTIME_ERROR_EVENTS = 10;
 
+// How many times one call may put the customer's name to the contractor, early
+// follow-up and wrap-up ask together. "Asked once more at most, then it drafts":
+// the name blocks the SEND, which is why it is chased at all, but a contractor
+// who will not give it is not going to be talked into it by a third ask.
+const MAX_NAME_ASKS = 2;
+
+// What the follow-up phase can ask. The customer's name is not a checklist slot
+// (and must not become one: tests/acceptance/373 and 749 pin that), but it rides
+// the same queue so it is asked early, in the flow, like crew and dates.
+type FollowupId = ChecklistQuestionId | "customer_name";
+
+const followupQuestionText = (id: FollowupId): string =>
+  id === "customer_name" ? CUSTOMER_NAME_QUESTION : CHECKLIST_QUESTIONS[id];
+
+// One queued response.create. `detour` marks the wrap-up ask, and `asksName`
+// any request that puts the customer's name: both are tracked from the moment
+// they are actually sent, not the moment they were asked for. See pumpResponses.
+type QueuedResponse = {
+  instructions?: string;
+  detour?: boolean;
+  asksName?: boolean;
+  // Set once a request has been put back after losing a collision, so it is
+  // put back once and never looped.
+  retried?: boolean;
+};
+
 // How long the mic has to sit below the speech threshold, after speech has
 // happened, before we treat the contractor as "done talking for now" and
 // react — as opposed to a normal mid-thought pause. OpenAI's own
@@ -186,7 +212,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   const [sowState, setSowState] = useState<SowState | null>(null);
   const [muted, setMuted] = useState(false);
   const [phase, setPhase] = useState<Phase>("description");
-  const [activeQuestion, setActiveQuestion] = useState<ChecklistQuestionId | null>(null);
+  const [activeQuestion, setActiveQuestion] = useState<FollowupId | null>(null);
   const [micLevel, setMicLevel] = useState(0);
   // Whether the SERVER currently thinks the contractor is talking, from
   // semantic_vad's own speech_started/speech_stopped. Distinct from micLevel,
@@ -278,7 +304,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // immediately the second is the one the server rejects, and it is the one that
   // carries the question.
   const responseActiveRef = useRef(false);
-  const responseQueueRef = useRef<{ instructions?: string }[]>([]);
+  const responseQueueRef = useRef<QueuedResponse[]>([]);
   // Tool calls handed to handleToolCall that have not yet had their output sent.
   // A response.create made before a function call's output is in the
   // conversation is made against a dangling call, so nothing is pumped while any
@@ -299,8 +325,8 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // callbacks and would otherwise close over stale state.
   const sowStateRef = useRef<SowState | null>(null);
   const phaseRef = useRef<Phase>("description");
-  const activeQuestionRef = useRef<ChecklistQuestionId | null>(null);
-  const followupQueueRef = useRef<ChecklistQuestionId[]>([]);
+  const activeQuestionRef = useRef<FollowupId | null>(null);
+  const followupQueueRef = useRef<FollowupId[]>([]);
   const questionAttemptsRef = useRef(0);
   // Task D: which required slots were actually put to the contractor this call,
   // for the slot-coverage telemetry passed to
@@ -314,10 +340,37 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // because customer_name is not a checklist slot. Passed to the server for
   // telemetry so a missing name can be diagnosed.
   const customerNameAskedRef = useRef(false);
-  // The detour gets ONE chance to come back for the name alone. See
-  // buildNameOnlyInstruction: the name is the one thing in the compact ask
-  // that cannot be "taken as an unknown", because the send is blocked on it.
-  const customerNameRetriedRef = useRef(false);
+  // THE CUSTOMER'S NAME, counted from when it is SENT and reported from when it
+  // is SPOKEN.
+  //
+  // `nameAskAttemptsRef` is how many requests carrying the name have gone out,
+  // and caps the asking (MAX_NAME_ASKS). `customerNameAskedRef` is whether Motko
+  // actually said it aloud: a spoken response.done after the request went out.
+  // That is what `customer_name_asked` on voice_session_completed reports, and
+  // it used to be set at send time -- so a request the server rejected, or one
+  // that never produced speech, counted as "asked". It was also never forwarded
+  // to the event at all (see new/page.tsx): false on every one of 167 calls.
+  const nameAskAttemptsRef = useRef(0);
+  const nameAskInFlightRef = useRef(false);
+
+  // THE WRAP DETOUR MAY NOT END BEFORE IT HAS BEEN HEARD.
+  //
+  // Session 776fcf56 (15 Dec): the contractor answered the deposit question, the
+  // held wrap was released, the detour began -- and 1.7 seconds later, with no
+  // Motko speech in between, drafting started. The model's update_sow for the
+  // deposit answer had landed, and "an update_sow while a detour is active" was
+  // read as "the contractor answered the detour". It was the tool call for the
+  // PREVIOUS answer. The name was never asked.
+  //
+  // So the detour carries three facts: its ask went out, its ask was spoken, and
+  // the contractor has spoken since. Only the third lets an update_sow or the turn
+  // bound end it. Timeout and a manual press stay unconditional escape hatches.
+  const detourAskTransmittedRef = useRef(false);
+  const detourAskSpokenRef = useRef(false);
+  const detourAnswerHeardRef = useRef(false);
+  // The last request sent that no response.created has confirmed yet. If the
+  // server rejects it as a collision it is put back rather than lost.
+  const unconfirmedRequestRef = useRef<QueuedResponse | null>(null);
 
   // Motko's last spoken turn ended in a question and the contractor has not
   // answered it yet. Read off the ASSISTANT's own transcript rather than
@@ -546,6 +599,12 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
     responseQueueRef.current = [];
     responseActiveRef.current = false;
     toolCallsPendingRef.current = 0;
+    nameAskAttemptsRef.current = 0;
+    nameAskInFlightRef.current = false;
+    detourAskTransmittedRef.current = false;
+    detourAskSpokenRef.current = false;
+    detourAnswerHeardRef.current = false;
+    unconfirmedRequestRef.current = null;
     // A wrap held behind an unanswered question, on a call that is now over.
     // Its backstop guards endedRef too, but a timer left running on a torn-down
     // call is how a stale one fires into the next.
@@ -668,9 +727,9 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // with the deterministic gate in getUnansweredChecklistQuestions, stops
   // that. If all we got was filler, re-ask once in different words, then
   // leave the field unset so it flows to the assumptions layer as an unknown.
-  const buildQuestionInstructions = (id: ChecklistQuestionId) =>
+  const buildQuestionInstructions = (id: FollowupId) =>
     `Ask the contractor this question, in your own natural voice, then wait for their answer: ` +
-    `"${CHECKLIST_QUESTIONS[id]}" Set fields via update_sow ONLY from what they actually tell you. ` +
+    `"${followupQuestionText(id)}" Set fields via update_sow ONLY from what they actually tell you. ` +
     `A definite negative is a real answer — record it ("no one else" or "just me", "nothing's been ` +
     `agreed", "the customer's supplying everything"). But an acknowledgement or filler is NOT an answer — ` +
     `"great", "ok", "correct", "yeah", "cheers", or silence tells you nothing, so leave the field unset. ` +
@@ -772,12 +831,13 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
     activeQuestionRef.current = nextId;
     setActiveQuestion(nextId);
     if (
+      nextId !== "customer_name" &&
       REQUIRED_CHECKLIST_QUESTIONS.includes(nextId) &&
       !askedRequiredSlotsRef.current.includes(nextId)
     ) {
       askedRequiredSlotsRef.current.push(nextId);
     }
-    sendResponse(dc, buildQuestionInstructions(nextId));
+    sendResponse(dc, buildQuestionInstructions(nextId), { asksName: nextId === "customer_name" });
   };
 
   // Called once the initial free-form description phase ends (model called
@@ -787,8 +847,22 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // customer's name is asked.
   const maybeStartFollowups = () => {
     const current = sowStateRef.current ?? EMPTY_SOW_STATE;
-    const unanswered = getUnansweredChecklistQuestions(current);
-    if (unanswered.length === 0) {
+    // THE NAME FIRST, WHILE THE CONTRACTOR IS STILL IN THE FLOW.
+    //
+    // It used to be asked only at the very end, inside the wrap-up detour, which
+    // is the one place a cap, a collision or an early update_sow can cut it off
+    // -- and the one question a quote cannot be sent without. Asked here, at the
+    // front of the follow-up queue, it is an ordinary question in an ordinary
+    // turn, like crew and dates. If it does not land the wrap still carries it,
+    // up to MAX_NAME_ASKS in all. Site address and contact details stay out of
+    // the call (decision #707).
+    const nameFirst: FollowupId[] =
+      getMissingCustomerDetails(current).includes("customer_name") &&
+      nameAskAttemptsRef.current < MAX_NAME_ASKS
+        ? ["customer_name"]
+        : [];
+    const queue: FollowupId[] = [...nameFirst, ...getUnansweredChecklistQuestions(current)];
+    if (queue.length === 0) {
       // Same reason as the drain in askNextQuestion: a complete checklist is
       // not a complete call. This used to finish outright, so a contractor who
       // covered all six slots while describing the job got no name question at
@@ -796,7 +870,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
       concludeOrAskRequired(wrapReasonNow());
       return;
     }
-    followupQueueRef.current = unanswered;
+    followupQueueRef.current = queue;
     phaseRef.current = "followup";
     setPhase("followup");
     askNextQuestion();
@@ -838,9 +912,12 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
     );
     // The name is asked by the same detour rather than left to the model's
     // discretion — see buildCombinedWrapInstruction. It is not tracked in
-    // askedRequiredSlotsRef, which is typed to checklist slots; the detour runs
-    // at most once per call, so there is nothing to de-duplicate against.
-    const askCustomerName = getMissingCustomerDetails(current).includes("customer_name");
+    // askedRequiredSlotsRef, which is typed to checklist slots; it is bounded by
+    // MAX_NAME_ASKS instead, which counts the early follow-up ask too, so a
+    // contractor who was already asked is asked at most once more.
+    const askCustomerName =
+      getMissingCustomerDetails(current).includes("customer_name") &&
+      nameAskAttemptsRef.current < MAX_NAME_ASKS;
     const dc = dcRef.current;
     if ((toAsk.length === 0 && !askCustomerName) || !dc) {
       // Nothing left to put to them, or the data channel is already gone so the
@@ -896,10 +973,16 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
     pendingWrapReasonRef.current = reason;
     wrapDetourActiveRef.current = true;
     wrapDetourTurnsRef.current = 0;
+    detourAskTransmittedRef.current = false;
+    detourAskSpokenRef.current = false;
+    detourAnswerHeardRef.current = false;
     armWrapDetourTimeout();
     phaseRef.current = "followup";
     setPhase("followup");
-    const asked = sendResponse(dc, buildCombinedWrapInstruction(toAsk, askCustomerName));
+    const asked = sendResponse(dc, buildCombinedWrapInstruction(toAsk, askCustomerName), {
+      detour: true,
+      asksName: askCustomerName,
+    });
     if (!asked) {
       // The channel closed between the check above and the send. Nothing was
       // put to the contractor, so nothing is marked asked, and there is no
@@ -915,11 +998,10 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
     for (const id of toAsk) {
       if (!askedRequiredSlotsRef.current.includes(id)) askedRequiredSlotsRef.current.push(id);
     }
-    // #749: Track that customer_name was asked (when it was included in the detour).
-    // Same discipline as the slots above: marked only after the send succeeds.
-    if (askCustomerName) {
-      customerNameAskedRef.current = true;
-    }
+    // #749's customer_name_asked is no longer set here. It meant "a request was
+    // handed to sendResponse", which with the queue is not "anybody heard it";
+    // it is now set when a spoken response follows the request going out (see
+    // the response.done branch).
   };
 
   // (Re)arms the detour's wall-clock backstop. Called when the detour starts
@@ -944,19 +1026,23 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // outstanding, was never part of this detour, has already been chased, or
   // the channel has gone.
   const askForTheNameOnce = (): boolean => {
-    if (!customerNameAskedRef.current || customerNameRetriedRef.current) return false;
+    // Only a RETRY: something must already have gone out asking for it, and the
+    // call must not have used up its asks. The first ask is never this function's.
+    if (nameAskAttemptsRef.current < 1 || nameAskAttemptsRef.current >= MAX_NAME_ASKS) return false;
     const current = sowStateRef.current ?? EMPTY_SOW_STATE;
     if (!getMissingCustomerDetails(current).includes("customer_name")) return false;
     const dc = dcRef.current;
     if (!dc) return false;
-    if (!sendResponse(dc, buildNameOnlyInstruction())) return false;
-    // Marked after the send, like every other ask in this file. The turn
-    // counter is wound back by exactly ONE, not reset: the contractor gets a
-    // single go at the name and the wrap closes on it. Resetting to zero would
-    // hand back the detour's whole allowance, which is a longer call than a
-    // one-word answer needs. The retried ref is what stops this ever running
-    // twice.
-    customerNameRetriedRef.current = true;
+    if (!sendResponse(dc, buildNameOnlyInstruction(), { detour: true, asksName: true })) return false;
+    // A fresh sub-ask: it has to be spoken and answered before the detour may
+    // close, exactly as the first one did.
+    detourAskTransmittedRef.current = false;
+    detourAskSpokenRef.current = false;
+    detourAnswerHeardRef.current = false;
+    // The turn counter is wound back by exactly ONE, not reset: the contractor
+    // gets a single go at the name and the wrap closes on it. Resetting to zero
+    // would hand back the detour's whole allowance, which is a longer call than a
+    // one-word answer needs. MAX_NAME_ASKS is what stops this ever running twice.
     wrapDetourTurnsRef.current = WRAP_DETOUR_MAX_TURNS - 1;
     armWrapDetourTimeout();
     return true;
@@ -1079,16 +1165,34 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
 
       sendToolAck(dc, callId, { ok: true });
 
-      // The contractor just answered the compact wrap-up ask (whatever landed
-      // is saved above) — draft now, no per-slot loop.
+      // The contractor answered the compact wrap-up ask (whatever landed is saved
+      // above) — draft now, no per-slot loop. BUT ONLY IF IT IS ITS ANSWER.
+      //
+      // This used to read "any update_sow while a detour is active", and an
+      // update_sow is just as often the tool call for the PREVIOUS answer: the
+      // detour starts in the same breath as the reply that released it, and the
+      // model's save for that reply lands a moment later. That is how session
+      // 776fcf56 drafted 1.7 seconds after its last contractor turn, with no
+      // Motko speech in between, and never asked the name. See the refs.
+      //
+      // Not the answer: the ack has gone, and nothing more is sent -- the
+      // detour's own request is already queued or in flight, and a bare "carry
+      // on" ahead of it would only produce an unscripted turn first.
       if (wrapDetourActiveRef.current) {
-        concludeWrapDetour();
+        if (detourAnswerHeardRef.current) {
+          // The name is the one slot that blocks the send, so a missing one is
+          // chased before the detour closes, not just on the turn bound.
+          if (askForTheNameOnce()) return;
+          concludeWrapDetour();
+        }
         return;
       }
 
       if (phaseRef.current === "followup" && activeQuestionRef.current) {
         const stillUnanswered = updated
-          ? getUnansweredChecklistQuestions(updated).includes(activeQuestionRef.current)
+          ? activeQuestionRef.current === "customer_name"
+            ? getMissingCustomerDetails(updated).includes("customer_name")
+            : getUnansweredChecklistQuestions(updated).includes(activeQuestionRef.current)
           : true;
         if (!stillUnanswered) {
           askNextQuestion();
@@ -1098,7 +1202,9 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             // Didn't land after a retry — move on rather than get stuck.
             askNextQuestion();
           } else {
-            sendResponse(dc, buildQuestionInstructions(activeQuestionRef.current));
+            sendResponse(dc, buildQuestionInstructions(activeQuestionRef.current), {
+              asksName: activeQuestionRef.current === "customer_name",
+            });
           }
         }
         return;
@@ -1211,7 +1317,11 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   // true means the request WILL be delivered, not that it has been spoken. A
   // request coalesced into one already queued also counts, since something is
   // coming that will answer it.
-  const sendResponse = (dc: RTCDataChannel, instructions?: string): boolean => {
+  const sendResponse = (
+    dc: RTCDataChannel,
+    instructions?: string,
+    tags: { detour?: boolean; asksName?: boolean } = {},
+  ): boolean => {
     if (dc.readyState !== "open") return false;
 
     const queue = responseQueueRef.current;
@@ -1219,7 +1329,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
       // An instructed request supersedes a bare "carry on": the bare one would
       // only produce a second, unscripted turn ahead of it.
       responseQueueRef.current = queue.filter((request) => request.instructions);
-      responseQueueRef.current.push({ instructions });
+      responseQueueRef.current.push({ instructions, ...tags });
     } else if (queue.length === 0) {
       queue.push({});
     }
@@ -1241,6 +1351,15 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
     if (toolCallsPendingRef.current > 0) return;
     const next = responseQueueRef.current.shift();
     if (!next) return;
+    // Recorded when the request is SENT, which with the queue is not when it was
+    // asked for. A name ask that is still waiting behind a running response has
+    // not been put to anybody.
+    if (next.detour) detourAskTransmittedRef.current = true;
+    if (next.asksName) {
+      nameAskAttemptsRef.current += 1;
+      nameAskInFlightRef.current = true;
+    }
+    unconfirmedRequestRef.current = next;
     dc.send(
       JSON.stringify({
         type: "response.create",
@@ -1297,6 +1416,12 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
     responseQueueRef.current = [];
     responseActiveRef.current = false;
     toolCallsPendingRef.current = 0;
+    nameAskAttemptsRef.current = 0;
+    nameAskInFlightRef.current = false;
+    detourAskTransmittedRef.current = false;
+    detourAskSpokenRef.current = false;
+    detourAnswerHeardRef.current = false;
+    unconfirmedRequestRef.current = null;
     realtimeErrorsReportedRef.current = 0;
     setIsAutoScrollEnabled(true);
   }, [attempt]);
@@ -1390,6 +1515,14 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
           }
 
           if (data.type === "input_audio_buffer.speech_started") {
+            // The contractor has begun speaking since the detour's ask was heard.
+            // Taken from speech_started rather than only from the transcript,
+            // because the transcript of a turn can arrive AFTER the model's
+            // response to it has already begun: waiting for it would hold the
+            // detour open past the very update_sow that answers it.
+            if (wrapDetourActiveRef.current && detourAskSpokenRef.current) {
+              detourAnswerHeardRef.current = true;
+            }
             hasSpokenRef.current = true;
             lastSpeechAtRef.current = Date.now();
             workingCueFiredRef.current = false;
@@ -1416,6 +1549,26 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
                   : "unknown";
             const message = typeof data.error?.message === "string" ? data.error.message : "";
             console.warn("[realtime] error", code, message);
+            // A response.create that lost a collision with a response the server
+            // had already started (its auto-response, whose response.created had
+            // not reached us yet) is PUT BACK, once, to go out after that
+            // response ends. Left alone it is silently lost, and if it was the
+            // wrap-up ask or the name, so is the question. Only this one code: any
+            // other error is logged and left alone.
+            if (code === "conversation_already_has_active_response") {
+              responseActiveRef.current = true;
+              const rejected = unconfirmedRequestRef.current;
+              unconfirmedRequestRef.current = null;
+              if (rejected && !rejected.retried) {
+                // Undo what sending it recorded: it was not put to anybody.
+                if (rejected.detour) detourAskTransmittedRef.current = false;
+                if (rejected.asksName) {
+                  nameAskAttemptsRef.current = Math.max(0, nameAskAttemptsRef.current - 1);
+                  nameAskInFlightRef.current = false;
+                }
+                responseQueueRef.current.unshift({ ...rejected, retried: true });
+              }
+            }
             if (realtimeErrorsReportedRef.current < MAX_REALTIME_ERROR_EVENTS) {
               realtimeErrorsReportedRef.current += 1;
               void reportRealtimeError({
@@ -1430,6 +1583,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             // The server's own marker that a response is running -- ours or its
             // auto-response. From here until response.done, requests queue.
             responseActiveRef.current = true;
+            unconfirmedRequestRef.current = null;
             if (callStateRef.current !== "finishing") {
               fireWorkingCue();
               updateCallState("thinking");
@@ -1526,16 +1680,24 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
               wrapDetourActiveRef.current &&
               !endedRef.current
             ) {
-              wrapDetourTurnsRef.current += 1;
-              armWrapDetourTimeout();
-              if (wrapDetourTurnsRef.current >= WRAP_DETOUR_MAX_TURNS) {
-                // Before the detour closes: the name, once, if the compact ask
-                // went out with it and it still isn't there. See
-                // buildNameOnlyInstruction for why this one slot is different.
-                // Only on the TURN bound -- the timeout path means the
-                // contractor went quiet, and there is nobody to ask.
-                if (askForTheNameOnce()) return;
-                concludeWrapDetour();
+              // Only turns taken AFTER the ask was heard are the contractor's
+              // "goes at it". The turn that released a held wrap, or any reply
+              // to what was asked before the detour began, is not one -- it
+              // used to be counted, so the detour had one real turn left and
+              // an update_sow ended it before that.
+              if (detourAskSpokenRef.current) {
+                detourAnswerHeardRef.current = true;
+                wrapDetourTurnsRef.current += 1;
+                armWrapDetourTimeout();
+                if (wrapDetourTurnsRef.current >= WRAP_DETOUR_MAX_TURNS) {
+                  // Before the detour closes: the name, if it was asked for
+                  // and still isn't there. See buildNameOnlyInstruction for why
+                  // this one slot is different. Only on the TURN bound -- the
+                  // timeout path means the contractor went quiet, and there is
+                  // nobody to ask.
+                  if (askForTheNameOnce()) return;
+                  concludeWrapDetour();
+                }
               }
             }
           } else if (data.type === "response.done") {
@@ -1553,7 +1715,19 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             // is-spoken-response.ts. The raw count is kept beside it, so the
             // two can be compared on the same call.
             responsesTotalRef.current += 1;
-            if (isSpokenResponse(data)) questionsAskedRef.current += 1;
+            if (isSpokenResponse(data)) {
+              questionsAskedRef.current += 1;
+              // Spoken is what makes an ask an ask. A name request that went
+              // out and was then followed by speech has been heard; one that
+              // produced only a tool call, or was rejected, has not.
+              if (nameAskInFlightRef.current) {
+                nameAskInFlightRef.current = false;
+                customerNameAskedRef.current = true;
+              }
+              if (wrapDetourActiveRef.current && detourAskTransmittedRef.current) {
+                detourAskSpokenRef.current = true;
+              }
+            }
             // Whatever was running has finished: the next queued request, if
             // any, may go. Cleared HERE so a cap that ends the call below sees
             // a clean slate, and pumped AFTER the cap logic so it never speaks
@@ -1857,7 +2031,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
               <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
                 Quick question
               </h2>
-              <p className="text-base font-medium">{CHECKLIST_QUESTIONS[activeQuestion]}</p>
+              <p className="text-base font-medium">{followupQuestionText(activeQuestion)}</p>
             </Card>
           )}
 

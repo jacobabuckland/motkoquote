@@ -7306,3 +7306,62 @@ Reversible: yes
 Precedent: yes — do not retire a frozen assertion for a change that does not
 need it
 
+
+## 2026-12-15 — A wrap detour ends only on an answer to its own ask
+Decision: `concludeWrapDetour` via an `update_sow` or the turn bound now requires
+that the detour's ask was SPOKEN (a spoken response.done after it went out) and
+that the contractor has spoken since. Timeout and a manual press stay
+unconditional. Turn-bound counting starts only once the ask is heard.
+Rationale: session 776fcf56 drafted 1.7s after the contractor's last turn with no
+Motko speech between. The detour began in the same breath as the reply that
+released a held wrap, and the model's update_sow for that reply landed next;
+"any update_sow while a detour is active" was read as the detour's answer. The
+brief's hypothesis (a response.create collision) is sufficient but not needed.
+Ticket: VOICE-3 (brief of 15 Dec)
+Reversible: yes
+Precedent: yes — "a tool call arrived" is not "the question was answered"
+
+## 2026-12-15 — The customer's name is asked early and at most twice, and "asked" means heard
+Decision: the name is the first item of the follow-up queue when the description
+phase ends, and is also carried by the wrap-up detour, at most MAX_NAME_ASKS (2)
+requests in all across both. `customer_name_asked` is set when a spoken response
+follows the request going out, not when it was handed to sendResponse. A request
+that loses a one-active-response collision is put back once, never looped.
+Rationale: the end of the call is the one place a cap, a collision or an early
+update_sow can cut the question off, and the name is the one slot that blocks the
+send. The flag was false on all 167 production events (never forwarded by the
+account adapter), so it could not have shown the name was asked even when it was.
+Ticket: VOICE-3
+Reversible: yes
+Precedent: yes
+
+## 2026-12-15 — A voice-captured name shows on the dashboard draft row via a read-side fallback
+Decision: the dashboard's draft row reads `customers.name`, then
+`sow_json.customer_name` (draftQuoteName), then "Untitled quote". Drafting does not
+create a customers row.
+Rationale: VOICE-3's criterion "the dashboard row is no longer Untitled quote"
+could not be met by fixing the call: persistJobCustomer runs only from send and
+save, so a captured name lived only in sow_json. quote/page.tsx and
+jobs/[id]/page.tsx already fall back this way; the dashboard was the odd one out.
+A write at draft time would be a new write on a path that has never made one,
+ahead of a send path whose upsert is written to be idempotent against it.
+Ticket: VOICE-3
+Reversible: yes
+Precedent: no
+
+## 2026-12-15 — The Realtime response queue: server truth only, same-tick coalescing, hold for tool acks
+Decision: requests wait while a response is running (response.created to
+response.done). Requests made in one tick are collected before one is chosen: an
+instructed request supersedes a bare one. Nothing is pumped while a tool call
+awaits its function_call_output. An optimistic "sent but not yet created" flag was
+rejected.
+Rationale: the fifth update_sow sends a bare request and an instructed question in
+the same tick, and the second is the one a busy server rejects. A queued request
+released at response.done can otherwise precede the ack for the tool call in that
+response, which is only sent after a network write. The optimistic flag deadlocks
+every existing controller test (their fake never echoes response.created) and is
+correct only because the real server always answers; server truth plus a logged
+error gives the same safety visibly.
+Ticket: VOICE-2
+Reversible: yes
+Precedent: yes

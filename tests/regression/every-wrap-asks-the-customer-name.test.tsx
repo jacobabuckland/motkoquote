@@ -239,23 +239,49 @@ describe("a call that ran its follow-ups and drained the queue", () => {
     vi.unstubAllGlobals();
   });
 
-  it("asks for the name at the drain rather than finishing on the spot", async () => {
-    // askNextQuestion's drain path: one slot open, so a follow-up runs; the
-    // answer completes the checklist and the queue empties.
-    await startLiveCall(adapterReturning([ONE_SLOT_OPEN, CHECKLIST_COMPLETE]));
+  // SUPERSEDED BY VOICE-3. This case used to assert that, with one slot open,
+  // "the follow-up for the open slot went out, and the name has NOT yet": the
+  // name waited for the drain, because that was the only place it was asked. The
+  // ticket puts it FIRST in the follow-up queue, ahead of the open slot, since
+  // the end of the call is the one place a cap, a collision or an early
+  // update_sow can cut it off. What the case was really guarding stands and is
+  // kept: the call must not finish on the spot while the name is outstanding.
+  it("asks for the name first, then the open slot, and finishes only when both are in", async () => {
+    const NAMED_SLOT_OPEN: SowState = { ...ONE_SLOT_OPEN, customer_name: "Mrs Okafor" };
+    await startLiveCall(adapterReturning([ONE_SLOT_OPEN, NAMED_SLOT_OPEN, NAME_CAPTURED]));
     await contractorSays("Reskim three rooms, fixed at three fifty.");
     await modelCalls("update_sow", { job_type: "plastering" });
     await modelCalls("finish_job");
 
-    // The follow-up for the open slot went out, and the name has NOT yet.
-    expect(sentPayloads()).toContain("Who's supplying the materials");
-    expect(sentPayloads()).not.toContain(CUSTOMER_NAME_QUESTION);
+    // The name goes out first; the open slot has not been asked yet.
+    expect(sentPayloads()).toContain(CUSTOMER_NAME_QUESTION);
+    expect(sentPayloads()).not.toContain("Who's supplying the materials");
+    expect(completions).toHaveLength(0);
 
-    // They answer it; the queue drains.
+    // They give it; the open slot is asked next.
+    await contractorSays("It's for Mrs Okafor.");
+    await modelCalls("update_sow", { customer_name: "Mrs Okafor" });
+    expect(sentPayloads()).toContain("Who's supplying the materials");
+    expect(completions).toHaveLength(0);
+
+    // They answer that; the queue drains with nothing left to ask, and the call
+    // ends. The name was put once, not again at the drain.
     await contractorSays("I'm supplying the plaster.");
     await modelCalls("update_sow", { materials_supply: { contractor_supplied: ["plaster"] } });
 
-    expect(sentPayloads()).toContain(CUSTOMER_NAME_QUESTION);
+    expect(completions).toHaveLength(1);
+    expect(sentPayloads().split(CUSTOMER_NAME_QUESTION).length - 1).toBe(1);
+  });
+
+  it("does not finish on the spot while the name is still outstanding at the drain", async () => {
+    // The original guard, on a call whose name never lands: the slot is answered
+    // and the queue drains, but the call goes on asking rather than finishing --
+    // up to the limit on asks, and no further.
+    await startLiveCall(adapterReturning([ONE_SLOT_OPEN, CHECKLIST_COMPLETE]));
+    await contractorSays("Reskim three rooms, fixed at three fifty.");
+    await modelCalls("update_sow", { job_type: "plastering" });
+    await modelCalls("finish_job");
     expect(completions).toHaveLength(0);
+    expect(sentPayloads()).toContain(CUSTOMER_NAME_QUESTION);
   });
 });

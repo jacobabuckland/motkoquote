@@ -25,6 +25,7 @@ import {
   unpaidInvoicesEmptyDescription,
 } from "@/lib/uninvoiced-balance";
 import { sectionForQuoteRow, type DashboardSection } from "@/lib/dashboard-sections";
+import { draftQuoteName } from "@/lib/draft-quote-name";
 import { contractPrefillFromJob, contractTimingFromJob } from "@/lib/contract-prefill";
 import { MarkAsPaidButton } from "../jobs/[id]/mark-as-paid-button";
 import type { BusinessProfile } from "@/lib/schemas/contract";
@@ -140,7 +141,7 @@ type DraftQuote = {
   id: string;
   total: number;
   created_at: string;
-  job: { id: string; customer: { name: string } | null } | null;
+  job: { id: string; customer: { name: string } | null; sow_json: unknown } | null;
 };
 
 const invoiceTypeLabel: Record<string, string> = {
@@ -296,7 +297,11 @@ export default async function DashboardPage() {
       .order("created_at", { ascending: false }),
     supabase
       .from("quotes")
-      .select("id, total, created_at, job:jobs(id, customer:customers(name))")
+      // sow_json, whole, as the broad quotes query above already does: a draft's
+      // name may only exist there (see draft-quote-name.ts). A JSON-path select
+      // would be lighter but is syntax this page has no precedent for, and a
+      // PostgREST error here would empty the whole draft list.
+      .select("id, total, created_at, job:jobs(id, customer:customers(name), sow_json)")
       .eq("status", "draft")
       .order("created_at", { ascending: false })
       .limit(PIPELINE_LIMIT),
@@ -474,7 +479,10 @@ export default async function DashboardPage() {
                         <PipelineRow
                           key={quote.id}
                           yourMove
-                          customerName={quote.job?.customer?.name ?? "Untitled quote"}
+                          customerName={
+                            draftQuoteName(quote.job?.customer?.name, quote.job?.sow_json) ??
+                            "Untitled quote"
+                          }
                           href={quote.job?.id ? jobQuoteHref(quote.job.id) : undefined}
                           amount={quote.total > 0 ? quote.total : undefined}
                           status="Draft"

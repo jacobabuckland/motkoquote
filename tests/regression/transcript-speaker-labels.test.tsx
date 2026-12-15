@@ -121,6 +121,18 @@ const transcriptFrame = async (type: string, transcript: string) => {
   });
 };
 
+/** Motko speaks aloud: a response is created and finishes with a message. */
+const motkoSpeaks = async () => {
+  await act(async () => {
+    channel.onmessage?.({ data: JSON.stringify({ type: "response.created" }) });
+  });
+  await act(async () => {
+    channel.onmessage?.({
+      data: JSON.stringify({ type: "response.done", response: { output: [{ type: "message" }] } }),
+    });
+  });
+};
+
 const ASSISTANT = "response.output_audio_transcript.done";
 const CONTRACTOR = "conversation.item.input_audio_transcription.completed";
 
@@ -204,8 +216,15 @@ describe("the live transcript says who spoke", () => {
     // spent the contractor's allowance on Motko's speech and ended calls before
     // anyone could answer (reported 12 Sep). This test rides the bound rather
     // than working around it, so it now drives the contractor's side.
+    //
+    // Motko speaks the ask, and then the name-only retry, between the contractor's
+    // turns: a detour only counts replies to an ask that was HEARD (VOICE-3). A
+    // spoken response frame carries no transcript, so no assistant turn is added
+    // and every expectation about the transcript below is untouched.
+    await motkoSpeaks();
     await transcriptFrame(CONTRACTOR, THE_WRAP_ANSWER);
     await transcriptFrame(CONTRACTOR, THE_WRAP_CLOSE);
+    await motkoSpeaks();
     await transcriptFrame(CONTRACTOR, THE_NAME_ANSWER);
     for (let i = 0; i < 8; i++) {
       await act(async () => {
