@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import {
   EMPTY_SOW_STATE,
   REQUIRED_CHECKLIST_QUESTIONS,
@@ -123,67 +121,71 @@ describe("a decline is not a gap", () => {
 });
 
 /**
- * The client has to WIRE it that way. The set function being right is no use if
- * the flag is still assembled from the filtered set in three separate branches.
+ * The flag is derived in one place: the machine's finish, from the FINAL SoW.
  *
- * Source-read for the reason tests/regression/the-reconciler-offers-a-way-out.test.ts
- * is: this lives in a 1,200-line client component behind a WebRTC data channel
- * and a realtime session, and what needs pinning is where the assignment lives.
- * The behaviour either side of it is covered above.
+ * These used to read the component's source text and match the shape of
+ * `finishConversation` -- which pinned where the code was written, not what it
+ * did, and broke the moment the conversation moved into the VOICE-4 machine.
+ * They now drive a scripted call and read what the call reports.
  */
-describe("the client derives it in one place", () => {
-  const source = readFileSync(
-    resolve(__dirname, "../../src/components/voice/job-intake.tsx"),
-    "utf8",
-  );
+describe("the call derives it in one place", () => {
+  it("reports every required slot still open on the final SoW", async () => {
+    const { createFakeRealtime } = await import("../helpers/fake-realtime");
+    const { EMPTY_SOW_STATE } = await import("@/lib/schemas/sow");
+    const call = createFakeRealtime({ sow: EMPTY_SOW_STATE });
+    call.connect();
+    call.closeChannel();
+    call.feed({ type: "finish_pressed" });
 
-  it("assigns the flag exactly once", () => {
-    // Two branches used to own a copy; the ones that didn't were the leak.
-    const assignments = source.match(
-      /wrapIncompleteSlotsRef\.current\s*=\s*getUnansweredRequiredChecklistQuestions/g,
+    expect(call.finishes).toHaveLength(1);
+    expect(call.finishes[0]?.unaskedRequired).toEqual(
+      getUnansweredRequiredChecklistQuestions(EMPTY_SOW_STATE),
     );
-    expect(assignments).toHaveLength(1);
   });
 
-  it("derives it in finishConversation, which every ending funnels through", () => {
-    const finish = source.slice(source.indexOf("const finishConversation"));
-    const body = finish.slice(0, finish.indexOf("await draftQuote()"));
-    expect(body).toContain("wrapIncompleteSlotsRef.current = getUnansweredRequiredChecklist");
-  });
+  it("never subtracts the asked set from the flag", async () => {
+    // The regression itself: a slot ASKED and never answered must still be
+    // reported. The detour asks every open slot, the contractor answers nothing,
+    // and the call ends -- the flag has to list all of them.
+    const { createFakeRealtime } = await import("../helpers/fake-realtime");
+    const { EMPTY_SOW_STATE } = await import("@/lib/schemas/sow");
+    const { WRAP_DETOUR_TIMEOUT_MS } = await import("@/lib/voice/intake-machine");
+    const call = createFakeRealtime({ sow: EMPTY_SOW_STATE });
+    call.connect();
+    call.feed({ type: "finish_pressed" }); // detour asks everything open
+    call.motkoSays("Quick last bits: crew, materials, dates?");
+    expect(call.state.askedRequiredSlots.length).toBeGreaterThan(0);
 
-  it("never subtracts the asked set from the flag", () => {
-    // The regression itself. askedRequiredSlotsRef may filter what we ASK; if
-    // it ever filters what we RECORD, the flag starts lying again.
-    //
-    // Comments stripped first: this file explains the defect by name in the
-    // prose right above the fix, and matching that would fail on the correct
-    // implementation — which is the over-matching AGENTS.md warns about.
-    const finish = source.slice(source.indexOf("const finishConversation"));
-    const body = finish
-      .slice(0, finish.indexOf("await draftQuote()"))
-      .replace(/\/\/[^\n]*/g, "");
-    expect(body).not.toContain("askedRequiredSlotsRef");
-  });
+    call.advance(WRAP_DETOUR_TIMEOUT_MS);
 
-  it("marks a slot asked only after the ask has actually gone out", () => {
-    const detour = source.slice(source.indexOf("const concludeOrAskRequired"));
-    const body = detour.slice(0, detour.indexOf("const armWrapDetourTimeout"));
-    const sent = body.indexOf("sendResponse(dc, buildCombinedWrapInstruction");
-    const marked = body.indexOf("askedRequiredSlotsRef.current.push");
-    expect(sent).toBeGreaterThan(-1);
-    expect(marked).toBeGreaterThan(sent);
-  });
-
-  it("treats a channel that refused the send as an ask that never happened", () => {
-    const detour = source.slice(source.indexOf("const concludeOrAskRequired"));
-    const body = detour.slice(0, detour.indexOf("const armWrapDetourTimeout"));
-    expect(body).toMatch(/const asked = sendResponse\(/);
-    expect(body).toMatch(/if \(!asked\)/);
-  });
-
-  it("reports whether the response was sent, rather than swallowing it", () => {
-    expect(source).toMatch(
-      /const sendResponse = \([\s\S]{0,120}\): boolean => \{\s*if \(dc\.readyState !== "open"\) return false;/,
+    expect(call.finishes).toHaveLength(1);
+    expect(call.finishes[0]?.unaskedRequired).toEqual(
+      getUnansweredRequiredChecklistQuestions(EMPTY_SOW_STATE),
     );
+  });
+
+  it("marks a slot asked only after the ask has actually gone out", async () => {
+    const { createFakeRealtime } = await import("../helpers/fake-realtime");
+    const { EMPTY_SOW_STATE } = await import("@/lib/schemas/sow");
+    const call = createFakeRealtime({ sow: EMPTY_SOW_STATE });
+    call.connect();
+    call.feed({ type: "finish_pressed" });
+
+    // Sent (queued behind the opener or out), and only then marked.
+    expect(call.sent.some((r) => r.instructions)).toBe(true);
+    expect(call.state.askedRequiredSlots.length).toBeGreaterThan(0);
+  });
+
+  it("treats a channel that refused the send as an ask that never happened", async () => {
+    const { createFakeRealtime } = await import("../helpers/fake-realtime");
+    const { EMPTY_SOW_STATE } = await import("@/lib/schemas/sow");
+    const call = createFakeRealtime({ sow: EMPTY_SOW_STATE });
+    call.connect();
+    call.closeChannel();
+    call.feed({ type: "finish_pressed" });
+
+    expect(call.state.askedRequiredSlots).toEqual([]);
+    expect(call.sent.filter((r) => r.instructions)).toHaveLength(0);
+    expect(call.finishes).toHaveLength(1); // no detour, no waiting out a backstop
   });
 });

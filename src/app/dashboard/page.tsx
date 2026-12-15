@@ -50,6 +50,9 @@ import { AllowanceSpentPanel } from "./allowance-spent-panel";
 import { jobQuoteHref } from "@/lib/job-routes";
 import { headlineDrafts } from "@/lib/headline-drafts";
 
+// The headline filter takes its clock as an input; this is the one place it is read.
+const wallClock = (): number => Date.now();
+
 type AcceptedQuote = {
   id: string;
   total: number;
@@ -373,7 +376,7 @@ export default async function DashboardPage() {
   // Priced, recent drafts only: a £0 draft is not money the contractor is
   // sitting on, and neither is one nobody has touched in a month (Jacob, 15
   // Dec). Old drafts stay in the list below; they just stay out of the headline.
-  const pricedDrafts = headlineDrafts(draftQuotes, Date.now());
+  const pricedDrafts = headlineDrafts(draftQuotes, wallClock());
   const draftsTotal = pricedDrafts.reduce((sum, d) => sum + d.total, 0);
   const oldestDraftJobId = pricedDrafts[0]?.job?.id;
 
