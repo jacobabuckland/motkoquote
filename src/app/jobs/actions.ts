@@ -104,6 +104,8 @@ import {
 import { withCustomerDetailsFlag } from "@/lib/customer-details-guard";
 import { z } from "zod";
 import { accessRestrictedMessage, isAccessRestricted } from "@/lib/subscription";
+import { TRANSCRIPTION_LANGUAGE, TRANSCRIPTION_MODEL } from "@/lib/models";
+import { extractSowFromTranscript } from "@/lib/voice/talk-first/extract";
 
 // The conversation's instructions and tool set now live in
 // @/lib/voice/job-intake-prompt, shared with the unauthenticated guest intake
@@ -2635,4 +2637,133 @@ export const withdrawContract = async (
   revalidatePath(`/c/${contractId}`);
 
   return { success: true };
+};
+
+// ---------------------------------------------------------------------------
+// VOICE-10 (spike) -- talk-first capture. No spoken assistant: the contractor
+// records a monologue, it is transcribed, one extraction pass fills the SoW, and
+// whatever required slots are still empty become tap-to-answer cards on screen.
+//
+// Gated on contractors.voice_v2 (VOICE-0), same as every other v2 path, and
+// refused outright for an account without it -- the page is a URL, not a link,
+// so the server is the gate.
+// ---------------------------------------------------------------------------
+
+// ~24 kbps opus puts a 150 s take near 450 KB, inside the 1 MB server-action
+// body limit. Anything larger is refused rather than silently truncated.
+const TALK_FIRST_MAX_AUDIO_BYTES = 900_000;
+
+const talkFirstContractor = async () => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+  const { data: contractor } = await supabase
+    .from("contractors")
+    .select("id")
+    .eq("owner_user_id", user.id)
+    .single();
+  if (!contractor) throw new Error("No contractor profile — finish setup first");
+  const variant = await readVoiceVariant(supabase, contractor.id);
+  if (variant !== "v2") throw new Error("Talk-first capture is not enabled for this account");
+  return { supabase, contractor };
+};
+
+export const startTalkFirstCapture = async (): Promise<{ jobId: string }> => {
+  const { supabase, contractor } = await talkFirstContractor();
+
+  const { data: projection } = await supabase
+    .from("subscription_projection")
+    .select("subscription_status")
+    .eq("contractor_id", contractor.id)
+    .maybeSingle();
+  if (isAccessRestricted(projection?.subscription_status ?? null)) {
+    throw actionableError(accessRestrictedMessage(projection?.subscription_status ?? null));
+  }
+
+  const { data: job, error } = await supabase
+    .from("jobs")
+    .insert({ contractor_id: contractor.id, status: "sow_in_progress" })
+    .select("id")
+    .single();
+  if (error || !job) throw new Error(error?.message ?? "Failed to create job");
+
+  await track("voice_session_started", { run_id: job.id, job_id: job.id, variant: "v2-talk" });
+  return { jobId: job.id };
+};
+
+export const transcribeTalkFirstAudio = async (
+  formData: FormData,
+): Promise<{ text: string }> => {
+  await talkFirstContractor();
+  const audio = formData.get("audio");
+  if (!(audio instanceof Blob) || audio.size === 0) throw new Error("No audio received");
+  if (audio.size > TALK_FIRST_MAX_AUDIO_BYTES) {
+    throw actionableError("That recording is too long. Keep it under two and a half minutes.");
+  }
+
+  const body = new FormData();
+  body.append("file", audio, audio instanceof File && audio.name ? audio.name : "talk-first.webm");
+  body.append("model", TRANSCRIPTION_MODEL);
+  body.append("language", TRANSCRIPTION_LANGUAGE);
+  const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    body,
+  });
+  if (!response.ok) throw new Error(`Transcription failed (${response.status})`);
+  const json = (await response.json()) as { text?: string };
+  return { text: (json.text ?? "").trim() };
+};
+
+const extractTalkFirstSchema = z.object({
+  jobId: z.string().uuid(),
+  transcript: z.string().min(1).max(20_000),
+});
+
+export const extractTalkFirstJob = async (
+  input: z.infer<typeof extractTalkFirstSchema>,
+): Promise<{ sowState: SowState }> => {
+  const { jobId, transcript } = extractTalkFirstSchema.parse(input);
+  const { supabase, contractor } = await talkFirstContractor();
+
+  const { data: job } = await supabase
+    .from("jobs")
+    .select("id")
+    .eq("id", jobId)
+    .eq("contractor_id", contractor.id)
+    .single();
+  if (!job) throw new Error("Job not found");
+
+  const sowState = await extractSowFromTranscript(transcript);
+  await supabase.from("jobs").update({ sow_json: sowState, transcript }).eq("id", jobId);
+  return { sowState };
+};
+
+const reportTalkFirstSchema = z.object({
+  jobId: z.string().uuid(),
+  recordMs: z.number().int().nonnegative(),
+  gapsAfterExtraction: z.number().int().nonnegative(),
+  taps: z.number().int().nonnegative(),
+  gapsLeft: z.number().int().nonnegative(),
+  msToDraft: z.number().int().nonnegative(),
+});
+
+// The three numbers the VOICE-5 comparison needs -- time to a sendable quote,
+// taps, slot completion -- recorded where the spoken flow already records its own.
+export const reportTalkFirstCapture = async (
+  input: z.infer<typeof reportTalkFirstSchema>,
+): Promise<void> => {
+  const parsed = reportTalkFirstSchema.parse(input);
+  await talkFirstContractor();
+  await track("talk_first_captured", {
+    run_id: parsed.jobId,
+    job_id: parsed.jobId,
+    record_ms: parsed.recordMs,
+    gaps_after_extraction: parsed.gapsAfterExtraction,
+    taps: parsed.taps,
+    gaps_left: parsed.gapsLeft,
+    ms_to_draft: parsed.msToDraft,
+  });
 };

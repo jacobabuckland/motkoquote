@@ -7423,3 +7423,17 @@ Rationale: A merge ahead of the hand-applied migration must degrade to "flag off
 Ticket: VOICE-0
 Reversible: yes
 Precedent: yes
+
+## 2026-12-15 — How is the VOICE-10 variant selected without a second flag column?
+Decision: Talk-first lives at its own route (`/jobs/new/talk`), reachable by URL only, and its server actions refuse any account without `contractors.voice_v2`. No second column, no change to the live `/jobs/new` screen or `job-intake.tsx`.
+Rationale: The brief asks for "a second v2 variant"; a route avoids a second migration and keeps the live voice flow untouched. The server is the gate, not the missing link.
+Ticket: VOICE-10
+Reversible: yes
+Precedent: yes
+
+## 2026-12-15 — Where do VOICE-10's extraction rules and answers live?
+Decision: The extraction prompt is in `src/lib/voice/talk-first/extract.ts`, not `job-intake-prompt.ts`. A card answer closes only its own slot; "Sort this later" is recorded as a decline (`declined_slots`), never as an answer. Material prices has no tap value; declining is the honest record, since Motko never invents a price (D16).
+Rationale: Ground rule bars new rules in the live prompt. Declined versus answered is D14. Never inferring a slot is the CLAUDE.md invariant carried to a screen.
+Ticket: VOICE-10
+Reversible: yes
+Precedent: no
