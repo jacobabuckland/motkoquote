@@ -17,6 +17,7 @@ import {
   ACCOUNT_REALTIME_TOOLS,
   BASE_REALTIME_TOOLS,
   buildJobIntakeInstructions,
+  buildJobIntakeInstructionsV2,
 } from "@/lib/voice/job-intake-prompt";
 import { generateSowNarrative, draftQuoteLineItems } from "@/lib/claude";
 import { computeQuoteTotals } from "@/lib/quote-math";
@@ -27,6 +28,7 @@ import { totalMoved } from "@/lib/reissue-notice";
 import { createInvoiceRecord } from "@/lib/invoicing";
 import { applySelectiveReprice } from "@/lib/selective-reprice";
 import { lineItemSchema, type LineItem } from "@/lib/schemas/job";
+import { summariseTurnLatency } from "@/lib/voice/latency";
 import { sendQuoteSchema } from "@/lib/quote-send-guards";
 import { embeddedOne, embeddedMany, type Embedded } from "@/lib/postgrest-embed";
 import {
@@ -309,7 +311,9 @@ export const createRealtimeSession = async (
   const variant = await readVoiceVariant(supabase, contractor.id);
   await track("voice_session_started", { run_id: jobId, job_id: jobId, variant });
 
-  const instructions = buildJobIntakeInstructions({
+  const buildInstructions =
+    variant === "v2" && !existingSow ? buildJobIntakeInstructionsV2 : buildJobIntakeInstructions;
+  const instructions = buildInstructions({
     firstName: contractor.first_name,
     trade: contractor.trade,
     includeAccountTools: true,
@@ -320,7 +324,7 @@ export const createRealtimeSession = async (
     existingSow,
   });
 
-  const clientSecret = await createRealtimeClientSecret({ instructions, tools: REALTIME_TOOLS });
+  const clientSecret = await createRealtimeClientSecret({ instructions, tools: REALTIME_TOOLS, variant });
 
   return { jobId, clientSecret, variant };
 };
@@ -516,6 +520,8 @@ const completeSowSchema = z.object({
   // from requiredSlotsAsked because customer_name is not a checklist slot.
   // Optional so manual/typed fallbacks don't have to supply it.
   customerNameAsked: z.boolean().optional(),
+  // VOICE-7: per-turn reply latency, summarised into p50/p90 on voice_session_completed.
+  turnLatenciesMs: z.array(z.number().min(0).max(60_000)).max(200).optional(),
   // Fix 4 — required slots the live call ended without ever asking (channel
   // gone before the wrap detour, or the detour timed out unanswered). Persisted
   // onto sow_json as the wrap_incomplete flag so the job page can surface a "tap
@@ -542,7 +548,9 @@ export const completeSowConversation = async (
     requiredSlotsAsked,
     unaskedRequired,
     customerNameAsked,
+    turnLatenciesMs,
   } = completeSowSchema.parse(input);
+  const latency = summariseTurnLatency(turnLatenciesMs ?? []);
   // Start of the post-call pipeline (extraction → lookups → LLM draft → price).
   // Logged as pipeline_ms on voice_session_completed so p50/p95 of the "wrap to
   // editor-ready" gap is visible in the events data — the dominant cost the
@@ -1032,6 +1040,10 @@ export const completeSowConversation = async (
       // #749 — whether customer_name was asked during the call, for diagnosing
       // missing names (did Motko never ask, or did the contractor not answer?).
       customer_name_asked: customerNameAsked ?? false,
+      // VOICE-7 — how long the contractor waited for Motko to start talking.
+      turn_latency_count: latency.count,
+      turn_latency_p50_ms: latency.p50,
+      turn_latency_p90_ms: latency.p90,
     });
   }
 

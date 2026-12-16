@@ -51,6 +51,7 @@ export default function NewJobPage() {
       requiredSlotsAsked,
       unaskedRequired,
       customerNameAsked,
+      turnLatenciesMs,
     }) => {
       const jobId = sessionKey!;
       await completeSowConversation({
@@ -69,6 +70,7 @@ export default function NewJobPage() {
         // evidence that the name was not asked is only worth anything if the
         // field can say it was.
         customerNameAsked,
+        turnLatenciesMs,
       });
       router.push(`/jobs/${jobId}`);
     },

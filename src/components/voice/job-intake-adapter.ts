@@ -33,6 +33,8 @@ export type IntakeCompletion = {
   requiredSlotsAsked: ChecklistQuestionId[];
   unaskedRequired: ChecklistQuestionId[];
   customerNameAsked: boolean;
+  /** VOICE-7: ms from speech_stopped to Motko starting to speak, one per turn. */
+  turnLatenciesMs?: number[];
 };
 
 export type JobIntakeAdapter = {

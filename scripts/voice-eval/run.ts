@@ -23,6 +23,7 @@ import {
   ACCOUNT_REALTIME_TOOLS,
   BASE_REALTIME_TOOLS,
   buildJobIntakeInstructions,
+  buildJobIntakeInstructionsV2,
 } from "@/lib/voice/job-intake-prompt";
 import { mergeSowToolDelta, type SowState } from "@/lib/schemas/sow";
 import {
@@ -50,6 +51,7 @@ const flag = (name: string): string | undefined => {
 const label = flag("label") ?? "run";
 const only = flag("only");
 const runsPer = Number(flag("runs") ?? "1");
+const variant: "v1" | "v2" = flag("variant") === "v2" ? "v2" : "v1";
 
 const loadScenarios = (): VoiceEvalScenario[] =>
   readdirSync(SCENARIO_DIR)
@@ -60,7 +62,8 @@ const loadScenarios = (): VoiceEvalScenario[] =>
 
 const mintSecret = async (scenario: VoiceEvalScenario): Promise<string> => {
   const p = scenario.personalisation;
-  const instructions = buildJobIntakeInstructions({
+  const build = variant === "v2" ? buildJobIntakeInstructionsV2 : buildJobIntakeInstructions;
+  const instructions = build({
     firstName: p.firstName ?? null,
     trade: p.trade ?? null,
     includeAccountTools: true,
@@ -105,7 +108,7 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
     headers: { Authorization: `Bearer ${secret}` },
   });
 
-  let state: MachineState = initialMachineState("v1");
+  let state: MachineState = initialMachineState(variant);
   const timers = new Map<TimerId, ReturnType<typeof setTimeout>>();
   const turns: EvalTurn[] = [];
   const pendingSaves = new Set<string>();
@@ -148,7 +151,14 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
         case "send_response_create":
           send({
             type: "response.create",
-            ...(cmd.instructions ? { response: { instructions: cmd.instructions } } : {}),
+            ...(cmd.instructions || cmd.toolChoice
+              ? {
+                  response: {
+                    ...(cmd.instructions ? { instructions: cmd.instructions } : {}),
+                    ...(cmd.toolChoice ? { tool_choice: cmd.toolChoice } : {}),
+                  },
+                }
+              : {}),
           });
           break;
         case "send_tool_ack":
@@ -237,7 +247,13 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
       // Text mode has no server VAD to auto-create the reply, so emulate what
       // production does after every contractor turn -- unless something is
       // already running or queued, in which case that response will carry it.
-      if (!state.responseActive && state.responseQueue.length === 0 && state.toolCallsPending === 0) {
+      // v2 has no auto-response (create_response: false): the machine sends it.
+      if (
+        variant === "v1" &&
+        !state.responseActive &&
+        state.responseQueue.length === 0 &&
+        state.toolCallsPending === 0
+      ) {
         send({ type: "response.create" });
       }
     };
@@ -281,13 +297,14 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
           });
           break;
         case "response.done": {
+          const wasExtraction = state.extractionInFlight;
           feed({ type: "response_done", event: frame });
           const spoken = (frame as { response?: { output?: Array<{ type?: string }> } }).response?.output?.some(
             (item) => item.type === "message",
           );
           // The scripted contractor answers each spoken turn, after a beat so a
           // follow-up tool call lands first.
-          if (spoken && !record) setTimeout(contractorSpeaks, 150);
+          if (spoken && !wasExtraction && !record) setTimeout(contractorSpeaks, 150);
           break;
         }
         default:
@@ -364,6 +381,7 @@ const main = async () => {
         generatedAt: new Date().toISOString(),
         model: VOICE_MODEL,
         mode: "text",
+        variant,
         runsPerScenario: runsPer,
         summary,
         results,

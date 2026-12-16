@@ -53,7 +53,7 @@ export const createFakeRealtime = (
 
   const log: MachineCommand[] = [];
   /** Every response.create the machine wrote, in order. */
-  const sent: Array<{ instructions?: string }> = [];
+  const sent: Array<{ instructions?: string; toolChoice?: "required" | "none" }> = [];
   const acks: Array<{ callId: string; output: unknown }> = [];
   const finishes: Array<Extract<MachineCommand, { type: "finish" }>["summary"]> = [];
   const errors: Array<Extract<MachineCommand, { type: "realtime_error" }>> = [];
@@ -65,7 +65,10 @@ export const createFakeRealtime = (
     log.push(command);
     switch (command.type) {
       case "send_response_create":
-        sent.push(command.instructions ? { instructions: command.instructions } : {});
+        sent.push({
+          ...(command.instructions ? { instructions: command.instructions } : {}),
+          ...(command.toolChoice ? { toolChoice: command.toolChoice } : {}),
+        });
         break;
       case "send_tool_ack":
         acks.push({ callId: command.callId, output: command.output });

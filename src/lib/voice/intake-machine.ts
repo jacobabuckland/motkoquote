@@ -2,6 +2,7 @@ import {
   CHECKLIST_QUESTIONS,
   CUSTOMER_NAME_QUESTION,
   EMPTY_SOW_STATE,
+  mergeSowToolDelta,
   getMissingCustomerDetails,
   getUnansweredChecklistQuestions,
   getUnansweredRequiredChecklistQuestions,
@@ -15,6 +16,7 @@ import {
   type WrapReason,
 } from "@/lib/schemas/sow";
 import { isSpokenResponse } from "@/lib/voice/is-spoken-response";
+import { emptyAskHistory, nextAsk, type Ask, type AskHistory } from "@/lib/voice/ask-policy";
 
 // VOICE-4: the live intake conversation as a pure function.
 //
@@ -41,6 +43,15 @@ import { isSpokenResponse } from "@/lib/voice/is-spoken-response";
 // ---------------------------------------------------------------------------
 
 export { MAX_ASSISTANT_QUESTIONS, MAX_SESSION_MS };
+
+/**
+ * v2 only. The v2 controller asks from a policy (ask-policy.ts) rather than
+ * letting the model decide, so the question cap is a safety net, not a steering
+ * mechanism (VOICE-5). The session time cap is unchanged.
+ */
+export const V2_MAX_ASSISTANT_QUESTIONS = 20;
+/** v2: how many times a failed background save is retried before it is given up. */
+export const MAX_PERSIST_ATTEMPTS = 3;
 
 /** Description phase ends after this many update_sow calls. */
 export const MAX_TOOL_TURNS = 5;
@@ -123,6 +134,11 @@ export type QueuedResponse = {
   // Set once a request has been put back after losing a collision, so it is put
   // back once and never looped.
   retried?: boolean;
+  // v2: this request is the extraction turn (record what they said, say nothing).
+  extract?: boolean;
+  // v2: constrain the turn. "required" = tool call only (the extraction turn),
+  // "none" = speech only (an ask or the read-back).
+  toolChoice?: "required" | "none";
 };
 
 export type TimerId = "detour" | "defer";
@@ -191,6 +207,18 @@ export type MachineState = {
   unconfirmedRequest: QueuedResponse | null;
   realtimeErrorsReported: number;
 
+  // v2 (VOICE-5/7). The controller owns what is asked: `askHistory` is what has
+  // been put to the contractor, `currentAsk` what is being asked now (the live
+  // checklist reads it, VOICE-8). A contractor turn is answered by an extraction
+  // response, then ONE spoken response carrying the next ask. Saves run in the
+  // background (`pendingPersists`) and never hold speech.
+  askHistory: AskHistory;
+  currentAsk: Ask | null;
+  awaitingAsk: boolean;
+  extractionInFlight: boolean;
+  readBackDone: boolean;
+  pendingPersists: Record<string, { current: SowState | null; delta: unknown; attempt: number }>;
+
   ended: boolean;
   // Transient inside one step: something asked for the queue to be drained.
   pumpRequested: boolean;
@@ -227,6 +255,12 @@ export const initialMachineState = (variant: IntakeVariant = "v1"): MachineState
   toolCallsPending: 0,
   unconfirmedRequest: null,
   realtimeErrorsReported: 0,
+  askHistory: emptyAskHistory(),
+  currentAsk: null,
+  awaitingAsk: false,
+  extractionInFlight: false,
+  readBackDone: false,
+  pendingPersists: {},
   ended: false,
   pumpRequested: false,
 });
@@ -276,9 +310,17 @@ export type FinishSummary = {
 
 /** What the adapter must do. Order matters; they are executed as listed. */
 export type MachineCommand =
-  | { type: "send_response_create"; instructions?: string }
+  | { type: "send_response_create"; instructions?: string; toolChoice?: "required" | "none" }
   | { type: "send_tool_ack"; callId: string; output: unknown }
-  | { type: "persist_delta"; callId: string; current: SowState | null; delta: unknown }
+  | {
+      type: "persist_delta";
+      callId: string;
+      current: SowState | null;
+      delta: unknown;
+      /** v2: 1 for the first save, higher for a retry. */
+      attempt?: number;
+    }
+  | { type: "set_ask"; ask: Ask | null }
   | { type: "start_timer"; id: TimerId; ms: number }
   | { type: "cancel_timer"; id: TimerId }
   | { type: "finish"; summary: FinishSummary }
@@ -406,7 +448,12 @@ const wrapReasonNow = (c: Ctx): WrapReason =>
 const sendResponse = (
   c: Ctx,
   instructions?: string,
-  tags: { detour?: boolean; asksName?: boolean } = {},
+  tags: {
+    detour?: boolean;
+    asksName?: boolean;
+    extract?: boolean;
+    toolChoice?: "required" | "none";
+  } = {},
 ): boolean => {
   if (!c.env.channelOpen) return false;
   const queue = c.s.responseQueue;
@@ -445,10 +492,12 @@ const pump = (c: Ctx) => {
     c.s.nameAskAttempts += 1;
     c.s.nameAskInFlight = true;
   }
+  if (next.extract) c.s.extractionInFlight = true;
   c.s.unconfirmedRequest = next;
   c.cmds.push({
     type: "send_response_create",
     ...(next.instructions ? { instructions: next.instructions } : {}),
+    ...(next.toolChoice ? { toolChoice: next.toolChoice } : {}),
   });
 };
 
@@ -719,6 +768,7 @@ const toolCallFinished = (c: Ctx) => {
 };
 
 const handleToolCall = (c: Ctx, input: Extract<MachineInput, { type: "tool_call" }>) => {
+  if (c.s.variant === "v2") return handleToolCallV2(c, input);
   const { name, callId, args } = input;
   c.s.toolCallsPending += 1;
 
@@ -811,6 +861,7 @@ const handleToolCall = (c: Ctx, input: Extract<MachineInput, { type: "tool_call"
 };
 
 const handleResponseDone = (c: Ctx, event: unknown) => {
+  if (c.s.variant === "v2") return handleResponseDoneV2(c, event);
   // Each SPOKEN assistant turn counts toward the hard question cap. SPOKEN, NOT
   // EVERY response.done: the Realtime API emits one for every response, including
   // the silent update_sow tool-call ones, and each contractor answer produces both.
@@ -865,6 +916,7 @@ const handleTranscript = (
   input: Extract<MachineInput, { type: "transcript" }>,
 ) => {
   const { speaker, text } = input;
+  if (c.s.variant === "v2") return handleTranscriptV2(c, input);
   // Is a question of ours hanging in the air? Set from Motko's own words, cleared
   // the moment the contractor speaks -- and a wrap held behind one is released
   // here, which is the whole point of holding it.
@@ -937,6 +989,192 @@ const handleError = (c: Ctx, input: Extract<MachineInput, { type: "error" }>) =>
   });
 };
 
+// ---------------------------------------------------------------------------
+// v2: the controller owns the conversation (VOICE-5), and saves never hold speech
+// (VOICE-7). The server does not auto-respond (create_response: false), so each
+// contractor turn gets exactly this: an EXTRACTION response (record what they said,
+// say nothing), then ONE spoken response carrying the next ask from the policy.
+// ---------------------------------------------------------------------------
+
+export const V2_EXTRACT_INSTRUCTION =
+  "The contractor has just spoken. Record anything they told you with update_sow: " +
+  "values they gave, corrections (a later statement replaces an earlier one), and any " +
+  "slot they declined (declined_slots). An acknowledgement or filler (\"yeah\", \"ok\", " +
+  "\"cheers\") is not an answer, so record nothing for it. Never invent a price. " +
+  "If there is nothing to record, do nothing. Do not speak in this turn.";
+
+export const buildV2AskInstructions = (ask: Ask): string =>
+  `Ask the contractor this, in your own natural voice, in one short turn, then stop and wait: ` +
+  `"${ask.text}" ` +
+  (ask.optional
+    ? "It is optional: if they skip or decline any part of it, accept that and say nothing more about it. "
+    : "") +
+  `Ask only this, nothing else. Do not summarise and do not call a tool in this turn.`;
+
+export const V2_READ_BACK_INSTRUCTION =
+  "Read the job back to the contractor in two or three short sentences: what the work is, " +
+  "how it is priced, who is on it, who supplies the materials, and the dates if they gave " +
+  "them. Use only what they told you and never add a price they did not give. Then ask once " +
+  "whether anything needs changing. Do not call a tool in this turn.";
+
+// The checklist slots each ask covers, for the slot-coverage telemetry.
+const V2_SLOTS_BY_GROUP: Partial<Record<Ask["group"], ChecklistQuestionId[]>> = {
+  pricing: ["duration"],
+  crew: ["crew"],
+  materials: ["materials_supply", "material_prices"],
+  dates: ["working_dates"],
+  extras: ["agreed_costs"],
+};
+
+const decideAskV2 = (c: Ctx) => {
+  const s = c.s;
+  s.awaitingAsk = false;
+  if (s.ended) return;
+  const elapsed = s.sessionStartedAt ? c.env.now - s.sessionStartedAt : 0;
+  if (elapsed >= MAX_SESSION_MS) return finishConversation(c, "cap_time");
+  if (s.questionsAsked >= V2_MAX_ASSISTANT_QUESTIONS) return finishConversation(c, "cap_questions");
+
+  const ask = nextAsk(s.sow, s.askHistory);
+  if (ask) {
+    s.askHistory.attempts[ask.group] = ask.attempt;
+    s.currentAsk = ask;
+    for (const id of V2_SLOTS_BY_GROUP[ask.group] ?? []) {
+      if (!s.askedRequiredSlots.includes(id)) s.askedRequiredSlots.push(id);
+    }
+    c.cmds.push({ type: "set_ask", ask });
+    const asksName = ask.group === "customer_name";
+    if (asksName) s.nameAskAttempts += 1;
+    sendResponse(c, buildV2AskInstructions(ask), { asksName, toolChoice: "none" });
+    return;
+  }
+  s.currentAsk = null;
+  c.cmds.push({ type: "set_ask", ask: null });
+  // Nothing left to ask. One combined read-back, then the contractor's last word,
+  // then the draft. A contractor who said "that's it" skips the read-back.
+  if (!s.readBackDone && !s.userDone) {
+    s.readBackDone = true;
+    sendResponse(c, V2_READ_BACK_INSTRUCTION, { toolChoice: "none" });
+    return;
+  }
+  finishConversation(c, wrapReasonNow(c));
+};
+
+const handleTranscriptV2 = (c: Ctx, input: Extract<MachineInput, { type: "transcript" }>) => {
+  const { speaker, text } = input;
+  if (speaker === "assistant") {
+    c.s.assistantAsked = /\?\s*$/.test(text.trim());
+    return;
+  }
+  c.s.assistantAsked = false;
+  if (userSignaledCompletion(text)) c.s.userDone = true;
+  if (c.s.ended) return;
+  c.s.awaitingAsk = true;
+  sendResponse(c, V2_EXTRACT_INSTRUCTION, { extract: true, toolChoice: "required" });
+};
+
+const handleToolCallV2 = (c: Ctx, input: Extract<MachineInput, { type: "tool_call" }>) => {
+  const { name, callId, args } = input;
+  c.s.toolCallsPending += 1;
+  if (input.skip) return toolCallFinished(c);
+
+  if (name === "update_sow") {
+    c.s.toolTurns += 1;
+    let parsed: unknown = {};
+    try {
+      parsed = args ? JSON.parse(args) : {};
+    } catch {
+      // Malformed args: ack with nothing captured rather than dropping the call.
+    }
+    // Merged HERE, not after the save: the next ask is decided from this SoW, and
+    // the save (network) must never hold speech. The ack goes out at once.
+    const before = c.s.sow;
+    try {
+      c.s.sow = mergeSowToolDelta(before, parsed);
+      c.cmds.push({ type: "set_sow", sow: c.s.sow });
+    } catch {
+      // A delta that cannot merge changes nothing.
+    }
+    c.s.pendingPersists[callId] = { current: before, delta: parsed, attempt: 1 };
+    c.cmds.push({ type: "send_tool_ack", callId, output: { ok: true } });
+    c.cmds.push({ type: "persist_delta", callId, current: before, delta: parsed, attempt: 1 });
+    return toolCallFinished(c);
+  }
+
+  c.cmds.push({ type: "send_tool_ack", callId, output: { ok: true } });
+  if (name === "record_first_name") {
+    try {
+      const p = args ? (JSON.parse(args) as { first_name?: unknown }) : {};
+      if (typeof p.first_name === "string" && p.first_name.trim()) {
+        c.cmds.push({ type: "record_first_name", firstName: p.first_name.trim() });
+      }
+    } catch {
+      // ack and move on
+    }
+  } else if (name === "record_person") {
+    try {
+      const p = args
+        ? (JSON.parse(args) as { name?: unknown; role?: unknown; day_rate?: unknown })
+        : {};
+      if (typeof p.name === "string" && p.name.trim() && typeof p.day_rate === "number" && p.day_rate >= 0) {
+        c.cmds.push({
+          type: "record_person",
+          person: {
+            name: p.name.trim(),
+            ...(typeof p.role === "string" && p.role.trim() ? { role: p.role.trim() } : {}),
+            day_rate: p.day_rate,
+          },
+        });
+      }
+    } catch {
+      // ack and move on
+    }
+  }
+  // finish_job / wrap_up: acknowledged and ignored. In v2 the controller ends the call.
+  toolCallFinished(c);
+};
+
+const handleDeltaPersistedV2 = (
+  c: Ctx,
+  input: Extract<MachineInput, { type: "delta_persisted" }>,
+) => {
+  const pending = c.s.pendingPersists[input.callId];
+  if (!pending) return;
+  if (input.sow) {
+    delete c.s.pendingPersists[input.callId];
+    return;
+  }
+  // A failed save is retried in the background and never ends the call. The local
+  // SoW already holds the answer, and the draft reads it from there.
+  if (pending.attempt < MAX_PERSIST_ATTEMPTS) {
+    const attempt = pending.attempt + 1;
+    c.s.pendingPersists[input.callId] = { ...pending, attempt };
+    c.cmds.push({
+      type: "persist_delta",
+      callId: input.callId,
+      current: pending.current,
+      delta: pending.delta,
+      attempt,
+    });
+  } else {
+    delete c.s.pendingPersists[input.callId];
+  }
+};
+
+const handleResponseDoneV2 = (c: Ctx, event: unknown) => {
+  c.s.responsesTotal += 1;
+  if (isSpokenResponse(event)) {
+    c.s.questionsAsked += 1;
+    if (!c.s.extractionInFlight && c.s.currentAsk?.group === "customer_name") {
+      c.s.customerNameAsked = true;
+    }
+  }
+  c.s.responseActive = false;
+  const wasExtraction = c.s.extractionInFlight;
+  c.s.extractionInFlight = false;
+  if (!c.s.ended && wasExtraction && c.s.awaitingAsk) decideAskV2(c);
+  if (!c.s.ended) c.s.pumpRequested = true;
+};
+
 /**
  * The whole conversation, one input at a time. Pure: the state in is never
  * mutated, and the same state, input and env always give the same result.
@@ -954,6 +1192,8 @@ export const step = (
     ...state,
     askedRequiredSlots: [...state.askedRequiredSlots],
     followupQueue: [...state.followupQueue],
+    askHistory: { attempts: { ...state.askHistory.attempts } },
+    pendingPersists: { ...state.pendingPersists },
     responseQueue: state.responseQueue.map((request) => ({ ...request })),
     unconfirmedRequest: state.unconfirmedRequest ? { ...state.unconfirmedRequest } : null,
     pumpRequested: false,
@@ -1008,6 +1248,10 @@ export const step = (
       break;
 
     case "delta_persisted":
+      if (s.variant === "v2") {
+        handleDeltaPersistedV2(c, input);
+        break;
+      }
       if (input.sow) {
         s.sow = input.sow;
         c.cmds.push({ type: "set_sow", sow: input.sow });
@@ -1036,6 +1280,12 @@ export const step = (
       break;
 
     case "finish_pressed":
+      if (s.variant === "v2") {
+        // A manual press is the contractor forcing the issue: draft now. What the
+        // call ended without is recorded from the final SoW, never inferred.
+        finishConversation(c, "manual");
+        break;
+      }
       // Through concludeOrAskRequired, not straight to teardown: if a must-ask
       // slot is still open, it detours to ask it. A manual press is exempt from
       // the hold and forces an active detour to conclude.

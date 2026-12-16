@@ -8,6 +8,9 @@ import {
 import { reportRealtimeConnectFailure, reportRealtimeError } from "@/app/actions";
 import type { JobIntakeAdapter } from "@/components/voice/job-intake-adapter";
 import { type SowState } from "@/lib/schemas/sow";
+import { LiveChecklist } from "@/components/voice/live-checklist";
+import type { Ask } from "@/lib/voice/ask-policy";
+import { isPlausibleLatency } from "@/lib/voice/latency";
 import {
   followupQuestionText,
   initialMachineState,
@@ -162,6 +165,9 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   const [muted, setMuted] = useState(false);
   const [phase, setPhase] = useState<Phase>("description");
   const [activeQuestion, setActiveQuestion] = useState<FollowupId | null>(null);
+  // v2: the ask being put now (VOICE-8's live checklist), and which path this is.
+  const [currentAsk, setCurrentAsk] = useState<Ask | null>(null);
+  const [isV2, setIsV2] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
   // Whether the SERVER currently thinks the contractor is talking, from
   // semantic_vad's own speech_started/speech_stopped. Distinct from micLevel,
@@ -230,6 +236,13 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
   const machineTimersRef = useRef<Partial<Record<TimerId, ReturnType<typeof setTimeout>>>>({});
   // What the call ended with, held so retry() can re-draft after a network blip.
   const summaryRef = useRef<FinishSummary | null>(null);
+  // v2: saves run in the background, one after another, so they never hold speech
+  // (VOICE-7) but still land in order. The draft waits for them.
+  const persistChainRef = useRef<Promise<unknown>>(Promise.resolve());
+  // VOICE-7: when the server last heard the contractor stop, and the reply
+  // latencies measured from it.
+  const speechStoppedAtRef = useRef<number | null>(null);
+  const turnLatenciesRef = useRef<number[]>([]);
   // Mirrors finishStage synchronously so the pipeline catch block can tag the
   // failure with whichever stage was on screen when it broke. stageTimerRef
   // holds the cosmetic stage-advance timer so it can be cancelled on
@@ -479,6 +492,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
           requiredSlotsAsked: summary.requiredSlotsAsked,
           unaskedRequired: summary.unaskedRequired,
           customerNameAsked: summary.customerNameAsked,
+          turnLatenciesMs: turnLatenciesRef.current,
         }),
         PIPELINE_TIMEOUT_MS,
       );
@@ -567,7 +581,14 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
         dc.send(
           JSON.stringify({
             type: "response.create",
-            ...(command.instructions ? { response: { instructions: command.instructions } } : {}),
+            ...(command.instructions || command.toolChoice
+              ? {
+                  response: {
+                    ...(command.instructions ? { instructions: command.instructions } : {}),
+                    ...(command.toolChoice ? { tool_choice: command.toolChoice } : {}),
+                  },
+                }
+              : {}),
           }),
         );
         return;
@@ -591,7 +612,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
       }
       case "persist_delta": {
         const { callId, current, delta } = command;
-        void (async () => {
+        const run = async () => {
           let updated: SowState | null = null;
           try {
             updated = await adapter.persistDelta({
@@ -604,9 +625,18 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             // model will likely mention it again if it mattered.
           }
           feed({ type: "delta_persisted", callId, sow: updated });
-        })();
+        };
+        if (machineRef.current.variant === "v2") {
+          // In order, off the speech path.
+          persistChainRef.current = persistChainRef.current.then(run, run);
+        } else {
+          void run();
+        }
         return;
       }
+      case "set_ask":
+        setCurrentAsk(command.ask);
+        return;
       case "start_timer": {
         clearMachineTimer(command.id);
         machineTimersRef.current[command.id] = setTimeout(() => {
@@ -653,7 +683,16 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
         fireWorkingCue();
         updateCallState("finishing");
         cleanup();
-        void draftQuote();
+        if (machineRef.current.variant === "v2") {
+          // The draft reads the saved SoW, so let any background save land first
+          // (bounded, so a stuck one cannot hold the draft).
+          void Promise.race([
+            persistChainRef.current,
+            new Promise((resolve) => setTimeout(resolve, 5_000)),
+          ]).then(() => draftQuote());
+        } else {
+          void draftQuote();
+        }
         return;
     }
   };
@@ -705,6 +744,9 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
     transcriptRef.current = [];
     conversationTurnsRef.current = [];
     summaryRef.current = null;
+    turnLatenciesRef.current = [];
+    speechStoppedAtRef.current = null;
+    setCurrentAsk(null);
     // A new attempt is a new conversation: the machine starts from nothing.
     machineRef.current = step(machineRef.current, { type: "reset" }, {
       now: wallClock(),
@@ -727,6 +769,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
         sessionKeyRef.current = sessionKey;
         intakeVariantRef.current = variant ?? "v1";
         feed({ type: "session_started", variant: variant ?? "v1" });
+        setIsV2((variant ?? "v1") === "v2");
 
         let stream: MediaStream;
         try {
@@ -821,6 +864,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             // "Hearing you…" indicator had nothing to turn it off, which is
             // half of why it was driven off the level instead (#386).
             setSpeechActive(false);
+            speechStoppedAtRef.current = wallClock();
           } else if (data.type === "error") {
             // A Realtime error used to fall through every branch and vanish,
             // which is how a rejected response.create looked identical to one
@@ -849,6 +893,11 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             // which this branch used to key on, is never sent over WebRTC at
             // all, which is why the gate has never once closed. See #369.
             stopRotatingMessages();
+            if (speechStoppedAtRef.current !== null) {
+              const latency = wallClock() - speechStoppedAtRef.current;
+              speechStoppedAtRef.current = null;
+              if (isPlausibleLatency(latency)) turnLatenciesRef.current.push(latency);
+            }
             assistantAudioHold().beginAssistantAudio();
             if (callStateRef.current !== "finishing") updateCallState("speaking");
           } else if (
@@ -1183,6 +1232,12 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             </p>
           </div>
 
+          {isV2 ? (
+            callState !== "finishing" && callState !== "error" && (
+              <LiveChecklist sow={sowState} ask={currentAsk} />
+            )
+          ) : (
+            <>
           {phase === "followup" && activeQuestion && callState !== "finishing" && (
             <Card className="flex w-full flex-col gap-1 text-center">
               <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
@@ -1212,6 +1267,9 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
                 ))}
               </ul>
             </Card>
+          )}
+
+            </>
           )}
 
           {/* Live-call orb — only while the mic is actually live. The staged
