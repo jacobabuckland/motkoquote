@@ -21,5 +21,18 @@
     "crew",
     "materials"
   ],
-  "declines": []
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is a new boiler installation.",
+      "You are pricing it at a fixed price of two thousand eight hundred pounds.",
+      "You are working on your own.",
+      "You are supplying the boiler and fittings yourself.",
+      "You start on the twenty-sixth of January and it takes one day.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "volunteers"
 }

@@ -1,0 +1,51 @@
+{
+  "id": "dayrate-saved-crew--forgetful",
+  "title": "Day-rate job with a saved crew member (forgetful contractor)",
+  "basis": "Day-rate plumber with a labourer already on the team; style variant",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "plumber",
+    "hasDayRate": true,
+    "teamMembers": [
+      {
+        "name": "Dev",
+        "role": "Labourer",
+        "day_rate": 150
+      }
+    ]
+  },
+  "opening": "Replacing the radiators in three rooms. Day rate job, two days. Me and Dev.",
+  "replies": [
+    {
+      "when": "(materials)",
+      "say": "I'll supply the materials."
+    },
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "pricing",
+    "crew"
+  ],
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is replacing the radiators in three rooms.",
+      "You are charging by the day at your day rate, two days.",
+      "It is you and Dev, your labourer.",
+      "You are supplying the materials: three radiators at about ninety pounds each, plus valves and pipe for roughly sixty pounds.",
+      "You start on the twenty-sixth of January.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "forgetful"
+}

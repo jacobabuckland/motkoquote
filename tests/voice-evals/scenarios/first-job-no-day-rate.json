@@ -31,5 +31,18 @@
   "volunteers": [
     "crew"
   ],
-  "declines": []
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is tiling a bathroom wall and floor, two days.",
+      "This is your first job on the app, so you have not set a day rate: your day rate is two hundred pounds a day.",
+      "You are working on your own.",
+      "You are supplying the materials: tiles cost about four hundred pounds and adhesive and grout about sixty.",
+      "You start on the twenty-sixth of January.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "terse"
 }

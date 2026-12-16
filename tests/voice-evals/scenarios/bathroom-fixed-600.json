@@ -28,5 +28,18 @@
   ],
   "fallback": "Yeah, that's it.",
   "volunteers": [],
-  "declines": []
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is a bathroom refit: rip out the old suite, fit a new shower, sink and toilet, and retile the floor.",
+      "You are pricing it at a fixed price of six hundred pounds.",
+      "You are working on your own.",
+      "You are supplying all the materials yourself.",
+      "You start on the twenty-sixth of January and it takes three days.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "terse"
 }

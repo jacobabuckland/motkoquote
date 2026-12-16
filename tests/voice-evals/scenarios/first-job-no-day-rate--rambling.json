@@ -1,0 +1,48 @@
+{
+  "id": "first-job-no-day-rate--rambling",
+  "title": "First job, no day rate on file (rambling contractor)",
+  "basis": "The one number the quote is priced from must be asked; style variant",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "tiler",
+    "hasDayRate": false,
+    "isFirstJob": true
+  },
+  "opening": "Tiling a bathroom wall and floor. Two days, just me.",
+  "replies": [
+    {
+      "when": "(day rate|rate|charge)",
+      "say": "Two hundred a day."
+    },
+    {
+      "when": "(materials)",
+      "say": "I'll supply the materials."
+    },
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "crew"
+  ],
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is tiling a bathroom wall and floor, two days.",
+      "This is your first job on the app, so you have not set a day rate: your day rate is two hundred pounds a day.",
+      "You are working on your own.",
+      "You are supplying the materials: tiles cost about four hundred pounds and adhesive and grout about sixty.",
+      "You start on the twenty-sixth of January.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "rambling"
+}

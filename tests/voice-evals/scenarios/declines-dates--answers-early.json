@@ -1,0 +1,43 @@
+{
+  "id": "declines-dates--answers-early",
+  "title": "Contractor declines dates (answers-early contractor)",
+  "basis": "A decline is an answer and must not be chased; style variant",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "plasterer",
+    "hasDayRate": true
+  },
+  "opening": "Skim the lounge and hallway, fixed price nine hundred, just me, I'm supplying the plaster.",
+  "replies": [
+    {
+      "when": "(when|start|dates|days)",
+      "say": "I can't say yet, don't want to give dates."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "pricing",
+    "crew",
+    "materials"
+  ],
+  "declines": [
+    "dates"
+  ],
+  "sheet": {
+    "facts": [
+      "The job is skimming the lounge and hallway.",
+      "You are pricing it at a fixed price of nine hundred pounds.",
+      "You are working on your own.",
+      "You are supplying the plaster.",
+      "You do not want to give any dates yet and would say so firmly if asked; you would not want to be asked again.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "answers-early"
+}

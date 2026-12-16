@@ -626,7 +626,7 @@ export const SOW_DELTA_TOOL_PARAMETERS = {
         "Required questions the contractor has explicitly REFUSED or deferred — 'I'll sort the dates later', 'I'm not giving you my day rate'. Name the slot here so it stops being asked, in this call and the next. Only for an actual refusal: a question they simply haven't reached yet, or answered vaguely, does NOT go here.",
       items: {
         type: "string",
-        enum: ["crew", "duration", "materials_supply", "working_dates", "deadline", "agreed_costs"],
+        enum: ["crew", "duration", "materials_supply", "material_prices", "working_dates", "deadline", "agreed_costs"],
       },
     },
   },

@@ -99,6 +99,9 @@ export const MAX_NAME_ASKS = 2;
 // component; the rule it applies is `silenceElapsed` below.
 export const SILENCE_MS = 2800;
 
+/** v2: how long a response.create may go unconfirmed before the queue moves on. */
+export const UNCONFIRMED_GRACE_MS = 3000;
+
 /** The local silence backstop: has the contractor been quiet long enough? */
 export const silenceElapsed = (input: {
   hasSpoken: boolean;
@@ -205,6 +208,9 @@ export type MachineState = {
   // The last request sent that no response.created has confirmed yet. If the
   // server rejects it as a collision it is put back rather than lost.
   unconfirmedRequest: QueuedResponse | null;
+  // When that request was sent, so v2 can stop waiting for a confirmation that
+  // never comes (see pump).
+  unconfirmedAt: number;
   realtimeErrorsReported: number;
 
   // v2 (VOICE-5/7). The controller owns what is asked: `askHistory` is what has
@@ -254,6 +260,7 @@ export const initialMachineState = (variant: IntakeVariant = "v1"): MachineState
   responseQueue: [],
   toolCallsPending: 0,
   unconfirmedRequest: null,
+  unconfirmedAt: 0,
   realtimeErrorsReported: 0,
   askHistory: emptyAskHistory(),
   currentAsk: null,
@@ -482,6 +489,19 @@ const pump = (c: Ctx) => {
   if (!c.env.channelOpen) return;
   if (c.s.responseActive) return;
   if (c.s.toolCallsPending > 0) return;
+  // v2 turns the server's auto-response off, so the only way a second create can
+  // collide is the machine sending it before the first has been confirmed. The
+  // event-ordering search (tests/properties) found it: the contractor speaks over
+  // the opening, and the extraction create went out beside the opening's. Wait for
+  // response.created, but not for ever: a create that was lost must not stall the
+  // call, so after UNCONFIRMED_GRACE_MS the queue is allowed through again.
+  if (
+    c.s.variant === "v2" &&
+    c.s.unconfirmedRequest &&
+    c.env.now - c.s.unconfirmedAt < UNCONFIRMED_GRACE_MS
+  ) {
+    return;
+  }
   const next = c.s.responseQueue.shift();
   if (!next) return;
   // Recorded when the request is SENT, which with the queue is not when it was
@@ -494,6 +514,7 @@ const pump = (c: Ctx) => {
   }
   if (next.extract) c.s.extractionInFlight = true;
   c.s.unconfirmedRequest = next;
+  c.s.unconfirmedAt = c.env.now;
   c.cmds.push({
     type: "send_response_create",
     ...(next.instructions ? { instructions: next.instructions } : {}),

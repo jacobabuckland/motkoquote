@@ -1,0 +1,38 @@
+{
+  "id": "name-in-first-sentence--terse",
+  "title": "Customer name in the first sentence (terse contractor)",
+  "basis": "The name is volunteered and must not be asked again; style variant",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "plumber",
+    "hasDayRate": true
+  },
+  "opening": "Quote for Test Customer, new boiler installation, fixed price two thousand eight hundred, just me, I'm supplying the boiler.",
+  "replies": [
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "name",
+    "pricing",
+    "crew",
+    "materials"
+  ],
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is a new boiler installation.",
+      "You are pricing it at a fixed price of two thousand eight hundred pounds.",
+      "You are working on your own.",
+      "You are supplying the boiler and fittings yourself.",
+      "You start on the twenty-sixth of January and it takes one day.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "terse"
+}

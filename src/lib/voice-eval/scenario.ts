@@ -1,13 +1,41 @@
 import { z } from "zod";
+import { CHECKLIST_QUESTION_IDS } from "@/lib/schemas/sow";
 
-// VOICE-9: a scripted contractor for the text-mode eval. The contractor does not
-// listen to the question the way a person does; each scripted reply is released
-// when the assistant's last turn matches its `when` pattern, once, and anything
-// unmatched gets `fallback`. That is enough to tell whether the controller and
-// prompt ASK for what they must, which is what the eval is for.
+// VOICE-9: a contractor for the text-mode eval. Two ways to play one:
+//
+//   * persona (default, Stage 1): a separate model call is handed a hidden JOB
+//     SHEET (the facts) and a STYLE (how this person talks). It answers what it
+//     is asked and what its style makes it volunteer, and may need asking twice.
+//     It never sees the expected slot list.
+//   * scripted: the original `opening` / `replies` / `fallback`, kept so the
+//     12 baseline runs stay comparable (`--contractor scripted`).
 
 export const slotIdSchema = z.enum(["name", "pricing", "crew", "materials", "dates"]);
 export type EvalSlotId = z.infer<typeof slotIdSchema>;
+
+export const contractorStyleSchema = z.enum([
+  "terse",
+  "rambling",
+  "volunteers",
+  "forgetful",
+  "self-correcting",
+  "answers-early",
+  "yeah-only",
+]);
+export type ContractorStyle = z.infer<typeof contractorStyleSchema>;
+
+export const jobSheetSchema = z.object({
+  // Plain-language facts, as the contractor would know them. Stated once, here;
+  // the persona is told nothing else about the job.
+  facts: z.array(z.string().min(1)).min(1),
+  // Required checklist slots the sheet never contained. The persona does not
+  // know these and says so, so a run is not marked down for failing to capture
+  // something nobody could have said.
+  lacks: z.array(z.enum(CHECKLIST_QUESTION_IDS)).default([]),
+  // Said when asked who the quote is for, or volunteered by a volunteering style.
+  customerName: z.string().default("Test Customer"),
+});
+export type JobSheet = z.infer<typeof jobSheetSchema>;
 
 export const scenarioSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -23,7 +51,7 @@ export const scenarioSchema = z.object({
       teamMembers: z
         .array(
           z.object({
-              name: z.string(),
+            name: z.string(),
             role: z.string().nullable().optional(),
             day_rate: z.number().nullable().optional(),
           }),
@@ -31,6 +59,9 @@ export const scenarioSchema = z.object({
         .optional(),
     })
     .default({}),
+  sheet: jobSheetSchema.optional(),
+  style: contractorStyleSchema.default("terse"),
+  // --- scripted contractor -------------------------------------------------
   // What the contractor says when the call opens and they have the floor.
   opening: z.string().min(1),
   replies: z.array(z.object({ when: z.string().min(1), say: z.string().min(1) })).default([]),

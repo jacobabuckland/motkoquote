@@ -1,0 +1,34 @@
+{
+  "id": "volunteers-every-slot--forgetful",
+  "title": "Contractor volunteers every slot (forgetful contractor)",
+  "basis": "Best case: nothing needs asking except dates and name; style variant",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "electrician",
+    "hasDayRate": true
+  },
+  "opening": "Rewire of a two bed flat for Test Customer. Fixed price four thousand two hundred. Me and an apprentice, I'm supplying the cable and the consumer unit. Starting the second of February for five days.",
+  "replies": [],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "name",
+    "pricing",
+    "crew",
+    "materials",
+    "dates"
+  ],
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is a rewire of a two bed flat.",
+      "You are pricing it at a fixed price of four thousand two hundred pounds.",
+      "It is you and an apprentice.",
+      "You are supplying the cable and the consumer unit.",
+      "You start on the second of February and it takes five days.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "forgetful"
+}
