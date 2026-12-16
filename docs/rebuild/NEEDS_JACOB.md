@@ -17,10 +17,33 @@ Raised 16 Dec 2026.
   re-priced both ways; I can write that as a script and report the count if you want (a).
 - **Unblocks:** a green property suite with no pinned bug.
 
+### 2. Two migrations to apply (schema before code; nothing reads them yet)
+- `supabase/migrations/00000000000088_proposed_actions.sql`: the `ProposedAction` table and its
+  audit trail (Stage 2). `supabase/migrations/00000000000089_voice_session_recordings.sql`:
+  recordings of real calls for replay, service role only (Stage 3).
+- **Command:** `supabase db push` against the linked project, then `supabase migration list` to
+  confirm 88 and 89 are applied.
+- **Checked:** both applied cleanly to a scratch Postgres 16 and their rules were exercised there
+  (proposed to approved or dismissed only, no edits, no double decision, duplicate key refused,
+  one account cannot see or decide another's, recordings unreadable by `authenticated` and `anon`).
+  `scripts/ci/migration-safety.ts` passes. They are additive, and nothing in the app reads them
+  until the code that uses them ships, so applying changes nothing for anyone.
+- **Not yet:** the 30-day purge of recordings is a server route, not a migration (the repo's safety
+  check refuses any `delete from` in a migration, and I did not loosen it).
+
+### 3. Customer-facing copy to approve before any follow-up is enabled
+- The follow-up messages (day 3 and day 7) and the line telling contractors that calls are recorded
+  are customer-facing and partly legal wording. Drafts will be in `docs/rebuild/COPY.md`; nothing
+  sends, and nothing records, until you have approved them.
+- Both stay off for every account except the test account: `MOTKO_AUTOMATION_SEND_CONTRACTOR_IDS`
+  is empty by default (`src/lib/proposed-actions/guard.ts`), so no customer message can be sent
+  by Motko until you put an id in it.
+
 ## Access and credentials
 
 | Need | Exact step | Unblocks |
 |---|---|---|
+| Higher Realtime rate limit | OpenAI: raise the `gpt-realtime-mini` tokens-per-minute limit (it is 200,000 now) | The text eval is limited to about one 20-turn call a minute, so 144 calls (24 scenarios x 3 runs x 2 variants) take hours, and a call that hits the limit has to be repeated |
 | Different-family model key for the simulated contractor | Add an Anthropic API key for `api.anthropic.com` to this environment (a `request_credential` form), or tell me a different provider to use | Stage 1 item 1 asks for a persona from a different model family than the Realtime model under test. Until then the persona is an OpenAI chat model (`gpt-4.1-mini`), a different model but the same family |
 | Branch protection with required checks | GitHub: Settings > Branches > `main`: require `gate` and the PR checks | Merging without you reading each PR |
 | Production migrations | `supabase db push` after each `needs-jacob` migration PR | Session recording (Stage 3) |

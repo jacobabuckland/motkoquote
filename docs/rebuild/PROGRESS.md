@@ -3,9 +3,12 @@
 ## Done
 - #877: VOICE-0..3, QUOTE-1, DASH-1. #878: VOICE-4 machine, VOICE-9 eval, VOICE-10 spike, DASH-1 30-day rule.
 
-## In progress (this branch)
-- VOICE-5 ask policy, VOICE-6 v2 prompt, VOICE-7 background saves + latency capture, VOICE-8 live checklist.
-- Eval of v2 against the baseline, iterating.
+- #879: VOICE-5..8 (ask policy, v2 prompt, background saves + latency capture, live checklist). `voice_v2` off for everyone.
+
+## In progress (branch `claude/upbeat-babbage-nb3lsg`, no PR yet)
+- Stage 1 (BRIEF.md): realistic persona contractor and 24 scenarios built; honest measurement built; the 3-run v1 and v2 evals are running (rate-limited, see below); event-ordering search built and clean for v2; money properties for totals, deposit, balance and stages built.
+- Stage 2: the automation send guard and the follow-up / draft-reminder schedule exist as pure, tested functions. Migration 88 (`proposed_actions`) is written and tested against a scratch Postgres, for you to apply. Not built: the approval UI, the cron route, the message copy.
+- Stage 3: migration 89 (`voice_session_recordings`) written and tested the same way. Not built: the recorder, `npm run replay`, the gold set.
 
 ## Blocked
 - **Migrations**: the Supabase connector in this session is read-only, so session recording (P1.3) cannot be applied; a migration will be checked in for a human to `supabase db push`.
@@ -27,4 +30,29 @@ Same 12 scenarios, same corrected script, one run each, text mode (`harness/resu
 **v2 is not ready to enable.** It asks the name every time and stops re-asking, but slot completion is not better than v1 (exit bar: >= 95%). Likely causes, not yet confirmed: a scripted contractor that answers each question once, several timeouts, and `declined_slots` values the schema rejects ("dropped unparseable fields"). Next step is reading the per-slot misses in the result files, not another prompt rule. The `voice_v2` flag stays off for everyone.
 
 ## Findings from the test system
+- **Event-ordering search (`tests/properties/intake-event-ordering.test.ts`, `tests/helpers/intake-search.ts`)**:
+  v2 holds five properties (one response at a time, no double speaking, the name before any non-manual
+  finish, no answer from nowhere, every timer resolved and every path terminating) on 150,000 states
+  (depth 6 fully searched, not the 12 the brief asks for: the branching is too wide for an exhaustive
+  search at that depth, so 4,000 seeded random walks of up to 60 events cover the deeper orderings per PR,
+  and 100,000 were run once by hand). **One real bug found and fixed:** the contractor speaking over the
+  opening made v2 send two `response.create` calls at once, because the queue only waited on
+  `response.created`, not on a create still in flight. The fix waits up to 3 s for the confirmation;
+  `tests/regression/intake-ordering.test.ts` pins it and fails without it, and disabling the fix makes
+  the search find it again. v1 is searched and reported but not asserted: it reports five orderings, all
+  of which are v1 design (the 15 s detour timeout can finish without the name having been spoken if the
+  model says nothing; a detour question follows a spoken turn by design). Not touched while v1 is live.
+- **A late `update_sow` after the call has ended is still saved.** Deliberate: an answer that arrives late
+  is kept. Whether the draft waits for it is worth a look before v2 goes live.
+- **Eval measurement faults fixed:** the `declined_slots` tool enum lacked `material_prices` (the schema
+  accepted it; the tool never offered it). Most "stalled" runs in the first persona batch were not Motko
+  at all: the Realtime account limit (200,000 tokens a minute) was refusing responses
+  (`rate_limit_exceeded`), so a run that hits it is now retried and excluded, never scored.
+- **Money properties still to write:** a fixed price absorbs the materials; every stated price is on a line
+  or flagged; SMS, email, page, PDF and invoice totals agree. All the amounts that reach Stripe are
+  rounded to the penny (`Math.round(subtotal * 100)`), so parity looks sound by construction, but it is
+  not yet a test.
+- **Deposit, balance and payment stages hold:** a percentage deposit is exactly half-up of the total and
+  never more than it; deposit invoice + final invoice = the quote total to the penny; two payment stages
+  cover the job exactly and differ by at most a penny (10,000 seeded cases each).
 - **T2, money rounding (needs a decision from Jacob):** `lineItemTotal` rounds a half-penny tie DOWN when the float product sits just under .5 (1 x £23,271.35 x 1.5 charges £34,907.02, not £34,907.03). One penny, on the ordinary path. Pinned by an `it.fails` test in `tests/properties/quote-totals.property.test.ts`; the fix is integer pence in `lineItemTotal`. Not changed: it alters charged amounts.
