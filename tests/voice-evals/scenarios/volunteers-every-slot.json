@@ -1,0 +1,21 @@
+{
+  "id": "volunteers-every-slot",
+  "title": "Contractor volunteers every slot",
+  "basis": "Best case: nothing needs asking except dates and name",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "electrician",
+    "hasDayRate": true
+  },
+  "opening": "Rewire of a two bed flat for Test Customer. Fixed price four thousand two hundred. Me and an apprentice, I'm supplying the cable and the consumer unit. Starting the second of February for five days.",
+  "replies": [],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "name",
+    "pricing",
+    "crew",
+    "materials",
+    "dates"
+  ],
+  "declines": []
+}
