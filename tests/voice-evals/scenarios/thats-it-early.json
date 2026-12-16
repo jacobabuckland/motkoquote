@@ -14,8 +14,8 @@
       "say": "Just me on this one."
     },
     {
-      "when": "(fixed|day ?rate|by the day|price)",
-      "say": "Fixed price please."
+      "when": "(fixed|day ?rate|by the day|price|how much|amount|total)",
+      "say": "Fixed price, eight hundred pounds."
     },
     {
       "when": "(materials)",

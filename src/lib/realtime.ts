@@ -21,6 +21,9 @@ export type RealtimeToolDef = {
 export type RealtimeSessionConfig = {
   instructions: string;
   tools: RealtimeToolDef[];
+  // v2 (VOICE-5): the controller sends every response.create itself, so the
+  // server must not auto-respond after a contractor turn.
+  variant?: "v1" | "v2";
 };
 
 // How long semantic_vad waits before deciding the contractor has finished.
@@ -68,9 +71,11 @@ export const createRealtimeClientSecret = async (
 const requestClientSecret = (
   apiKey: string,
   config: RealtimeSessionConfig,
-  turnDetection: typeof TURN_DETECTION_PATIENT | typeof TURN_DETECTION_PLAIN,
-): Promise<Response> =>
-  fetch("https://api.openai.com/v1/realtime/client_secrets", {
+  baseTurnDetection: typeof TURN_DETECTION_PATIENT | typeof TURN_DETECTION_PLAIN,
+): Promise<Response> => {
+  const turnDetection =
+    config.variant === "v2" ? { ...baseTurnDetection, create_response: false } : baseTurnDetection;
+  return fetch("https://api.openai.com/v1/realtime/client_secrets", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -100,3 +105,4 @@ const requestClientSecret = (
       },
     }),
   });
+};

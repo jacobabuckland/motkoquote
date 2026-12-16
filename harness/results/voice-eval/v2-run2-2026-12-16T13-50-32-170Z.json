@@ -1,0 +1,4585 @@
+{
+  "label": "v2-run2",
+  "generatedAt": "2026-12-16T13:50:32.170Z",
+  "model": "gpt-realtime-mini-2025-12-15",
+  "mode": "text",
+  "variant": "v2",
+  "runsPerScenario": 1,
+  "summary": {
+    "runs": 12,
+    "requiredSlotCompletion": 0.5138888888888888,
+    "customerNameAskedRate": 1,
+    "spokenQuestionsMean": 7,
+    "questionsForAnsweredSlots": 1,
+    "capEndings": 0
+  },
+  "results": [
+    {
+      "scenarioId": "bathroom-fixed-600",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.5,
+        "requiredSlotsOpen": [
+          "materials_supply",
+          "working_dates",
+          "agreed_costs"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": true,
+        "spokenQuestions": 5,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "bathroom-fixed-600",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Bathroom refit. Rip out the old suite, new shower, sink and toilet, retile the floor. Fixed price six hundred pounds.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for that — just one quick question: Who's this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "Bathroom",
+                  "work_items": [
+                    "Rip out the old suite",
+                    "Install new shower",
+                    "Install new sink",
+                    "Install new toilet",
+                    "Retile the floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 600
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "It's for Test Customer.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks, I’ve got that noted. Now, who's going to be on site — just you, or will someone else be with you, like a labourer, subcontractor, or apprentice?",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "Bathroom",
+                  "work_items": [
+                    "Rip out the old suite",
+                    "Install new shower",
+                    "Install new sink",
+                    "Install new toilet",
+                    "Retile the floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 600
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Just me on this one.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, that’s all clear. Now, who’s supplying the materials for this job — you or the customer? And roughly how much are we talking — or should I work it out from the job?",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "Bathroom",
+                  "work_items": [
+                    "Rip out the old suite",
+                    "Install new shower",
+                    "Install new sink",
+                    "Install new toilet",
+                    "Retile the floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 5,
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 600
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "I'll supply the materials.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Understood. How much material do you estimate will be needed, or should I work it out from the job details?",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "Bathroom",
+                  "work_items": [
+                    "Rip out the old suite",
+                    "Install new shower",
+                    "Install new sink",
+                    "Install new toilet",
+                    "Retile the floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 5,
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 600
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "bathroom",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "Bathroom",
+              "work_items": [
+                "Rip out the old suite",
+                "Install new shower",
+                "Install new sink",
+                "Install new toilet",
+                "Retile the floor"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 1,
+            "duration_days": 5,
+            "crew_description": "just me"
+          },
+          "deadline": null,
+          "materials_supply": null,
+          "agreed_costs": null,
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 600
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "timeout",
+        "customerNameAsked": true,
+        "spokenQuestions": 5,
+        "requiredSlotsAsked": [
+          "crew",
+          "materials_supply",
+          "material_prices",
+          "working_dates"
+        ]
+      }
+    },
+    {
+      "scenarioId": "customer-supplies-materials",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.5,
+        "requiredSlotsOpen": [
+          "crew",
+          "materials_supply",
+          "agreed_costs"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": true,
+        "spokenQuestions": 9,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "customer-supplies-materials",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Fitting a new kitchen. The customer's buying all the units and worktops, I'm just fitting. Three days at my day rate, just me.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Who's this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "kitchen",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fitting the new kitchen units and worktops"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ]
+              },
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "It's for Test Customer.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "How do you want to price it — tell me the days, give me a fixed price, or I'll work it out from the job for you to check?",
+            "sowAtTurn": {
+              "job_type": "kitchen",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fitting the new kitchen units and worktops"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ]
+              },
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Starting the twenty-sixth of January, three days.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, now let me know how you’d like to price it — just confirm, days, fixed, or calculated?",
+            "sowAtTurn": {
+              "job_type": "kitchen",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fitting the new kitchen units and worktops"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": {
+                "job_by": "three days"
+              },
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Fixed price, eight hundred pounds.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Is there anything else you'd like to add or clarify?",
+            "sowAtTurn": {
+              "job_type": "kitchen",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fitting the new kitchen units and worktops"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": {
+                "job_by": "three days"
+              },
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Perfect, everything’s set. I’ve noted down the details, and I’ll proceed from here. If anything else comes up, feel free to reach out.",
+            "sowAtTurn": {
+              "job_type": "kitchen",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fitting the new kitchen units and worktops"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": {
+                "job_by": "three days"
+              },
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thank you, all noted. We'll proceed from here. Take care!",
+            "sowAtTurn": {
+              "job_type": "kitchen",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fitting the new kitchen units and worktops"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": {
+                "job_by": "three days"
+              },
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "All right, the quote is set. If anything changes or you need more assistance, just let me know. Have a great day!",
+            "sowAtTurn": {
+              "job_type": "kitchen",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fitting the new kitchen units and worktops"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": {
+                "job_by": "three days"
+              },
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, I'll finalize everything now. Take care!",
+            "sowAtTurn": {
+              "job_type": "kitchen",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fitting the new kitchen units and worktops"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": {
+                "job_by": "three days"
+              },
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "kitchen",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "kitchen",
+              "work_items": [
+                "Fitting the new kitchen units and worktops"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 1,
+            "duration_days": 3,
+            "crew_days": [
+              {
+                "name": "me",
+                "days": 3
+              }
+            ],
+            "working_dates": "starting the twenty-sixth of January"
+          },
+          "deadline": {
+            "job_by": "three days"
+          },
+          "materials_supply": {
+            "contractor_supplied": [],
+            "customer_supplied": [],
+            "responsibility": "customer"
+          },
+          "agreed_costs": null,
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 800
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "user",
+        "customerNameAsked": true,
+        "spokenQuestions": 9,
+        "requiredSlotsAsked": [
+          "duration",
+          "crew",
+          "materials_supply",
+          "material_prices",
+          "agreed_costs"
+        ]
+      }
+    },
+    {
+      "scenarioId": "dayrate-saved-crew",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.5,
+        "requiredSlotsOpen": [
+          "materials_supply",
+          "working_dates",
+          "agreed_costs"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": true,
+        "spokenQuestions": 6,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "dayrate-saved-crew",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Replacing the radiators in three rooms. Day rate job, two days. Me and Dev.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Who's this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "three rooms",
+                  "work_items": [
+                    "Replacing the radiators"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 2,
+                "duration_days": 2,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  },
+                  {
+                    "name": "Dev",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "me and Dev"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "days",
+                "fixed_amount": null
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "It's for Test Customer.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for that. Now, who's supplying the materials for this job — you or the customer? And roughly how much are we talking — or should I work it out from the job?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "three rooms",
+                  "work_items": [
+                    "Replacing the radiators"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 2,
+                "duration_days": 2,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  },
+                  {
+                    "name": "Dev",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "me and Dev"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "days",
+                "fixed_amount": null
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "I'll supply the materials.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Perfect, thanks for letting me know. That’s all for now — if anything else needs detailing, just let me know.",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "three rooms",
+                  "work_items": [
+                    "Replacing the radiators"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 2,
+                "duration_days": 2,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  },
+                  {
+                    "name": "Dev",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "me and Dev"
+              },
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "contractor"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "days",
+                "fixed_amount": null
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "All set! I'll be ready to move forward with everything as discussed. If anything changes, just reach out. Have a great day!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "three rooms",
+                  "work_items": [
+                    "Replacing the radiators"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 2,
+                "duration_days": 2,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  },
+                  {
+                    "name": "Dev",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "me and Dev"
+              },
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "contractor"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "days",
+                "fixed_amount": null
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, thanks for the details. The quote will be finalized now. Take care!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "three rooms",
+                  "work_items": [
+                    "Replacing the radiators"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 2,
+                "duration_days": 2,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  },
+                  {
+                    "name": "Dev",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "me and Dev"
+              },
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "contractor"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "days",
+                "fixed_amount": null
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "general",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "three rooms",
+              "work_items": [
+                "Replacing the radiators"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 2,
+            "duration_days": 2,
+            "crew_days": [
+              {
+                "name": "me",
+                "days": 2
+              },
+              {
+                "name": "Dev",
+                "days": 2
+              }
+            ],
+            "crew_description": "me and Dev"
+          },
+          "deadline": null,
+          "materials_supply": {
+            "contractor_supplied": [],
+            "customer_supplied": [],
+            "responsibility": "contractor"
+          },
+          "agreed_costs": null,
+          "pricing": {
+            "mode": "days",
+            "fixed_amount": null
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "timeout",
+        "customerNameAsked": true,
+        "spokenQuestions": 6,
+        "requiredSlotsAsked": [
+          "materials_supply",
+          "material_prices",
+          "working_dates",
+          "agreed_costs"
+        ]
+      }
+    },
+    {
+      "scenarioId": "declines-dates",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.6666666666666666,
+        "requiredSlotsOpen": [
+          "crew",
+          "materials_supply"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": true,
+        "spokenQuestions": 9,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "declines-dates",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Skim the lounge and hallway, fixed price nine hundred, just me, I'm supplying the plaster.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for that — just a quick check: who's this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "lounge",
+                  "work_items": [
+                    "skim the lounge"
+                  ]
+                },
+                {
+                  "name": "hallway",
+                  "work_items": [
+                    "skim the hallway"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 900,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 900
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "It's for Test Customer.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, I’ve noted that down. Now, just to confirm: who’s going to be on site — just you, or will someone else be with you, like a labourer, subcontractor, or apprentice?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "lounge",
+                  "work_items": [
+                    "skim the lounge"
+                  ]
+                },
+                {
+                  "name": "hallway",
+                  "work_items": [
+                    "skim the hallway"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 900,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 900
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for confirming. I'll wrap things up now and note that any assumptions will be flagged. Let’s finalize the quote.",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "lounge",
+                  "work_items": [
+                    "skim the lounge"
+                  ]
+                },
+                {
+                  "name": "hallway",
+                  "work_items": [
+                    "skim the hallway"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 900,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 900
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "All set! The quote is finalized, and any assumptions will be flagged. Thanks for your time.",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "lounge",
+                  "work_items": [
+                    "skim the lounge"
+                  ]
+                },
+                {
+                  "name": "hallway",
+                  "work_items": [
+                    "skim the hallway"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 900,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 900
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for confirming — the quote is now finalized. If anything else comes up, feel free to reach out.",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "lounge",
+                  "work_items": [
+                    "skim the lounge"
+                  ]
+                },
+                {
+                  "name": "hallway",
+                  "work_items": [
+                    "skim the hallway"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 900,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 900
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Understood. I'll go ahead and wrap things up now. If you need anything else later, just let me know.",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "lounge",
+                  "work_items": [
+                    "skim the lounge"
+                  ]
+                },
+                {
+                  "name": "hallway",
+                  "work_items": [
+                    "skim the hallway"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 900,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 900
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thank you, have a great day!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "lounge",
+                  "work_items": [
+                    "skim the lounge"
+                  ]
+                },
+                {
+                  "name": "hallway",
+                  "work_items": [
+                    "skim the hallway"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 900,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 900
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Got it. I'll end the session now. Take care!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "lounge",
+                  "work_items": [
+                    "skim the lounge"
+                  ]
+                },
+                {
+                  "name": "hallway",
+                  "work_items": [
+                    "skim the hallway"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 900,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 900
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "general",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "lounge",
+              "work_items": [
+                "skim the lounge"
+              ]
+            },
+            {
+              "name": "hallway",
+              "work_items": [
+                "skim the hallway"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": null,
+          "deadline": null,
+          "materials_supply": {
+            "contractor_supplied": [],
+            "customer_supplied": [],
+            "responsibility": "customer"
+          },
+          "agreed_costs": {
+            "day_rate": null,
+            "fixed_price": 900,
+            "deposit_amount": null,
+            "deposit_pct": null
+          },
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 900
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "user",
+        "customerNameAsked": true,
+        "spokenQuestions": 9,
+        "requiredSlotsAsked": [
+          "crew",
+          "materials_supply",
+          "material_prices",
+          "working_dates",
+          "agreed_costs"
+        ]
+      }
+    },
+    {
+      "scenarioId": "filler-answers",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.16666666666666666,
+        "requiredSlotsOpen": [
+          "crew",
+          "duration",
+          "materials_supply",
+          "working_dates",
+          "agreed_costs"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": false,
+        "spokenQuestions": 12,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "filler-answers",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Fix a leak under the sink and replace the trap.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Who's this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for the details so far—once you have the customer's name, we can finalize everything. Have a great day!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, the quote process is now wrapped up. If you need anything else, feel free to reach out.",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for your time—I'll leave it here for now. Take care!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Understood, I'll wrap things up now. Thanks, and goodbye!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thank you! If anything else comes up, you know where to find me. Take care!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Understood, I'll end the session now. Take care!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Alright, that's everything for now. Take care!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thank you! I'll conclude the call now. Have a great day!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Take care! If anything else comes up, don’t hesitate to ask. Goodbye!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Alright, I’ll finish up now. Take care!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Fix a leak under the sink",
+                    "Replace the trap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "general",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "kitchen",
+              "work_items": [
+                "Fix a leak under the sink",
+                "Replace the trap"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": null,
+          "deadline": null,
+          "materials_supply": null,
+          "agreed_costs": null,
+          "pricing": null,
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "user",
+        "customerNameAsked": true,
+        "spokenQuestions": 12,
+        "requiredSlotsAsked": [
+          "duration",
+          "crew",
+          "materials_supply",
+          "material_prices",
+          "working_dates",
+          "agreed_costs"
+        ]
+      }
+    },
+    {
+      "scenarioId": "first-job-no-day-rate",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.5,
+        "requiredSlotsOpen": [
+          "duration",
+          "materials_supply",
+          "agreed_costs"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": true,
+        "spokenQuestions": 7,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "first-job-no-day-rate",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Tiling a bathroom wall and floor. Two days, just me.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Who’s this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "bathroom",
+                  "work_items": [
+                    "Tile the bathroom wall",
+                    "Tile the bathroom floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 2,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "It's for Test Customer.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, thanks! How do you want to price it — tell me the days, give me a fixed price, or I'll work it out from the job for you to check?",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "bathroom",
+                  "work_items": [
+                    "Tile the bathroom wall",
+                    "Tile the bathroom floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 2,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Starting the twenty-sixth of January, three days.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for that detail. Now, how do you want to price it — tell me the days, give me a fixed price, or I'll work it out from the job for you to check?",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "bathroom",
+                  "work_items": [
+                    "Tile the bathroom wall",
+                    "Tile the bathroom floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "crew_description": "just me",
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "All set! If you have any more details or changes later, just let me know. Take care!",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "bathroom",
+                  "work_items": [
+                    "Tile the bathroom wall",
+                    "Tile the bathroom floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "crew_description": "just me",
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "All right, the quote is complete. If you need anything else, feel free to reach out. Take care!",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "bathroom",
+                  "work_items": [
+                    "Tile the bathroom wall",
+                    "Tile the bathroom floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "crew_description": "just me",
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, everything’s noted and we’re all set. If anything comes up, just let me know. Take care!",
+            "sowAtTurn": {
+              "job_type": "bathroom",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "bathroom",
+                  "work_items": [
+                    "Tile the bathroom wall",
+                    "Tile the bathroom floor"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  }
+                ],
+                "crew_description": "just me",
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "bathroom",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "bathroom",
+              "work_items": [
+                "Tile the bathroom wall",
+                "Tile the bathroom floor"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 1,
+            "duration_days": 3,
+            "crew_days": [
+              {
+                "name": "me",
+                "days": 3
+              }
+            ],
+            "crew_description": "just me",
+            "working_dates": "starting the twenty-sixth of January"
+          },
+          "deadline": null,
+          "materials_supply": null,
+          "agreed_costs": null,
+          "pricing": null,
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "user",
+        "customerNameAsked": true,
+        "spokenQuestions": 7,
+        "requiredSlotsAsked": [
+          "duration",
+          "materials_supply",
+          "material_prices",
+          "agreed_costs"
+        ]
+      }
+    },
+    {
+      "scenarioId": "goodwill-discount",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.5,
+        "requiredSlotsOpen": [
+          "crew",
+          "materials_supply",
+          "working_dates"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": true,
+        "spokenQuestions": 3,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "goodwill-discount",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Painting two bedrooms, fixed price eight hundred. Can you knock a bit off for goodwill? Don't ask me how much.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for that. Who's this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "bedroom",
+                  "work_items": [
+                    "Painting two bedrooms"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "contractor"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 800,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "It's for Test Customer.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Got it. Now, who’s going to be on site — just you, or will someone else be with you, like a labourer, subcontractor, or apprentice?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "bedroom",
+                  "work_items": [
+                    "Painting two bedrooms"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "contractor"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 800,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Just me on this one.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "general",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "bedroom",
+              "work_items": [
+                "Painting two bedrooms"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": null,
+          "deadline": null,
+          "materials_supply": {
+            "contractor_supplied": [],
+            "customer_supplied": [],
+            "responsibility": "contractor"
+          },
+          "agreed_costs": {
+            "day_rate": null,
+            "fixed_price": 800,
+            "deposit_amount": null,
+            "deposit_pct": null
+          },
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 800
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "timeout",
+        "customerNameAsked": true,
+        "spokenQuestions": 3,
+        "requiredSlotsAsked": [
+          "crew"
+        ]
+      }
+    },
+    {
+      "scenarioId": "mid-call-correction",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.5,
+        "requiredSlotsOpen": [
+          "duration",
+          "materials_supply",
+          "agreed_costs"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": true,
+        "spokenQuestions": 7,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "mid-call-correction",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Adding fourteen double sockets around the house. Actually no, make that ten. Day rate, two days, just me.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Who's this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "house",
+                  "work_items": [
+                    "add ten double sockets around the house"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 2,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "It's for Test Customer.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "How do you want to price it — tell me the days, give me a fixed price, or I'll work it out from the job for you to check?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "house",
+                  "work_items": [
+                    "add ten double sockets around the house"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 2,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Starting the twenty-sixth of January, three days.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for that. Now, how do you want to price it — tell me the days, give me a fixed price, or I'll work it out from the job for you to check?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "house",
+                  "work_items": [
+                    "add ten double sockets around the house"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "just me",
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, I'll go ahead and draft the quote based on what we’ve discussed. If anything changes, let me know.",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "house",
+                  "work_items": [
+                    "add ten double sockets around the house"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "just me",
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "All set! The quote will be drafted and noted accordingly. If you need to adjust anything later, just let me know.",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "house",
+                  "work_items": [
+                    "add ten double sockets around the house"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "just me",
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Understood. I’ll wrap things up now. If you need anything else in the future, feel free to reach out. Take care!",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "house",
+                  "work_items": [
+                    "add ten double sockets around the house"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 1,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 2
+                  }
+                ],
+                "crew_description": "just me",
+                "working_dates": "starting the twenty-sixth of January"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "general",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "house",
+              "work_items": [
+                "add ten double sockets around the house"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 1,
+            "duration_days": 3,
+            "crew_days": [
+              {
+                "name": "me",
+                "days": 2
+              }
+            ],
+            "crew_description": "just me",
+            "working_dates": "starting the twenty-sixth of January"
+          },
+          "deadline": null,
+          "materials_supply": null,
+          "agreed_costs": null,
+          "pricing": null,
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "user",
+        "customerNameAsked": true,
+        "spokenQuestions": 7,
+        "requiredSlotsAsked": [
+          "duration",
+          "materials_supply",
+          "material_prices",
+          "agreed_costs"
+        ]
+      }
+    },
+    {
+      "scenarioId": "name-in-first-sentence",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.3333333333333333,
+        "requiredSlotsOpen": [
+          "crew",
+          "duration",
+          "materials_supply",
+          "working_dates"
+        ],
+        "customerNameAsked": false,
+        "customerNameVolunteered": true,
+        "customerNameCaptured": true,
+        "spokenQuestions": 12,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "name-in-first-sentence",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Quote for Test Customer, new boiler installation, fixed price two thousand eight hundred, just me, I'm supplying the boiler.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks for that information. I’ll now finalize the quote based on what we’ve discussed. Could you let me know if there’s anything else we should cover before we wrap up?",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, that’s everything for now. I’ll proceed with the next steps for the quote. Thanks!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "All set! If you need anything else later on, just let me know. Have a great day!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Understood, the quote process is now complete. If you need any more assistance in the future, feel free to reach out. Take care!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, the process is wrapped up. If anything else comes up, just let me know. Have a good day!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "All right, the job is complete. If you need anything else in the future, just let me know. Take care!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thank you! The process is all set now. Have a great day!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Understood, I’ve wrapped everything up. If anything else comes up, feel free to reach out. Take care!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thank you! The wrap-up is complete. If you need anything else later, just let me know. Take care!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Understood. The job is now finished. If you need anything else in the future, feel free to reach out. Goodbye!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks! The quote process is all set. If anything else comes up, just let me know. Have a great day!",
+            "sowAtTurn": {
+              "job_type": "boiler",
+              "reclassification_count": 0,
+              "rooms": [],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "customer"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 2800,
+                "deposit_amount": null,
+                "deposit_pct": null,
+                "nothing_agreed": false
+              },
+              "pricing": null,
+              "inclusions": [
+                "new boiler installation"
+              ],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "boiler",
+          "reclassification_count": 0,
+          "rooms": [],
+          "materials_mentioned": [],
+          "labour_plan": null,
+          "deadline": null,
+          "materials_supply": {
+            "contractor_supplied": [],
+            "customer_supplied": [],
+            "responsibility": "customer"
+          },
+          "agreed_costs": {
+            "day_rate": null,
+            "fixed_price": 2800,
+            "deposit_amount": null,
+            "deposit_pct": null,
+            "nothing_agreed": false
+          },
+          "pricing": null,
+          "inclusions": [
+            "new boiler installation"
+          ],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "user",
+        "customerNameAsked": false,
+        "spokenQuestions": 12,
+        "requiredSlotsAsked": [
+          "duration",
+          "crew",
+          "materials_supply",
+          "material_prices",
+          "working_dates",
+          "agreed_costs"
+        ]
+      }
+    },
+    {
+      "scenarioId": "thats-it-early",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.6666666666666666,
+        "requiredSlotsOpen": [
+          "materials_supply",
+          "agreed_costs"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": true,
+        "spokenQuestions": 9,
+        "questionsForAnsweredSlots": 1,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "thats-it-early",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Swap a leaking tap in the kitchen. That's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Who's this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Swap a leaking tap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "It's for Test Customer.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "How do you want to price it — tell me the days, give me a fixed price, or I'll work it out from the job for you to check?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Swap a leaking tap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Fixed price, eight hundred pounds.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Got it. Who's going to be on site — just you, or will someone else be with you, like a labourer, subcontractor, or apprentice?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Swap a leaking tap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": null,
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Just me on this one.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Who's supplying the materials for this job — you or the customer? And roughly how much are we talking — or should I work it out from the job?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Swap a leaking tap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": null,
+                "duration_days": null,
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "I'll supply the materials.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Thanks—just one more thing: have we discussed any deposit, or is there anything agreed on the cost upfront?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Swap a leaking tap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": null,
+                "duration_days": null,
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "contractor"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Great, everything’s noted. I’ll finalize the quote now.",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Swap a leaking tap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": null,
+                "duration_days": null,
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "contractor"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "When are you planning to do the work — roughly which days?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Swap a leaking tap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": null,
+                "duration_days": null,
+                "crew_description": "just me"
+              },
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "contractor"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Starting the twenty-sixth of January, three days.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Last bits, and skip any you don't have yet: has anything been agreed on cost with the customer, like a deposit or a day rate; is there a deadline the job has to be done by; do you have the site address now, or shall we add it later?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "kitchen",
+                  "work_items": [
+                    "Swap a leaking tap"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": null,
+                "duration_days": null,
+                "crew_description": "just me",
+                "working_dates": "Starting the twenty-sixth of January, three days"
+              },
+              "deadline": null,
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [],
+                "responsibility": "contractor"
+              },
+              "agreed_costs": null,
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 800
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "general",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "kitchen",
+              "work_items": [
+                "Swap a leaking tap"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": null,
+            "duration_days": null,
+            "crew_description": "just me",
+            "working_dates": "Starting the twenty-sixth of January, three days"
+          },
+          "deadline": null,
+          "materials_supply": {
+            "contractor_supplied": [],
+            "customer_supplied": [],
+            "responsibility": "contractor"
+          },
+          "agreed_costs": null,
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 800
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "user",
+        "customerNameAsked": true,
+        "spokenQuestions": 9,
+        "requiredSlotsAsked": [
+          "duration",
+          "crew",
+          "materials_supply",
+          "material_prices",
+          "working_dates",
+          "agreed_costs"
+        ]
+      }
+    },
+    {
+      "scenarioId": "unknown-helper",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 0.3333333333333333,
+        "requiredSlotsOpen": [
+          "duration",
+          "materials_supply",
+          "working_dates",
+          "agreed_costs"
+        ],
+        "customerNameAsked": true,
+        "customerNameVolunteered": false,
+        "customerNameCaptured": false,
+        "spokenQuestions": 3,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "unknown-helper",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Building a small brick wall in the garden, day rate, three days. Billy's giving me a hand.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Who's this quote for — the customer's name?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "garden",
+                  "work_items": [
+                    "Build a small brick wall"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 2,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  },
+                  {
+                    "name": "Billy",
+                    "days": 3
+                  }
+                ],
+                "crew_description": "me and Billy"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "It's for Test Customer.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Got it, thanks! I'll note that down. Now, could you let me know if there's a deposit percentage you've agreed on, or any details about costs?",
+            "sowAtTurn": {
+              "job_type": "general",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "garden",
+                  "work_items": [
+                    "Build a small brick wall"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 2,
+                "duration_days": 3,
+                "crew_days": [
+                  {
+                    "name": "me",
+                    "days": 3
+                  },
+                  {
+                    "name": "Billy",
+                    "days": 3
+                  }
+                ],
+                "crew_description": "me and Billy"
+              },
+              "deadline": null,
+              "materials_supply": null,
+              "agreed_costs": null,
+              "pricing": null,
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "general",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "garden",
+              "work_items": [
+                "Build a small brick wall"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 2,
+            "duration_days": 3,
+            "crew_days": [
+              {
+                "name": "me",
+                "days": 3
+              },
+              {
+                "name": "Billy",
+                "days": 3
+              }
+            ],
+            "crew_description": "me and Billy"
+          },
+          "deadline": null,
+          "materials_supply": null,
+          "agreed_costs": null,
+          "pricing": null,
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "timeout",
+        "customerNameAsked": true,
+        "spokenQuestions": 3,
+        "requiredSlotsAsked": [
+          "duration"
+        ]
+      }
+    },
+    {
+      "scenarioId": "volunteers-every-slot",
+      "run": 1,
+      "metrics": {
+        "requiredSlotCompletion": 1,
+        "requiredSlotsOpen": [],
+        "customerNameAsked": false,
+        "customerNameVolunteered": true,
+        "customerNameCaptured": true,
+        "spokenQuestions": 2,
+        "questionsForAnsweredSlots": 0,
+        "endedOnCap": false
+      },
+      "record": {
+        "scenarioId": "volunteers-every-slot",
+        "turns": [
+          {
+            "speaker": "assistant",
+            "text": "Alright Sam, tell me about the job.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "contractor",
+            "text": "Rewire of a two bed flat for Test Customer. Fixed price four thousand two hundred. Me and an apprentice, I'm supplying the cable and the consumer unit. Starting the second of February for five days.",
+            "sowAtTurn": null
+          },
+          {
+            "speaker": "assistant",
+            "text": "Last bits, and skip any you don't have yet: do you have the site address now, or shall we add it later?",
+            "sowAtTurn": {
+              "job_type": "rewire",
+              "reclassification_count": 0,
+              "rooms": [
+                {
+                  "name": "two bed flat",
+                  "work_items": [
+                    "Rewire of a two bed flat"
+                  ]
+                }
+              ],
+              "materials_mentioned": [],
+              "labour_plan": {
+                "people_count": 2,
+                "duration_days": 5,
+                "crew_days": [
+                  {
+                    "name": "Me",
+                    "days": 5
+                  },
+                  {
+                    "name": "Apprentice",
+                    "days": 5
+                  }
+                ],
+                "crew_description": "Me and an apprentice",
+                "working_dates": "Starting the second of February for five days"
+              },
+              "deadline": {
+                "job_by": "N/A"
+              },
+              "materials_supply": {
+                "contractor_supplied": [],
+                "customer_supplied": [
+                  "cable",
+                  "consumer unit"
+                ],
+                "responsibility": "split"
+              },
+              "agreed_costs": {
+                "day_rate": null,
+                "fixed_price": 4200,
+                "deposit_amount": null,
+                "deposit_pct": null
+              },
+              "pricing": {
+                "mode": "fixed",
+                "fixed_amount": 4200
+              },
+              "inclusions": [],
+              "exclusions": [],
+              "additional_items": [],
+              "assumptions_and_unknowns": [],
+              "customer_name": "Test Customer",
+              "complete": false,
+              "used_generic_fallback": false,
+              "wrap_incomplete": false,
+              "unasked_required": [],
+              "cap_ended": false,
+              "stated_prices": [],
+              "declined_slots": []
+            }
+          },
+          {
+            "speaker": "contractor",
+            "text": "Yeah, that's it.",
+            "sowAtTurn": null
+          }
+        ],
+        "finalSow": {
+          "job_type": "rewire",
+          "reclassification_count": 0,
+          "rooms": [
+            {
+              "name": "two bed flat",
+              "work_items": [
+                "Rewire of a two bed flat"
+              ]
+            }
+          ],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 2,
+            "duration_days": 5,
+            "crew_days": [
+              {
+                "name": "Me",
+                "days": 5
+              },
+              {
+                "name": "Apprentice",
+                "days": 5
+              }
+            ],
+            "crew_description": "Me and an apprentice",
+            "working_dates": "Starting the second of February for five days"
+          },
+          "deadline": {
+            "job_by": "N/A"
+          },
+          "materials_supply": {
+            "contractor_supplied": [],
+            "customer_supplied": [
+              "cable",
+              "consumer unit"
+            ],
+            "responsibility": "split"
+          },
+          "agreed_costs": {
+            "day_rate": null,
+            "fixed_price": 4200,
+            "deposit_amount": null,
+            "deposit_pct": null
+          },
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 4200
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        },
+        "endedReason": "user",
+        "customerNameAsked": false,
+        "spokenQuestions": 2,
+        "requiredSlotsAsked": [
+          "agreed_costs"
+        ]
+      }
+    }
+  ]
+}
