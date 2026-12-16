@@ -1,0 +1,623 @@
+{
+  "variant": "v2",
+  "startedAt": 1000000,
+  "events": [
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "channel_opened"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "assistant",
+        "text": "Alright Sam, tell me about the job."
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "message"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "speech_started"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "contractor",
+        "text": "Bathroom refit, fixed price six hundred pounds."
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "function_call"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "tool_call",
+        "name": "update_sow",
+        "callId": "call-1",
+        "args": "{\"job_type\":\"Bathroom refit\",\"pricing\":{\"mode\":\"fixed\",\"fixed_amount\":600}}"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "delta_persisted",
+        "callId": "call-1",
+        "sow": {
+          "job_type": "Bathroom refit",
+          "reclassification_count": 0,
+          "rooms": [],
+          "materials_mentioned": [],
+          "labour_plan": null,
+          "deadline": null,
+          "materials_supply": null,
+          "agreed_costs": null,
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 600
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "assistant",
+        "text": "Who's this quote for?"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "message"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "speech_started"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "contractor",
+        "text": "Test Customer."
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "function_call"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "tool_call",
+        "name": "update_sow",
+        "callId": "call-2",
+        "args": "{\"customer_name\":\"Test Customer\"}"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "delta_persisted",
+        "callId": "call-2",
+        "sow": {
+          "job_type": "Bathroom refit",
+          "reclassification_count": 0,
+          "rooms": [],
+          "materials_mentioned": [],
+          "labour_plan": null,
+          "deadline": null,
+          "materials_supply": null,
+          "agreed_costs": null,
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 600
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "assistant",
+        "text": "Who's going to be on site?"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "message"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "speech_started"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "contractor",
+        "text": "Just me."
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "function_call"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "tool_call",
+        "name": "update_sow",
+        "callId": "call-3",
+        "args": "{\"labour_plan\":{\"people_count\":1,\"duration_days\":null,\"crew_description\":\"just me\"}}"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "delta_persisted",
+        "callId": "call-3",
+        "sow": {
+          "job_type": "Bathroom refit",
+          "reclassification_count": 0,
+          "rooms": [],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 1,
+            "duration_days": null,
+            "crew_description": "just me"
+          },
+          "deadline": null,
+          "materials_supply": null,
+          "agreed_costs": null,
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 600
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "assistant",
+        "text": "Who's supplying the materials?"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "message"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "speech_started"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "contractor",
+        "text": "I am."
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "function_call"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "tool_call",
+        "name": "update_sow",
+        "callId": "call-4",
+        "args": "{\"materials_supply\":{\"responsibility\":\"contractor\",\"contractor_supplied\":[\"suite\"],\"customer_supplied\":[]}}"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "delta_persisted",
+        "callId": "call-4",
+        "sow": {
+          "job_type": "Bathroom refit",
+          "reclassification_count": 0,
+          "rooms": [],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 1,
+            "duration_days": null,
+            "crew_description": "just me"
+          },
+          "deadline": null,
+          "materials_supply": {
+            "contractor_supplied": [
+              "suite"
+            ],
+            "customer_supplied": [],
+            "responsibility": "contractor"
+          },
+          "agreed_costs": null,
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 600
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "assistant",
+        "text": "When are you doing it?"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "message"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "speech_started"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "contractor",
+        "text": "I'll sort the dates later."
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "function_call"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "tool_call",
+        "name": "update_sow",
+        "callId": "call-5",
+        "args": "{\"declined_slots\":[\"working_dates\"]}"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "delta_persisted",
+        "callId": "call-5",
+        "sow": {
+          "job_type": "Bathroom refit",
+          "reclassification_count": 0,
+          "rooms": [],
+          "materials_mentioned": [],
+          "labour_plan": {
+            "people_count": 1,
+            "duration_days": null,
+            "crew_description": "just me"
+          },
+          "deadline": null,
+          "materials_supply": {
+            "contractor_supplied": [
+              "suite"
+            ],
+            "customer_supplied": [],
+            "responsibility": "contractor"
+          },
+          "agreed_costs": null,
+          "pricing": {
+            "mode": "fixed",
+            "fixed_amount": 600
+          },
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "customer_name": "Test Customer",
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": [
+            "working_dates"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import {
   type TimerId,
 } from "@/lib/voice/intake-machine";
 import { mergeSowToolDelta, type SowState } from "@/lib/schemas/sow";
+import { RecordingBuffer } from "@/lib/voice/recording";
 
 // VOICE-4: scripts a whole intake call against the pure machine, with no WebRTC,
 // no React and no model. It plays BOTH ends: it feeds the machine what the
@@ -93,7 +94,12 @@ export const createFakeRealtime = (
     }
   };
 
+  // Every input is also written down, so a scripted call can be saved as a
+  // recording and replayed through another version of the machine.
+  const recorder = new RecordingBuffer();
+
   const feed = (input: MachineInput) => {
+    recorder.push(now, channelOpen, input);
     const result = step(state, input, { now, channelOpen });
     state = result.state;
     if (input.type === "response_done") uiTailSkipped.push(result.skipUiTail);
@@ -103,6 +109,8 @@ export const createFakeRealtime = (
 
   return {
     feed,
+    /** The call so far, as a Recording (src/lib/voice/recording.ts). */
+    toRecording: (variant: IntakeVariant = options.variant ?? "v1") => recorder.toRecording(variant),
     get state() {
       return state;
     },
