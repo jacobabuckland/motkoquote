@@ -45,3 +45,26 @@ maps the brief to what exists and orders what is left.
 3. Required checks and the Playwright smoke (needs repository settings).
 4. Phase 4: truthful dashboard (done), proposed actions for drafts and quote follow-ups.
 5. Typed stated prices, once the v2 evals say how much of `stated-prices.ts` still earns its keep.
+
+## Test and build system (second brief, 16 Dec)
+
+The second brief ("build and test system", T1-T12) supersedes the first brief's Phase 1.
+Both pasted briefs are Jacob's; they are summarised here, not copied.
+
+| Item | State | Notes |
+|---|---|---|
+| T1 intake machine | **Done** (#878). Pure `step(state, input, env)`, time is `env.now`, the component holds no counters or timers. Incident tests: 12 Sep, 21 Sep, 22 Sep, `776fcf56`. | v2 branch added here. The component is still ~1,400 lines; splitting it is T12. |
+| T2 property tests (money) | Next. `fast-check` is not installed yet. | Invariants in pence; SMS/email/page/PDF/invoice parity is the part most likely to find real bugs. |
+| T3 event-ordering search | Next after T2. The machine is pure, so a bounded exhaustive search over inputs is straightforward; the properties are listed in the brief. | |
+| T4 real-audio E2E | Blocked on infrastructure, not design: needs a TTS provider key, Supabase storage for the corpus, ffmpeg, and Playwright against a preview URL with the test account's credentials. | Text-mode `eval:voice` (done) is the cheap rung below it. |
+| T5 red team + mutation | Not started. Stryker on `src/lib/voice` and pricing first. | |
+| T6 grader | Not started. | Gold set will be self-labelled and marked so. |
+| T7 recording + diff-replay | Not started. Needs a table migration; this session's database access is read-only, so a migration will be checked in for a human to push. | |
+| T8 visual regression | Not started. Needs a preview URL. | |
+| T9 synthetic monitor + auto-rollback | Not started. Needs Vercel API credentials and a scheduler. | |
+| T10 tuning, T11 parallel builds, T12 agent-friendly code | T10 needs T4-T6. T11 is a way of working, applied from the next hard ticket. T12 started: this plan and `docs/rebuild/DECISIONS.md`. | |
+
+Safeguards held: nothing customer-facing outside the Burton Plumbing test account, no real
+personal data in fixtures. Constraints of this session, recorded rather than worked around:
+the database connector is read-only, `motko-site` is not attached, and pushes go to the
+session branch only.
