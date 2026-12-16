@@ -48,8 +48,10 @@ Same 12 scenarios, same corrected script, one run each, text mode (`harness/resu
   accepted it; the tool never offered it). Most "stalled" runs in the first persona batch were not Motko
   at all: the Realtime account limit (200,000 tokens a minute) was refusing responses
   (`rate_limit_exceeded`), so a run that hits it is now retried and excluded, never scored.
-- **Money properties still to write:** a fixed price absorbs the materials; every stated price is on a line
-  or flagged; SMS, email, page, PDF and invoice totals agree. All the amounts that reach Stripe are
+- **A fixed price absorbs the materials (holds):** whatever the drafting itemised, the quote is one works line at
+  exactly the stated price plus only the provisional sums, which survive untouched (10,000 seeded cases).
+- **Money properties still to write:** every stated price is on a line or flagged; SMS, email, page, PDF and
+  invoice totals agree. All the amounts that reach Stripe are
   rounded to the penny (`Math.round(subtotal * 100)`), so parity looks sound by construction, but it is
   not yet a test.
 - **Deposit, balance and payment stages hold:** a percentage deposit is exactly half-up of the total and
