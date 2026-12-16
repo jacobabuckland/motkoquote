@@ -131,7 +131,7 @@ describe("quote totals, in pence", () => {
   // and it is the ordinary path (any odd-penny price with a 1.5 markup). The fix is
   // integer pence in lineItemTotal. `it.fails` passes while the bug exists and turns
   // red the day it is fixed, which is the cue to delete this test and the `isTie` split.
-  it.fails("KNOWN BUG: a half-penny tie rounds half up, not down", () => {
+  it("a half-penny tie rounds half up, not down", () => {
     fc.assert(
       fc.property(tieArb, (s) => {
         expect(pence(lineItemTotal(lineOf(s)))).toBe(exactLinePence(s));

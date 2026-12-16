@@ -8,6 +8,16 @@ import { chargedLines } from "@/lib/quote-lines";
  */
 export const VAT_RATE = 0.2;
 
+/**
+ * Round a pounds figure to the penny, half up, ignoring float noise. A product
+ * of pounds and multipliers can land a hair under an exact half penny
+ * (1 x 23,271.35 x 1.5 = 34,907.025 comes out as 3490702.4999999995 pence), and
+ * a bare Math.round then rounds the tie DOWN. Settling the value to six decimal
+ * places of a penny first removes the noise without moving any real figure.
+ */
+const roundToPenny = (pounds: number): number =>
+  Math.round(Number((pounds * 100).toFixed(6))) / 100;
+
 export const lineItemTotal = (item: LineItem): number => {
   // A labour line with a per-person crew breakdown is priced from that
   // breakdown — sum(days * day_rate) across the crew, so a mixed-rate team
@@ -17,7 +27,7 @@ export const lineItemTotal = (item: LineItem): number => {
   // for consumers that don't read `people`).
   if (item.people && item.people.length > 0) {
     const crew = item.people.reduce((sum, p) => sum + p.days * p.day_rate, 0);
-    return Math.round(crew * (item.multiplier ?? 1) * 100) / 100;
+    return roundToPenny(crew * (item.multiplier ?? 1));
   }
   // Line items are read from line_items_json via a type cast, not zod
   // parsing (several call sites: quote editor, public quote page, PDF
@@ -28,14 +38,11 @@ export const lineItemTotal = (item: LineItem): number => {
   // quote. people_count only matters for labour lines split across a team;
   // every other line item is effectively people_count=1, so this is a
   // no-op for non-labour totals.
-  return (
-    Math.round(
-      item.quantity *
-        item.unit_price *
-        (item.multiplier ?? 1) *
-        (item.people_count ?? 1) *
-        100,
-    ) / 100
+  return roundToPenny(
+    item.quantity *
+      item.unit_price *
+      (item.multiplier ?? 1) *
+      (item.people_count ?? 1),
   );
 };
 

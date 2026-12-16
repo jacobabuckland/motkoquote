@@ -56,3 +56,9 @@ Raised 16 Dec 2026.
 - **Pipeline Scenario 1** (`compile stage produces expected line items`) has been red on untouched
   `main` since 3 Sep. Merging is held to "no new failures"; the brief's rule that all four gates pass
   cannot be met on this tree until that is fixed or waived.
+
+
+## Resolved 16 Dec
+- #1 half-penny rounding: Jacob said "Fix bug"; `lineItemTotal` now settles float noise before rounding half up (1 x £23,271.35 x 1.5 = £34,907.03). Property test no longer `it.fails`.
+- #3 customer copy: Jacob said "Approved" (`docs/rebuild/COPY.md`).
+- #2 migrations 88 and 89: NOT applied by me, see below.
