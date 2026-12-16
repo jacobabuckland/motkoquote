@@ -25,3 +25,6 @@ Same 12 scenarios, same corrected script, one run each, text mode (`harness/resu
 | Cap endings | 0 | 0 |
 
 **v2 is not ready to enable.** It asks the name every time and stops re-asking, but slot completion is not better than v1 (exit bar: >= 95%). Likely causes, not yet confirmed: a scripted contractor that answers each question once, several timeouts, and `declined_slots` values the schema rejects ("dropped unparseable fields"). Next step is reading the per-slot misses in the result files, not another prompt rule. The `voice_v2` flag stays off for everyone.
+
+## Findings from the test system
+- **T2, money rounding (needs a decision from Jacob):** `lineItemTotal` rounds a half-penny tie DOWN when the float product sits just under .5 (1 x £23,271.35 x 1.5 charges £34,907.02, not £34,907.03). One penny, on the ordinary path. Pinned by an `it.fails` test in `tests/properties/quote-totals.property.test.ts`; the fix is integer pence in `lineItemTotal`. Not changed: it alters charged amounts.
