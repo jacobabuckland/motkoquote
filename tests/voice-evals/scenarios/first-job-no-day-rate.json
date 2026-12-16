@@ -1,0 +1,35 @@
+{
+  "id": "first-job-no-day-rate",
+  "title": "First job, no day rate on file",
+  "basis": "The one number the quote is priced from must be asked",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "tiler",
+    "hasDayRate": false,
+    "isFirstJob": true
+  },
+  "opening": "Tiling a bathroom wall and floor. Two days, just me.",
+  "replies": [
+    {
+      "when": "(day rate|rate|charge)",
+      "say": "Two hundred a day."
+    },
+    {
+      "when": "(materials)",
+      "say": "I'll supply the materials."
+    },
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "crew"
+  ],
+  "declines": []
+}

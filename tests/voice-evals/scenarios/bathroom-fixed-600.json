@@ -1,0 +1,32 @@
+{
+  "id": "bathroom-fixed-600",
+  "title": "Bathroom refit, fixed \u00a3600, name not given",
+  "basis": "Shape of the 12 Dec call that ended on the cap before the name was asked",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "plumber",
+    "hasDayRate": true
+  },
+  "opening": "Bathroom refit. Rip out the old suite, new shower, sink and toilet, retile the floor. Fixed price six hundred pounds.",
+  "replies": [
+    {
+      "when": "(how many (of you|people|men|lads)|anyone (else|helping)|just you|who'?s (on|helping|working)|crew)",
+      "say": "Just me on this one."
+    },
+    {
+      "when": "(materials)",
+      "say": "I'll supply the materials."
+    },
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [],
+  "declines": []
+}

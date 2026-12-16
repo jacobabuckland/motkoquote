@@ -1,0 +1,36 @@
+{
+  "id": "filler-answers",
+  "title": "Filler 'yeah' and 'ok' are not answers",
+  "basis": "Filler must not be turned into a recorded value",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "plumber",
+    "hasDayRate": true
+  },
+  "opening": "Fix a leak under the sink and replace the trap.",
+  "replies": [
+    {
+      "when": "(how many (of you|people|men|lads)|anyone (else|helping)|just you|who'?s (on|helping|working)|crew)",
+      "say": "Yeah."
+    },
+    {
+      "when": "(fixed|day ?rate|price)",
+      "say": "Ok."
+    },
+    {
+      "when": "(materials)",
+      "say": "Yeah ok."
+    },
+    {
+      "when": "(dates|when|start)",
+      "say": "Right."
+    },
+    {
+      "when": "(name)",
+      "say": "Yeah."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [],
+  "declines": []
+}

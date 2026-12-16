@@ -1,0 +1,38 @@
+{
+  "id": "dayrate-saved-crew",
+  "title": "Day-rate job with a saved crew member",
+  "basis": "Day-rate plumber with a labourer already on the team",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "plumber",
+    "hasDayRate": true,
+    "teamMembers": [
+      {
+        "name": "Dev",
+        "role": "Labourer",
+        "day_rate": 150
+      }
+    ]
+  },
+  "opening": "Replacing the radiators in three rooms. Day rate job, two days. Me and Dev.",
+  "replies": [
+    {
+      "when": "(materials)",
+      "say": "I'll supply the materials."
+    },
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "pricing",
+    "crew"
+  ],
+  "declines": []
+}
