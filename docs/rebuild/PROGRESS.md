@@ -14,13 +14,14 @@
 - **Real-device latency**: p50 < 2 s can only be measured on a phone.
 
 ## Metrics
-| | Baseline (v1, text) | v2 after VOICE-6 (text) |
-|---|---|---|
-| Required-slot completion | 50% | 64% |
-| Name asked (not volunteered) | 80% | 100% |
-| Spoken questions / call | 7.2 | 10.2 |
-| Questions for answered slots | 19 | 2 |
-| Cap endings | 1 | 1 |
+Same 12 scenarios, same corrected script, one run each, text mode (`harness/results/voice-eval/baseline2-*.json` and `v2-run2-*.json`). Single runs: direction, not a result.
 
-Exit bar not met yet (needs >= 95% completion, 0 cap endings, scenario 1 <= 7 questions).
-Single runs, noisy: treat as direction, not a result.
+| | v1 | v2 |
+|---|---|---|
+| Required-slot completion | 57% | 51% |
+| Name asked (not volunteered) | 50% | 100% |
+| Spoken questions / call | 5.6 | 7.0 |
+| Questions for answered slots | 11 | 1 |
+| Cap endings | 0 | 0 |
+
+**v2 is not ready to enable.** It asks the name every time and stops re-asking, but slot completion is not better than v1 (exit bar: >= 95%). Likely causes, not yet confirmed: a scripted contractor that answers each question once, several timeouts, and `declined_slots` values the schema rejects ("dropped unparseable fields"). Next step is reading the per-slot misses in the result files, not another prompt rule. The `voice_v2` flag stays off for everyone.
