@@ -1349,7 +1349,13 @@ const isMaterialsSupplySlotAnswered = (sow: SowState): boolean => {
   // This handles:
   //  - P2-15 era: responsibility + items (quantity_guidance didn't exist yet)
   //  - Post-#749: responsibility + quantity_guidance (new complete rows)
-  return hasResponsibility && (hasQuantity || hasItems);
+  // A fixed price absorbs the materials (see the fixed-price property test), so
+  // once the contractor has said who supplies them there is no quantity left
+  // to ask: "it's all in the six hundred" is a complete answer. Responsibility
+  // must still have been given explicitly — this never infers who supplies.
+  const absorbedByFixedPrice =
+    sow.pricing?.mode === "fixed" && sow.pricing.fixed_amount != null;
+  return hasResponsibility && (hasQuantity || hasItems || absorbedByFixedPrice);
 };
 
 /**

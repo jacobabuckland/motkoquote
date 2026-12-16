@@ -58,3 +58,6 @@ Same 12 scenarios, same corrected script, one run each, text mode (`harness/resu
   never more than it; deposit invoice + final invoice = the quote total to the penny; two payment stages
   cover the job exactly and differ by at most a penny (10,000 seeded cases each).
 - **T2, money rounding (needs a decision from Jacob):** `lineItemTotal` rounds a half-penny tie DOWN when the float product sits just under .5 (1 x £23,271.35 x 1.5 charges £34,907.02, not £34,907.03). One penny, on the ordinary path. Pinned by an `it.fails` test in `tests/properties/quote-totals.property.test.ts`; the fix is integer pence in `lineItemTotal`. Not changed: it alters charged amounts.
+
+## Stage 1 first v2 eval (70 runs, 3 per scenario, persona contractor)
+Completion 92.4%, sendable 67%, name asked 100%, cap endings 0, 6.3 spoken questions. Miss causes: asked_not_extracted 28, extracted_but_rejected 4, never_asked 0, persona_never_gave 0. Top single cause (16/32): materials_supply extracted with responsibility but no quantity on fixed-price jobs. Fix: slot is answered when responsibility is given and a fixed price absorbs the materials (regression test added). Re-run pending (v1 baseline still running; Realtime limit allows two processes). Not yet at the exit bar.
