@@ -95,7 +95,7 @@ const loadScenarios = (): VoiceEvalScenario[] =>
     .map((f) => parseScenario(JSON.parse(readFileSync(path.join(SCENARIO_DIR, f), "utf8"))))
     // The style variants only make sense with a persona; scripted replays the 12 originals.
     .filter((s) => contractorMode === "persona" || !s.id.includes("--"))
-    .filter((s) => !only || s.id === only);
+    .filter((s) => !only || only.split(",").includes(s.id));
 
 const mintSecret = async (scenario: VoiceEvalScenario): Promise<string> => {
   const p = scenario.personalisation;
@@ -199,7 +199,15 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
 
     const trace = process.env.VOICE_EVAL_TRACE === "1";
     const execute = (cmd: MachineCommand) => {
-      if (trace) console.error(`  [cmd] ${cmd.type}${"id" in cmd ? " " + String(cmd.id) : ""}`);
+      if (trace) {
+        const detail =
+          cmd.type === "send_response_create"
+            ? ` choice=${cmd.toolChoice ?? "-"} ${String(cmd.instructions ?? "").slice(0, 90).replace(/\s+/g, " ")}`
+            : cmd.type === "set_ask"
+              ? ` ${cmd.ask ? `${cmd.ask.group}#${cmd.ask.attempt}` : "none"}`
+              : "";
+        console.error(`  [cmd] ${cmd.type}${"id" in cmd ? " " + String(cmd.id) : ""}${detail}`);
+      }
       switch (cmd.type) {
         case "send_response_create":
           send({
@@ -236,6 +244,9 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
             rejectedKeys: attempt.success
               ? []
               : [...new Set(attempt.error.issues.map((i) => String(i.path[0])))],
+            ...(attempt.success
+              ? {}
+              : { issues: attempt.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).slice(0, 4) }),
           });
           try {
             merged = mergeSowToolDelta(cmd.current, cmd.delta);

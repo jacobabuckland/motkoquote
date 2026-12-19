@@ -29,3 +29,21 @@ describe("declined_slots with a stray entry", () => {
     expect(sow.declined_slots).toEqual(["agreed_costs"]);
   });
 });
+
+describe("values the model gets slightly wrong must not cost the whole field", () => {
+  it("keeps the crew when duration_days is 0", () => {
+    const sow = mergeSowToolDelta(null, {
+      job_type: "plastering",
+      labour_plan: { crew_description: "just me", people_count: 1, duration_days: 0 },
+    });
+    expect(sow.labour_plan?.crew_description).toBe("just me");
+    expect(sow.labour_plan?.duration_days ?? null).toBeNull();
+  });
+  it("joins an address sent as an object", () => {
+    const sow = mergeSowToolDelta(null, {
+      job_type: "plastering",
+      site_address: { line1: "1 Test Street", postcode: "AB1 2CD" },
+    });
+    expect(sow.site_address).toBe("1 Test Street, AB1 2CD");
+  });
+});

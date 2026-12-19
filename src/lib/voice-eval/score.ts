@@ -28,6 +28,8 @@ export type EvalToolCall = {
   // miss can be read against the conversation that produced it.
   keys?: string[];
   afterTurn?: number;
+  // Why the schema refused it, for reading a rejected call.
+  issues?: string[];
 };
 
 export type EvalRunRecord = {

@@ -87,9 +87,26 @@ const crewMemberDaysSchema = z.object({
 
 export type CrewMemberDays = z.infer<typeof crewMemberDaysSchema>;
 
+// The model writes 0 for "not said". Zero people or zero days is never a real
+// answer, and a strict positive() rejected the whole labour_plan with it, losing
+// the crew the contractor had just described. Read a non-positive number as
+// unknown instead.
+const unknownIfNotPositive = (v: unknown): unknown =>
+  typeof v === "number" && !(v > 0) ? null : v;
+
+// The model sometimes sends the address as an object ({ line1, postcode }). Join
+// what it gave, in its order, rather than rejecting the field.
+const addressToString = (v: unknown): unknown => {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return v;
+  const parts = Object.values(v as Record<string, unknown>).filter(
+    (x): x is string => typeof x === "string" && x.trim() !== "",
+  );
+  return parts.length > 0 ? parts.join(", ") : null;
+};
+
 const labourPlanSchema = z.object({
-  people_count: z.number().int().positive().nullable().default(null),
-  duration_days: z.number().positive().nullable().default(null),
+  people_count: z.preprocess(unknownIfNotPositive, z.number().int().positive().nullable().default(null)),
+  duration_days: z.preprocess(unknownIfNotPositive, z.number().positive().nullable().default(null)),
   // Nullish rather than defaulted, so ABSENT is a state the type allows and
   // absent means "nobody said" — the safe branch. #762 made `labour_plan`
   // itself required and broke seventeen literals across two frozen acceptance
@@ -309,7 +326,7 @@ export const sowStateSchema = z.object({
   // completed SoW is never missing who it's for. All nullable — the send
   // flow (see actions.ts) blocks on these being filled in, not this schema.
   customer_name: nullishString,
-  site_address: nullishString,
+  site_address: z.preprocess(addressToString, nullishString),
   customer_phone: nullishString,
   customer_email: nullishString,
   complete: z.boolean().default(false),
@@ -390,7 +407,7 @@ export const sowDeltaSchema = z.object({
   additional_items: z.array(z.string()).default([]),
   assumptions_and_unknowns: z.array(assumptionSchema).default([]),
   customer_name: nullishString,
-  site_address: nullishString,
+  site_address: z.preprocess(addressToString, nullishString),
   customer_phone: nullishString,
   customer_email: nullishString,
   complete: z.boolean().default(false),
