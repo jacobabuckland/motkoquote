@@ -34,3 +34,13 @@ describe("materials supply slot under a fixed price", () => {
     expect(getUnansweredChecklistQuestions(sow)).toContain("materials_supply");
   });
 });
+
+describe("materials supply slot when the customer supplies", () => {
+  it("is answered without a quantity", () => {
+    const sow = mergeSowDelta(null, {
+      pricing: { mode: "days", fixed_amount: null },
+      materials_supply: { ...materials, responsibility: "customer" as const },
+    });
+    expect(getUnansweredChecklistQuestions(sow)).not.toContain("materials_supply");
+  });
+});

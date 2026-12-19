@@ -635,7 +635,25 @@ export const SOW_DELTA_TOOL_PARAMETERS = {
 
 // Wraps an `update_sow` tool-call payload (job data only, no flow-control
 // fields) into the shape mergeSowDelta expects, then folds it into state.
-export const mergeSowToolDelta = (current: SowState | null, raw: unknown): SowState => {
+// The model often files the working dates at the top level of the call instead
+// of inside labour_plan (8 of 70 eval runs), and the schema silently strips the
+// unknown key, so a slot the contractor answered stayed open. Move it where it
+// belongs; an explicit labour_plan.working_dates always wins.
+const liftMisfiledWorkingDates = (raw: unknown): unknown => {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return raw;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.working_dates !== "string" || obj.working_dates.trim() === "") return raw;
+  const { working_dates, ...rest } = obj;
+  const plan =
+    typeof rest.labour_plan === "object" && rest.labour_plan !== null
+      ? (rest.labour_plan as Record<string, unknown>)
+      : {};
+  if (plan.working_dates != null && plan.working_dates !== "") return rest;
+  return { ...rest, labour_plan: { ...plan, working_dates } };
+};
+
+export const mergeSowToolDelta = (current: SowState | null, rawInput: unknown): SowState => {
+  const raw = liftMisfiledWorkingDates(rawInput);
   const attempt = sowDeltaSchema.safeParse(raw);
   // The PARSED delta, not `raw`. `mergeSowDelta` parses whatever it is handed,
   // and parsing raw input differs from re-parsing parsed output — enough to
@@ -1355,7 +1373,10 @@ const isMaterialsSupplySlotAnswered = (sow: SowState): boolean => {
   // must still have been given explicitly — this never infers who supplies.
   const absorbedByFixedPrice =
     sow.pricing?.mode === "fixed" && sow.pricing.fixed_amount != null;
-  return hasResponsibility && (hasQuantity || hasItems || absorbedByFixedPrice);
+  // When the customer buys everything there is no materials cost for Motko to
+  // size, so a quantity is not a question worth asking either.
+  const customerSupplies = materials.responsibility === "customer";
+  return hasResponsibility && (hasQuantity || hasItems || absorbedByFixedPrice || customerSupplies);
 };
 
 /**
