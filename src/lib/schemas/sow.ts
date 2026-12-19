@@ -111,7 +111,17 @@ const labourPlanSchema = z.object({
   // absent means "nobody said" — the safe branch. #762 made `labour_plan`
   // itself required and broke seventeen literals across two frozen acceptance
   // files; the lesson is in CompileContext.labour_plan and applies here.
-  crew_days: z.array(crewMemberDaysSchema).nullish(),
+  // A person listed with 0 days is "not said", not a crew member; drop the entry
+  // rather than rejecting the whole plan with it.
+  crew_days: z
+    .preprocess(
+      (v) =>
+        Array.isArray(v)
+          ? v.filter((m) => !(typeof m === "object" && m !== null && !((m as { days?: unknown }).days as number > 0)))
+          : v,
+      z.array(crewMemberDaysSchema),
+    )
+    .nullish(),
   // Who, in plain words — "just me", "me and a labourer", "with a
   // subcontractor for the wiring". Distinct from people_count (a number):
   // this answers checklist question 1 (who's on site), people_count/

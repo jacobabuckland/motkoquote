@@ -70,3 +70,6 @@ Raised 16 Dec 2026.
 3. Add `{ "path": "/api/cron/proposals", "schedule": "0 9 * * *" }` to `vercel.json`.
 4. Set `MOTKO_AUTOMATION_SEND_CONTRACTOR_IDS` to the Burton Plumbing contractor id only.
 Say "register it" and I will do steps 1 to 3 as a PR labelled `needs-jacob`.
+
+## #5 What "spoken questions" should count (scenario 1 bar)
+The exit bar says scenario 1 takes at most 7 spoken questions. The eval counter counts every spoken assistant turn, including the opening invitation and the closing read-back, so a call that asks all six required groups cannot come in under 8. Options: (a) keep the counter and raise the bar to 8; (b) count only questions after the opening (floor 7). I recommend (b) and will report both until you pick. No code is changed either way until you say.

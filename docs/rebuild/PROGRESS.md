@@ -70,3 +70,19 @@ Completion 96.4%, sendable 84.1%, name asked 100%, cap endings 0, 5.6 spoken que
 
 ## Stage 1 fourth v2 eval (70 runs)
 Completion 96.7%, sendable 87.1%, name asked 100%, cap endings 0, 5.6 questions; scenario 1 questions 8/8/5. No scenario mean below 85%; weakest single runs are 67%. Rejected calls now record why (`issues`). Two more over-strict rejections found and fixed: `labour_plan.duration_days: 0` rejected the whole labour plan (crew lost); an address sent as an object was rejected. Still seen: the speech turn sometimes paraphrases an ask into something that is not the question ("does that fixed price work for you"), which burns an attempt; and `crew_plan` (a wrong key) is stripped. Fifth eval running.
+
+## Stage 1 fifth v2 eval (71 runs) and v1 baseline: where the exit bar stands (16-19 Dec)
+| Metric (mean of 3 runs) | v1 | v2 | Bar | |
+|---|---|---|---|---|
+| Required-slot completion | 68.7% | 97.7% | >= 95% | met |
+| Sendable quotes | 8% | 87.3% | >= 95% | not met |
+| Customer name asked | 95.7% | 100% | 100% | met |
+| Cap endings | 4 | 0 | 0 | met |
+| Spoken questions (all spoken turns) | 7.5 | 5.5 | | v2 better |
+| Scenario below 85% | | `dayrate-saved-crew--forgetful` (mean 83) | none | not met |
+| Scenario 1 spoken questions | | 9, 8, 6 | <= 7 | see below |
+v2 is better than v1 on every metric. Open: sendable (87 vs 95), one scenario at 83, scenario 1.
+
+Scenario 1 and the question counter: the counter counts every spoken assistant turn, including the opening "tell me about the job" and the closing read-back. A contractor who volunteers nothing gets six asks (name, price, crew, materials, dates, last bits) plus the opening plus the read-back, so the floor is 8 under this counter and the "<= 7" bar cannot be met by any call that asks every required slot. Excluding the opening invitation the floor is 7 and ten serial runs of scenario 1 gave 7 (typical), 5, 3 after the opening. I have NOT changed the counter; the definition is in NEEDS_JACOB.md.
+
+Remaining misses are model fidelity: `duration` not recorded when "two days" was said in passing (4), material_prices (3), crew (2). Fixed this round: `crew_days` with a 0-day entry no longer rejects the plan.

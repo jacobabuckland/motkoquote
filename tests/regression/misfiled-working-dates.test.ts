@@ -47,3 +47,17 @@ describe("values the model gets slightly wrong must not cost the whole field", (
     expect(sow.site_address).toBe("1 Test Street, AB1 2CD");
   });
 });
+
+describe("crew_days with a zero-day entry", () => {
+  it("drops the entry and keeps the rest of the plan", () => {
+    const sow = mergeSowToolDelta(null, {
+      job_type: "plumbing",
+      labour_plan: {
+        crew_description: "me and Dev",
+        crew_days: [{ name: "me", days: 2 }, { name: "Dev", days: 0 }],
+      },
+    });
+    expect(sow.labour_plan?.crew_description).toBe("me and Dev");
+    expect(sow.labour_plan?.crew_days).toEqual([{ name: "me", days: 2 }]);
+  });
+});
