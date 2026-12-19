@@ -396,11 +396,18 @@ export const sowDeltaSchema = z.object({
   complete: z.boolean().default(false),
   next_question: nullishString,
   stated_prices: z.array(statedPriceSchema).default([]),
+  // Lenient on purpose: the model sometimes lists things that are not checklist
+  // slots ("site_address", "deposit") beside a real one. A strict enum rejected
+  // the whole key, so the genuine decline was lost with the stray entry and the
+  // slot was asked again or left open. Keep the valid names, drop the rest.
   declined_slots: z
-    .array(
-      z.enum(CHECKLIST_QUESTION_IDS),
-    )
-    .default([]),
+    .array(z.string())
+    .default([])
+    .transform((names) =>
+      names.filter((n): n is (typeof CHECKLIST_QUESTION_IDS)[number] =>
+        (CHECKLIST_QUESTION_IDS as readonly string[]).includes(n),
+      ),
+    ),
 });
 
 // Input type for mergeSowDelta — accepts the pre-transform types (null for

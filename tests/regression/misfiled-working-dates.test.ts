@@ -19,3 +19,13 @@ describe("working dates filed at the top level of an update_sow call", () => {
     expect(sow.labour_plan?.working_dates ?? null).toBeNull();
   });
 });
+
+describe("declined_slots with a stray entry", () => {
+  it("keeps the real slot and drops the unknown name", () => {
+    const sow = mergeSowToolDelta(null, {
+      job_type: "plastering",
+      declined_slots: ["agreed_costs", "site_address", "deposit"],
+    });
+    expect(sow.declined_slots).toEqual(["agreed_costs"]);
+  });
+});
