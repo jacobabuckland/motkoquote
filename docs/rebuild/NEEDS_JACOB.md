@@ -62,3 +62,11 @@ Raised 16 Dec 2026.
 - #1 half-penny rounding: Jacob said "Fix bug"; `lineItemTotal` now settles float noise before rounding half up (1 x £23,271.35 x 1.5 = £34,907.03). Property test no longer `it.fails`.
 - #3 customer copy: Jacob said "Approved" (`docs/rebuild/COPY.md`).
 - #2 migrations 88 and 89: NOT applied by me, see below.
+
+## #4 Register the proposals cron route (public-route exposure, so yours to see)
+`src/lib/proposed-actions/plan-run.ts` is built and tested. It reads nothing and writes nothing for any contractor not in `MOTKO_AUTOMATION_SEND_CONTRACTOR_IDS`. The route that calls it is held back in `docs/rebuild/pending/proposals-cron-route.ts.txt` because a cron route has to be listed as middleware-public, which is an unauthenticated surface (it fails closed on `CRON_SECRET`, like `/api/cron/chase`). To enable, after migration 88 is applied:
+1. Move that file to `src/app/api/cron/proposals/route.ts`.
+2. Add `"/api/cron/proposals"` beside `"/api/cron/chase"` in `src/lib/supabase/middleware.ts` and in the three lists in `tests/acceptance/99.test.ts` (the registry it is meant to be added to).
+3. Add `{ "path": "/api/cron/proposals", "schedule": "0 9 * * *" }` to `vercel.json`.
+4. Set `MOTKO_AUTOMATION_SEND_CONTRACTOR_IDS` to the Burton Plumbing contractor id only.
+Say "register it" and I will do steps 1 to 3 as a PR labelled `needs-jacob`.

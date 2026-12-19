@@ -1,0 +1,23 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { acquireCronLock, releaseCronLock } from "@/lib/cron-lock";
+import { planRun } from "@/lib/proposed-actions/plan-run";
+
+// Creates ProposedActions (quote follow-ups, draft reminders). Sends nothing.
+// Only contractors on MOTKO_AUTOMATION_SEND_CONTRACTOR_IDS are read, which is
+// empty by default, so this is a no-op everywhere until that is set.
+export const GET = async (request: NextRequest) => {
+  const { rejectUnauthorizedCron } = await import("@/lib/cron-auth");
+  const denied = rejectUnauthorizedCron(request);
+  if (denied) return denied;
+
+  const admin = createAdminClient();
+  const locked = await acquireCronLock(admin, "proposals");
+  if (!locked) return NextResponse.json({ skipped: "locked" });
+  try {
+    const result = await planRun(admin, new Date());
+    return NextResponse.json(result, { status: result.error ? 500 : 200 });
+  } finally {
+    await releaseCronLock(admin, "proposals");
+  }
+};
