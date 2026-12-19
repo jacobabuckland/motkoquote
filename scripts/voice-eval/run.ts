@@ -168,7 +168,10 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
       finalSow: state.sow,
       endedReason,
       customerNameAsked: state.customerNameAsked,
-      spokenQuestions: state.questionsAsked,
+      // Questions AFTER the opening invitation ("tell me about the job"), which is
+      // not a question put to the contractor. Jacob's decision, 19 Dec. The
+      // machine's own counter (and its caps) still count every spoken turn.
+      spokenQuestions: Math.max(0, state.questionsAsked - 1),
       requiredSlotsAsked: state.askedRequiredSlots,
       toolCalls,
     };
