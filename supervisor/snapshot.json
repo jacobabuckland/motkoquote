@@ -1,5 +1,5 @@
 {
-  "taken_at": "2026-12-24T10:57:23.495Z",
+  "taken_at": "2026-12-24T17:56:33.834Z",
   "main": {
     "sha": "1f055850aaa98057115afba6e5db6e928496ba51",
     "ci": "pending",
@@ -7,8 +7,8 @@
   },
   "live_checks": {
     "state": "red",
-    "run_url": "https://github.com/jacobabuckland/motkoquote/actions/runs/51351782402",
-    "completed_at": "2026-12-23T14:08:35Z",
+    "run_url": "https://github.com/jacobabuckland/motkoquote/actions/runs/51601594005",
+    "completed_at": "2026-12-24T14:10:57Z",
     "stale": false
   },
   "tickets": {
