@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Briefcase, MessageSquare, Mic, PoundSterling, type LucideIcon } from "lucide-react";
 import { tap } from "@/lib/haptics";
+import { useKeyboardOpen } from "@/lib/use-keyboard-open";
 import { LISTEN_HREF, NAV_TABS, activeTab, showsMicButton, showsNavBar, type NavTabId } from "@/lib/floating-nav";
 
 const ICONS: Record<NavTabId, LucideIcon> = {
@@ -16,22 +16,6 @@ const ICONS: Record<NavTabId, LucideIcon> = {
 // How much of the bar to reserve at the foot of a screen that shows it, so the
 // last row is never hidden behind it.
 export const NAV_CLEARANCE = "h-[calc(5rem+env(safe-area-inset-bottom))]";
-
-// True while the on-screen keyboard is up: the visual viewport shrinks well
-// below the layout viewport. The bar steps aside rather than ride up over the
-// field being typed in.
-const useKeyboardOpen = (): boolean => {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const check = () => setOpen(window.innerHeight - vv.height > 150);
-    check();
-    vv.addEventListener("resize", check);
-    return () => vv.removeEventListener("resize", check);
-  }, []);
-  return open;
-};
 
 export const FloatingNav = () => {
   const pathname = usePathname() ?? "";

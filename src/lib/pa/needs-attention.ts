@@ -33,6 +33,8 @@ export type AttentionItem = {
   title: string;
   situation: Situation;
   why: string;
+  /** The quote total in pounds, when there is a quote. Read-only; for display. */
+  total: number | null;
 };
 
 const WHY: Partial<Record<Situation, string>> = {
@@ -95,6 +97,7 @@ export const loadNeedsAttention = async (
       title: summary.title,
       situation: summary.situation,
       why,
+      total: summary.total,
     });
   }
   return items;

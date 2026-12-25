@@ -3,7 +3,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ChatMessageView } from "@/lib/pa/service";
 import type { ConfirmCard, QuoteCard } from "@/lib/pa/types";
 
@@ -13,6 +13,17 @@ const actions = vi.hoisted(() => ({
   confirmPendingAction: vi.fn(),
   confirmAssumption: vi.fn(),
   reloadChat: vi.fn(),
+  transcribeChatAudio: vi.fn(),
+}));
+
+// The listening sheet is tested on its own. Here it only needs to hand back what
+// it heard, so the test can check where that text goes.
+const sheet = vi.hoisted(() => ({ onText: null as null | ((text: string) => void) }));
+vi.mock("@/components/voice/listening-sheet", () => ({
+  ListeningSheet: ({ open, onText }: { open: boolean; onText: (text: string) => void }) => {
+    sheet.onText = onText;
+    return open ? <div role="dialog" aria-label="Listening sheet" /> : null;
+  },
 }));
 vi.mock("@/app/chat/actions", () => actions);
 
@@ -50,7 +61,7 @@ const assistant = (cards: ChatMessageView["cards"], content = "Here's the draft.
   role: "assistant",
   content,
   cards,
-  createdAt: "2026-11-22T10:00:00.000Z",
+  createdAt: new Date().toISOString(),
 });
 
 const renderChat = (messages: ChatMessageView[], attention = [] as Parameters<typeof ChatClient>[0]["attention"]) =>
@@ -64,11 +75,12 @@ afterEach(cleanup);
 describe("the chat screen", () => {
   it("shows the needs-you strip with each item linking to its job", () => {
     renderChat([], [
-      { jobId: JOB, customer: "Dave Carter", title: "rewire", situation: "draft_quote", why: "Draft quote waiting for you to check and send" },
+      { jobId: JOB, customer: "Dave Carter", title: "rewire", situation: "draft_quote", why: "Draft quote waiting for you to check and send", total: 900 },
     ]);
     const strip = screen.getByRole("region", { name: "Needs you" });
-    const link = within(strip).getByRole("link", { name: /Dave Carter: rewire/ });
+    const link = within(strip).getByRole("link", { name: /Finish and send the quote/ });
     expect(link).toHaveAttribute("href", `/jobs/${JOB}`);
+    expect(within(strip).getByText("Dave Carter")).toBeInTheDocument();
   });
 
   it("has no strip when nothing needs the contractor", () => {
@@ -76,11 +88,36 @@ describe("the chat screen", () => {
     expect(screen.queryByRole("region", { name: "Needs you" })).toBeNull();
   });
 
-  it("has a composer, and a mic button that is present but disabled and says why", () => {
+  it("has a composer with a working mic, and Send takes its place once there is text", () => {
     renderChat([]);
-    expect(screen.getByRole("textbox", { name: "Message Motko" })).toBeInTheDocument();
-    const mic = screen.getByRole("button", { name: "Voice is coming soon" });
-    expect(mic).toBeDisabled();
+    const box = screen.getByRole("textbox", { name: "Message Motko" });
+    expect(box).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Speak to motko" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Send message" })).toBeNull();
+    fireEvent.change(box, { target: { value: "hello" } });
+    expect(screen.queryByRole("button", { name: "Speak to motko" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Send message" })).toBeEnabled();
+  });
+
+  it("opens the listening sheet from the mic", () => {
+    renderChat([]);
+    fireEvent.click(screen.getByRole("button", { name: "Speak to motko" }));
+    expect(screen.getByRole("dialog", { name: "Listening sheet" })).toBeInTheDocument();
+  });
+
+  it("puts dictated text in the composer to be checked and NEVER sends it", () => {
+    renderChat([]);
+    fireEvent.click(screen.getByRole("button", { name: "Speak to motko" }));
+    act(() => sheet.onText?.("quote Dave four hundred pounds"));
+    expect(screen.getByRole("textbox", { name: "Message Motko" })).toHaveValue(
+      "quote Dave four hundred pounds",
+    );
+    expect(actions.sendChatMessage).not.toHaveBeenCalled();
+  });
+
+  it("opens straight into listening when the tab bar's mic sent you here", () => {
+    render(<ChatClient initialThreadId={THREAD} initialMessages={[]} attention={[]} autoListen />);
+    expect(screen.getByRole("dialog", { name: "Listening sheet" })).toBeInTheDocument();
   });
 
   it("sends a typed message and shows the reply and its card", async () => {
@@ -325,5 +362,54 @@ describe("a server action that rejects never strands the screen", () => {
     fireEvent.click(screen.getByRole("button", { name: /Crew: Just you\. Tap to confirm/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("That changed");
     expect(screen.getByRole("button", { name: /Crew: 2 people\. Tap to confirm/ })).toBeEnabled();
+  });
+});
+
+describe("the stale-conversation view", () => {
+  it("opens fresh when the last message is over four hours old, and offers the earlier conversation", () => {
+    const old = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString();
+    renderChat([{ ...assistant([]), id: "old", content: "An old reply", createdAt: old }]);
+    expect(screen.queryByText("An old reply")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show earlier conversation" }));
+    expect(screen.getByText("An old reply")).toBeInTheDocument();
+  });
+
+  it("keeps a confirm card that is still waiting for an answer, however old", () => {
+    const old = new Date(Date.now() - 9 * 60 * 60 * 1000).toISOString();
+    const pending: ConfirmCard = {
+      type: "confirm",
+      pendingActionId: "55555555-5555-4555-8555-555555555555",
+      threadId: THREAD,
+      action: "send_quote",
+      title: "Send the quote to Dave Carter",
+      summary: "£900.00",
+      expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+      confirmLabel: "Send quote",
+      state: "pending",
+    };
+    renderChat([{ ...assistant([pending]), createdAt: old }]);
+    expect(screen.getByRole("button", { name: "Send quote" })).toBeEnabled();
+  });
+
+  it("offers the four suggestions on a fresh view", () => {
+    renderChat([]);
+    const list = screen.getByRole("list", { name: "Suggestions" });
+    expect(within(list).getByRole("link", { name: "Quote a job" })).toHaveAttribute("href", "/jobs/new");
+    expect(within(list).getByRole("link", { name: "Add a cost" })).toHaveAttribute("href", "/costs/voice");
+    expect(within(list).getByRole("link", { name: "Change my rates" })).toHaveAttribute("href", "/setup");
+    expect(within(list).getByRole("button", { name: "Who owes me money?" })).toBeEnabled();
+  });
+
+  it("says so calmly when the assistant is unavailable, and everything else still renders", () => {
+    render(
+      <ChatClient
+        initialThreadId={null}
+        initialMessages={[]}
+        attention={[]}
+        assistantUnavailable
+      />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(/isn't available right now/);
+    expect(screen.getByRole("textbox", { name: "Message Motko" })).toBeInTheDocument();
   });
 });

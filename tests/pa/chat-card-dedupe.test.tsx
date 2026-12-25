@@ -13,6 +13,7 @@ const actions = vi.hoisted(() => ({
   confirmPendingAction: vi.fn(),
   confirmAssumption: vi.fn(),
   reloadChat: vi.fn(),
+  transcribeChatAudio: vi.fn(),
 }));
 vi.mock("@/app/chat/actions", () => actions);
 
@@ -51,7 +52,7 @@ const message = (id: string, cards: ChatMessageView["cards"]): ChatMessageView =
   role: "assistant",
   content: `reply ${id}`,
   cards,
-  createdAt: "2026-11-22T10:00:00.000Z",
+  createdAt: new Date().toISOString(),
 });
 
 const renderChat = (messages: ChatMessageView[]) =>

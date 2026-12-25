@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { ArrowUp, Mic } from "lucide-react";
+import { buttonClass } from "@/components/ui/button";
+import { Money } from "@/components/ui/money";
+import { ListeningSheet } from "@/components/voice/listening-sheet";
+import { visibleMessages } from "@/lib/chat-freshness";
+import { needsYouActionLabel } from "@/lib/needs-you-action";
+import { useKeyboardOpen } from "@/lib/use-keyboard-open";
+import { tap } from "@/lib/haptics";
 import type { AttentionItem } from "@/lib/pa/needs-attention";
 import type { ChatMessageView } from "@/lib/pa/service";
 import type { AssumptionSlot, Card, ConfirmCard } from "@/lib/pa/types";
@@ -12,19 +19,42 @@ import {
   proposeSendQuoteFromCard,
   reloadChat,
   sendChatMessage,
+  transcribeChatAudio,
 } from "./actions";
 import { ConfirmCardView, liveQuoteCardId, QuoteCardView, QuoteSummaryLine } from "./chat-cards";
 
 const NEEDS_YOU_LABEL = "Needs you";
 
+const SUGGESTIONS = [
+  { label: "Quote a job", href: "/jobs/new" },
+  { label: "Add a cost", href: "/costs/voice" },
+  { label: "Who owes me money?", ask: "Who owes me money?" },
+  { label: "Change my rates", href: "/setup" },
+] as const;
+
+// The clock is read in one named place, outside render.
+const clock = (): number => Date.now();
+
 export const ChatClient = ({
   initialThreadId,
   initialMessages,
   attention,
+  nowMs,
+  firstRun = false,
+  assistantUnavailable = false,
+  autoListen = false,
 }: {
   initialThreadId: string | null;
   initialMessages: ChatMessageView[];
   attention: AttentionItem[];
+  /** The server's render time, so a stale-conversation check cannot disagree with it. */
+  nowMs?: number;
+  /** A brand new trade: the first thing offered is their first quote. */
+  firstRun?: boolean;
+  /** The conversation could not be loaded. Everything else on Home still works. */
+  assistantUnavailable?: boolean;
+  /** Open the listening sheet straight away (?listen=1 from the tab bar's mic). */
+  autoListen?: boolean;
 }) => {
   const [threadId, setThreadId] = useState<string | null>(initialThreadId);
   const [messages, setMessages] = useState<ChatMessageView[]>(initialMessages);
@@ -33,10 +63,19 @@ export const ChatClient = ({
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const [listening, setListening] = useState(autoListen);
+  const [showEarlier, setShowEarlier] = useState(false);
+  const keyboardOpen = useKeyboardOpen();
 
+  // Scroll only when a NEW message arrives. The first render keeps the top of
+  // the screen (the money block) where it is.
+  const seenCount = useRef(initialMessages.length);
   useEffect(() => {
-    endRef.current?.scrollIntoView?.({ block: "end" });
-  }, [messages, busy]);
+    if (messages.length > seenCount.current) {
+      endRef.current?.scrollIntoView?.({ block: "end" });
+    }
+    seenCount.current = messages.length;
+  }, [messages]);
 
   const ask = useCallback((prefill: string) => {
     setText(prefill);
@@ -70,12 +109,14 @@ export const ChatClient = ({
     }
   };
 
-  const submit = async () => {
-    const trimmed = text.trim();
+  const submit = () => sendText(text);
+
+  const sendText = async (raw: string) => {
+    const trimmed = raw.trim();
     if (!trimmed || busy) return;
     setText("");
     const optimistic: ChatMessageView = {
-      id: `local-${Date.now()}`,
+      id: `local-${clock()}`,
       role: "user",
       content: trimmed,
       cards: [],
@@ -183,60 +224,157 @@ export const ChatClient = ({
     }
   };
 
+  const [mountedAt] = useState(clock);
+  const renderNow = nowMs ?? mountedAt;
+  const { visible, hiddenCount } = visibleMessages(messages, renderNow, showEarlier);
+  const [top, ...rest] = attention;
+  const hasText = text.trim().length > 0;
+
   return (
-    <div className="flex flex-1 flex-col gap-3">
-      {attention.length > 0 && (
+    <div className="flex flex-1 flex-col">
+      {firstRun ? (
         <section
           aria-label={NEEDS_YOU_LABEL}
-          className="rounded-card border border-line bg-hivis-soft p-3"
+          className="mt-6 flex flex-col gap-3 rounded-xl bg-hivis p-6 text-ink"
         >
-          <p className="text-xs font-semibold text-ink-2 mb-1 text-ink">
-            {NEEDS_YOU_LABEL} ({attention.length})
+          <h2 className="display text-3xl">Send your first quote</h2>
+          <p className="text-lg">
+            Talk through a job and motko turns it into a priced quote you can send in minutes.
           </p>
-          <ul className="flex flex-col">
-            {attention.slice(0, 5).map((item) => (
-              <li key={item.jobId}>
-                <Link
-                  href={`/jobs/${item.jobId}`}
-                  className="flex min-h-11 flex-col justify-center text-sm text-ink"
-                >
-                  <span className="font-semibold">
-                    {item.customer ? `${item.customer}: ` : ""}
-                    {item.title}
-                  </span>
-                  <span className="text-ink-2">{item.why}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Link href="/jobs/new" className={buttonClass("primary", "mt-1 w-full")}>
+            New quote
+          </Link>
         </section>
+      ) : (
+        top && (
+          <section aria-label={NEEDS_YOU_LABEL} className="mt-6 flex flex-col gap-3">
+            <h2 className="text-xl font-bold text-ink">{NEEDS_YOU_LABEL}</h2>
+            <div className="flex flex-col gap-3 rounded-xl bg-hivis p-6 text-ink">
+              <div className="flex min-w-0 flex-col gap-1">
+                <p className="text-2xl font-bold leading-tight">{top.customer ?? "Customer"}</p>
+                <p className="text-lg">{top.title}</p>
+                {top.total !== null && (
+                  <Money amount={top.total} size="total" className="mt-2" />
+                )}
+              </div>
+              <p className="text-lg font-semibold">{top.why}</p>
+              <Link
+                href={`/jobs/${top.jobId}`}
+                className={buttonClass("primary", "mt-1 w-full")}
+                onClick={() => tap()}
+              >
+                {needsYouActionLabel(top.situation)}
+                <span className="sr-only">
+                  {" "}
+                  for {top.customer ?? "customer"}: {top.title}
+                </span>
+              </Link>
+            </div>
+            {rest.slice(0, 2).length > 0 && (
+              <ul className="flex flex-col">
+                {rest.slice(0, 2).map((item) => (
+                  <li key={item.jobId} className="border-b border-line last:border-b-0">
+                    <Link
+                      href={`/jobs/${item.jobId}`}
+                      className="flex min-h-16 items-center justify-between gap-3 py-3"
+                    >
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate text-lg font-bold text-ink">
+                          {item.customer ?? "Customer"}: {item.title}
+                        </span>
+                        <span className="truncate text-base text-ink-2">{item.why}</span>
+                      </span>
+                      {item.total !== null && <Money amount={item.total} />}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              href="/jobs?filter=needs-you"
+              className="inline-flex min-h-12 items-center self-start text-base font-semibold text-green underline underline-offset-4"
+            >
+              See all ({attention.length})
+            </Link>
+          </section>
+        )
       )}
 
-      <div className="flex flex-1 flex-col gap-3 pb-4" aria-live="polite">
-        {messages.length === 0 && (
-          <p className="py-8 text-center text-sm text-ink-2">
-            Tell me about a job and I&apos;ll draft the quote. Try &ldquo;quote Dave, 3 days
-            rewiring the kitchen&rdquo;.
+      <div className="mt-8 flex flex-1 flex-col gap-5 pb-6" aria-live="polite">
+        {assistantUnavailable && (
+          <p role="status" className="rounded-xl bg-surface p-5 text-base text-ink-2">
+            The assistant isn&apos;t available right now. Your money and jobs are all here, and you
+            can still start a quote yourself.
           </p>
         )}
-        {messages.map((message) => (
+
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowEarlier(true)}
+            className="inline-flex min-h-12 items-center self-start text-base font-semibold text-green underline underline-offset-4"
+          >
+            Show earlier conversation
+          </button>
+        )}
+
+        {visible.length === 0 && !assistantUnavailable && (
+          <div className="flex flex-col gap-3">
+            <p className="text-lg text-ink-2">
+              Tell me about a job and I&apos;ll draft the quote. Try &ldquo;quote Dave, 3 days
+              rewiring the kitchen&rdquo;.
+            </p>
+            <ul className="flex flex-col" aria-label="Suggestions">
+              {SUGGESTIONS.map((suggestion) => (
+                <li key={suggestion.label} className="border-b border-line last:border-b-0">
+                  {"href" in suggestion ? (
+                    <Link
+                      href={suggestion.href}
+                      className="flex min-h-14 items-center text-lg font-semibold text-ink"
+                    >
+                      {suggestion.label}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        tap();
+                        setText(suggestion.ask);
+                        void sendText(suggestion.ask);
+                      }}
+                      className="flex min-h-14 w-full items-center text-left text-lg font-semibold text-ink"
+                    >
+                      {suggestion.label}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {visible.map((message) => (
           <div
             key={message.id}
-            className={`flex flex-col gap-2 ${message.role === "user" ? "items-end" : "items-start"}`}
+            className={`flex flex-col gap-3 ${message.role === "user" ? "items-end" : "items-start"}`}
           >
             {message.content && (
               <p
-                className={`max-w-[85%] whitespace-pre-wrap rounded-card px-3 py-2 text-sm ${
+                className={`whitespace-pre-wrap ${
                   message.role === "user"
-                    ? "bg-green text-white"
-                    : "border border-line bg-canvas text-ink"
+                    ? "max-w-[85%] rounded-xl bg-ink px-5 py-3 text-base text-white"
+                    : "text-lg leading-[1.45] text-ink"
                 }`}
               >
                 {message.content}
               </p>
             )}
             {message.link && (
-              <Link href={message.link} className="inline-flex min-h-11 items-center text-sm font-semibold text-green underline underline-offset-4">
+              <Link
+                href={message.link}
+                className="inline-flex min-h-12 items-center text-base font-semibold text-green underline underline-offset-4"
+              >
                 View the job
               </Link>
             )}
@@ -263,19 +401,21 @@ export const ChatClient = ({
             )}
           </div>
         ))}
-        {busy && <p className="text-sm text-ink-2">Thinking…</p>}
+        {busy && <p className="text-base text-ink-2">Thinking…</p>}
         <div ref={endRef} />
       </div>
 
       <form
-        className="sticky bottom-0 -mx-5 flex flex-col gap-2 border-t border-line bg-canvas px-5 pb-safe pt-3"
+        className={`sticky z-30 -mx-5 flex flex-col gap-2 bg-canvas px-5 pb-3 pt-3 shadow-composer ${
+          keyboardOpen ? "bottom-0" : "bottom-[calc(5rem+env(safe-area-inset-bottom))]"
+        }`}
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
         }}
       >
         {error && (
-          <p role="alert" className="text-sm text-red">
+          <p role="alert" className="text-base text-red-ink">
             {error}
           </p>
         )}
@@ -291,25 +431,46 @@ export const ChatClient = ({
               }
             }}
             aria-label="Message Motko"
-            placeholder="Message Motko"
+            placeholder="Message motko"
             rows={1}
             maxLength={2000}
-            className="min-h-11 flex-1 resize-none rounded-control border border-line bg-canvas px-3 py-2.5 text-sm text-ink"
+            className="min-h-14 flex-1 resize-none rounded-control border-2 border-line-control bg-canvas px-4 py-3.5 text-base text-ink"
           />
-          <button
-            type="button"
-            disabled
-            aria-label="Voice is coming soon"
-            title="Voice is coming soon"
-            className="inline-flex h-11 min-w-11 items-center justify-center rounded-sm border border-line bg-muted-fill px-3 text-xs font-semibold text-muted-ink"
-          >
-            Voice soon
-          </button>
-          <Button type="submit" aria-label="Send message" disabled={busy || text.trim().length === 0}>
-            Send
-          </Button>
+          {hasText ? (
+            <button
+              type="submit"
+              aria-label="Send message"
+              disabled={busy}
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-green text-white transition-colors duration-150 active:bg-green-press disabled:bg-muted-fill disabled:text-muted-ink"
+            >
+              <ArrowUp aria-hidden className="h-6 w-6" strokeWidth={2.5} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label="Speak to motko"
+              onClick={() => {
+                tap();
+                setListening(true);
+              }}
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-hivis text-ink transition-transform duration-150 active:scale-95"
+            >
+              <Mic aria-hidden className="h-7 w-7" strokeWidth={2.25} />
+            </button>
+          )}
         </div>
       </form>
+
+      <ListeningSheet
+        open={listening}
+        onClose={() => setListening(false)}
+        onText={(heard) => {
+          // Into the composer, to be checked. Never sent from here.
+          setText((current) => (current.trim() ? `${current.trim()} ${heard}` : heard));
+          inputRef.current?.focus();
+        }}
+        transcribe={transcribeChatAudio}
+      />
     </div>
   );
 };

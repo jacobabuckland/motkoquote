@@ -51,7 +51,7 @@ export default async function CostVoicePage() {
   const adapter: CostIntakeAdapter = {
     startSession: createCostRealtimeSession,
     complete: completeCost,
-    backHref: "/motko",
+    backHref: "/dashboard",
     backLabel: "Back",
     failureBody: "The cost wasn't saved — try again or add it manually from the job page.",
   };

@@ -106,7 +106,7 @@ import {
 import { withCustomerDetailsFlag } from "@/lib/customer-details-guard";
 import { z } from "zod";
 import { accessRestrictedMessage, isAccessRestricted } from "@/lib/subscription";
-import { TRANSCRIPTION_LANGUAGE, TRANSCRIPTION_MODEL } from "@/lib/models";
+import { transcribeAudioForm } from "@/lib/voice/transcribe";
 import { extractSowFromTranscript } from "@/lib/voice/talk-first/extract";
 
 // The conversation's instructions and tool set now live in
@@ -2663,8 +2663,6 @@ export const withdrawContract = async (
 
 // ~24 kbps opus puts a 150 s take near 450 KB, inside the 1 MB server-action
 // body limit. Anything larger is refused rather than silently truncated.
-const TALK_FIRST_MAX_AUDIO_BYTES = 900_000;
-
 const talkFirstContractor = async () => {
   const supabase = await createClient();
   const {
@@ -2709,24 +2707,7 @@ export const transcribeTalkFirstAudio = async (
   formData: FormData,
 ): Promise<{ text: string }> => {
   await talkFirstContractor();
-  const audio = formData.get("audio");
-  if (!(audio instanceof Blob) || audio.size === 0) throw new Error("No audio received");
-  if (audio.size > TALK_FIRST_MAX_AUDIO_BYTES) {
-    throw actionableError("That recording is too long. Keep it under two and a half minutes.");
-  }
-
-  const body = new FormData();
-  body.append("file", audio, audio instanceof File && audio.name ? audio.name : "talk-first.webm");
-  body.append("model", TRANSCRIPTION_MODEL);
-  body.append("language", TRANSCRIPTION_LANGUAGE);
-  const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-    body,
-  });
-  if (!response.ok) throw new Error(`Transcription failed (${response.status})`);
-  const json = (await response.json()) as { text?: string };
-  return { text: (json.text ?? "").trim() };
+  return transcribeAudioForm(formData, "talk-first.webm");
 };
 
 const extractTalkFirstSchema = z.object({
