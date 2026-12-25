@@ -30,5 +30,18 @@
   "volunteers": [
     "pricing"
   ],
-  "declines": []
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is building a small brick wall in the garden.",
+      "You are charging by the day at your day rate, three days.",
+      "Billy is giving you a hand: he is a labourer on a hundred and twenty pounds a day.",
+      "You are supplying the materials: bricks, cement and sand, about three hundred and fifty pounds.",
+      "You start on the twenty-sixth of January.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "terse"
 }

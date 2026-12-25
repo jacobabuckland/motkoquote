@@ -1,0 +1,69 @@
+{
+  "variant": "v2",
+  "startedAt": 1000000,
+  "events": [
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "channel_opened"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "speech_started"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "contractor",
+        "text": "Bathroom refit, fixed price six hundred."
+      }
+    },
+    {
+      "at": 1000200,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1001000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1001000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "assistant",
+        "text": "Alright, talk me through the job."
+      }
+    },
+    {
+      "at": 1001000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "message"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

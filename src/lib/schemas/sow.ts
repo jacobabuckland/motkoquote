@@ -87,14 +87,41 @@ const crewMemberDaysSchema = z.object({
 
 export type CrewMemberDays = z.infer<typeof crewMemberDaysSchema>;
 
+// The model writes 0 for "not said". Zero people or zero days is never a real
+// answer, and a strict positive() rejected the whole labour_plan with it, losing
+// the crew the contractor had just described. Read a non-positive number as
+// unknown instead.
+const unknownIfNotPositive = (v: unknown): unknown =>
+  typeof v === "number" && !(v > 0) ? null : v;
+
+// The model sometimes sends the address as an object ({ line1, postcode }). Join
+// what it gave, in its order, rather than rejecting the field.
+const addressToString = (v: unknown): unknown => {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return v;
+  const parts = Object.values(v as Record<string, unknown>).filter(
+    (x): x is string => typeof x === "string" && x.trim() !== "",
+  );
+  return parts.length > 0 ? parts.join(", ") : null;
+};
+
 const labourPlanSchema = z.object({
-  people_count: z.number().int().positive().nullable().default(null),
-  duration_days: z.number().positive().nullable().default(null),
+  people_count: z.preprocess(unknownIfNotPositive, z.number().int().positive().nullable().default(null)),
+  duration_days: z.preprocess(unknownIfNotPositive, z.number().positive().nullable().default(null)),
   // Nullish rather than defaulted, so ABSENT is a state the type allows and
   // absent means "nobody said" — the safe branch. #762 made `labour_plan`
   // itself required and broke seventeen literals across two frozen acceptance
   // files; the lesson is in CompileContext.labour_plan and applies here.
-  crew_days: z.array(crewMemberDaysSchema).nullish(),
+  // A person listed with 0 days is "not said", not a crew member; drop the entry
+  // rather than rejecting the whole plan with it.
+  crew_days: z
+    .preprocess(
+      (v) =>
+        Array.isArray(v)
+          ? v.filter((m) => !(typeof m === "object" && m !== null && !((m as { days?: unknown }).days as number > 0)))
+          : v,
+      z.array(crewMemberDaysSchema),
+    )
+    .nullish(),
   // Who, in plain words — "just me", "me and a labourer", "with a
   // subcontractor for the wiring". Distinct from people_count (a number):
   // this answers checklist question 1 (who's on site), people_count/
@@ -309,7 +336,7 @@ export const sowStateSchema = z.object({
   // completed SoW is never missing who it's for. All nullable — the send
   // flow (see actions.ts) blocks on these being filled in, not this schema.
   customer_name: nullishString,
-  site_address: nullishString,
+  site_address: z.preprocess(addressToString, nullishString),
   customer_phone: nullishString,
   customer_email: nullishString,
   complete: z.boolean().default(false),
@@ -390,17 +417,24 @@ export const sowDeltaSchema = z.object({
   additional_items: z.array(z.string()).default([]),
   assumptions_and_unknowns: z.array(assumptionSchema).default([]),
   customer_name: nullishString,
-  site_address: nullishString,
+  site_address: z.preprocess(addressToString, nullishString),
   customer_phone: nullishString,
   customer_email: nullishString,
   complete: z.boolean().default(false),
   next_question: nullishString,
   stated_prices: z.array(statedPriceSchema).default([]),
+  // Lenient on purpose: the model sometimes lists things that are not checklist
+  // slots ("site_address", "deposit") beside a real one. A strict enum rejected
+  // the whole key, so the genuine decline was lost with the stray entry and the
+  // slot was asked again or left open. Keep the valid names, drop the rest.
   declined_slots: z
-    .array(
-      z.enum(CHECKLIST_QUESTION_IDS),
-    )
-    .default([]),
+    .array(z.string())
+    .default([])
+    .transform((names) =>
+      names.filter((n): n is (typeof CHECKLIST_QUESTION_IDS)[number] =>
+        (CHECKLIST_QUESTION_IDS as readonly string[]).includes(n),
+      ),
+    ),
 });
 
 // Input type for mergeSowDelta — accepts the pre-transform types (null for
@@ -626,7 +660,7 @@ export const SOW_DELTA_TOOL_PARAMETERS = {
         "Required questions the contractor has explicitly REFUSED or deferred — 'I'll sort the dates later', 'I'm not giving you my day rate'. Name the slot here so it stops being asked, in this call and the next. Only for an actual refusal: a question they simply haven't reached yet, or answered vaguely, does NOT go here.",
       items: {
         type: "string",
-        enum: ["crew", "duration", "materials_supply", "working_dates", "deadline", "agreed_costs"],
+        enum: ["crew", "duration", "materials_supply", "material_prices", "working_dates", "deadline", "agreed_costs"],
       },
     },
   },
@@ -635,7 +669,25 @@ export const SOW_DELTA_TOOL_PARAMETERS = {
 
 // Wraps an `update_sow` tool-call payload (job data only, no flow-control
 // fields) into the shape mergeSowDelta expects, then folds it into state.
-export const mergeSowToolDelta = (current: SowState | null, raw: unknown): SowState => {
+// The model often files the working dates at the top level of the call instead
+// of inside labour_plan (8 of 70 eval runs), and the schema silently strips the
+// unknown key, so a slot the contractor answered stayed open. Move it where it
+// belongs; an explicit labour_plan.working_dates always wins.
+const liftMisfiledWorkingDates = (raw: unknown): unknown => {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return raw;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.working_dates !== "string" || obj.working_dates.trim() === "") return raw;
+  const { working_dates, ...rest } = obj;
+  const plan =
+    typeof rest.labour_plan === "object" && rest.labour_plan !== null
+      ? (rest.labour_plan as Record<string, unknown>)
+      : {};
+  if (plan.working_dates != null && plan.working_dates !== "") return rest;
+  return { ...rest, labour_plan: { ...plan, working_dates } };
+};
+
+export const mergeSowToolDelta = (current: SowState | null, rawInput: unknown): SowState => {
+  const raw = liftMisfiledWorkingDates(rawInput);
   const attempt = sowDeltaSchema.safeParse(raw);
   // The PARSED delta, not `raw`. `mergeSowDelta` parses whatever it is handed,
   // and parsing raw input differs from re-parsing parsed output — enough to
@@ -1349,7 +1401,16 @@ const isMaterialsSupplySlotAnswered = (sow: SowState): boolean => {
   // This handles:
   //  - P2-15 era: responsibility + items (quantity_guidance didn't exist yet)
   //  - Post-#749: responsibility + quantity_guidance (new complete rows)
-  return hasResponsibility && (hasQuantity || hasItems);
+  // A fixed price absorbs the materials (see the fixed-price property test), so
+  // once the contractor has said who supplies them there is no quantity left
+  // to ask: "it's all in the six hundred" is a complete answer. Responsibility
+  // must still have been given explicitly — this never infers who supplies.
+  const absorbedByFixedPrice =
+    sow.pricing?.mode === "fixed" && sow.pricing.fixed_amount != null;
+  // When the customer buys everything there is no materials cost for Motko to
+  // size, so a quantity is not a question worth asking either.
+  const customerSupplies = materials.responsibility === "customer";
+  return hasResponsibility && (hasQuantity || hasItems || absorbedByFixedPrice || customerSupplies);
 };
 
 /**

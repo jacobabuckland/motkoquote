@@ -1,0 +1,159 @@
+{
+  "variant": "v1",
+  "startedAt": 1000000,
+  "events": [
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "channel_opened"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "assistant",
+        "text": "Alright Sam, tell me about the job."
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "message"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "speech_started"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "contractor",
+        "text": "Swap a leaking tap in the kitchen. That's it."
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "function_call"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "tool_call",
+        "name": "update_sow",
+        "callId": "call-1",
+        "args": "{\"job_type\":\"Tap swap\"}"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "delta_persisted",
+        "callId": "call-1",
+        "sow": {
+          "job_type": "Tap swap",
+          "reclassification_count": 0,
+          "rooms": [],
+          "materials_mentioned": [],
+          "labour_plan": null,
+          "deadline": null,
+          "materials_supply": null,
+          "agreed_costs": null,
+          "pricing": null,
+          "inclusions": [],
+          "exclusions": [],
+          "additional_items": [],
+          "assumptions_and_unknowns": [],
+          "complete": false,
+          "used_generic_fallback": false,
+          "wrap_incomplete": false,
+          "unasked_required": [],
+          "cap_ended": false,
+          "stated_prices": [],
+          "declined_slots": []
+        }
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_created"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "transcript",
+        "speaker": "assistant",
+        "text": "Who's on site?"
+      }
+    },
+    {
+      "at": 1000000,
+      "channelOpen": true,
+      "input": {
+        "type": "response_done",
+        "event": {
+          "type": "response.done",
+          "response": {
+            "output": [
+              {
+                "type": "message"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -12,12 +12,12 @@ type Props = {
 // business update. The company-name brand (below) is the way back to the
 // dashboard/work view. Home used to point at "/", which dropped a logged-in
 // user into the marketing page — blank inside the native app.
+// Home, Jobs, Money and Settings now live in the floating bar (FloatingNav) and
+// "Speak to Motko" is its mic button, so the header keeps only what the bar
+// does not reach.
 const navItems = [
   { href: "/chat", label: "Chat" },
-  { href: "/motko", label: "Speak to Motko" },
-  { href: "/jobs", label: "My work" },
   { href: "/setup", label: "Business" },
-  { href: "/settings", label: "Settings" },
 ];
 
 // The trade's own name is the mark. It is set in the display face — this is

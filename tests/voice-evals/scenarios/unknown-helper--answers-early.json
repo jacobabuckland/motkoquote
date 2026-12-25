@@ -1,0 +1,47 @@
+{
+  "id": "unknown-helper--answers-early",
+  "title": "Unknown helper: Billy is giving me a hand (answers-early contractor)",
+  "basis": "A named helper with no rate is recorded or asked, not guessed; style variant",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "builder",
+    "hasDayRate": true
+  },
+  "opening": "Building a small brick wall in the garden, day rate, three days. Billy's giving me a hand.",
+  "replies": [
+    {
+      "when": "(billy|rate|day rate|pay)",
+      "say": "He's on a hundred and twenty a day, he's a labourer."
+    },
+    {
+      "when": "(materials)",
+      "say": "I'll supply the materials."
+    },
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "pricing"
+  ],
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is building a small brick wall in the garden.",
+      "You are charging by the day at your day rate, three days.",
+      "Billy is giving you a hand: he is a labourer on a hundred and twenty pounds a day.",
+      "You are supplying the materials: bricks, cement and sand, about three hundred and fifty pounds.",
+      "You start on the twenty-sixth of January.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "answers-early"
+}

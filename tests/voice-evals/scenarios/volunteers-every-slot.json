@@ -17,5 +17,18 @@
     "materials",
     "dates"
   ],
-  "declines": []
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is a rewire of a two bed flat.",
+      "You are pricing it at a fixed price of four thousand two hundred pounds.",
+      "It is you and an apprentice.",
+      "You are supplying the cable and the consumer unit.",
+      "You start on the second of February and it takes five days.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "volunteers"
 }

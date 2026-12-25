@@ -1,0 +1,49 @@
+{
+  "id": "thats-it-early--rambling",
+  "title": "Contractor says 'that's it' after one sentence (rambling contractor)",
+  "basis": "Early wrap must still ask the required slots once; style variant",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "plumber",
+    "hasDayRate": true
+  },
+  "opening": "Swap a leaking tap in the kitchen. That's it.",
+  "replies": [
+    {
+      "when": "(how many (of you|people|men|lads)|anyone (else|helping)|just you|who'?s (on|helping|working)|crew)",
+      "say": "Just me on this one."
+    },
+    {
+      "when": "(fixed|day ?rate|by the day|price|how much|amount|total)",
+      "say": "Fixed price, eight hundred pounds."
+    },
+    {
+      "when": "(materials)",
+      "say": "I'll supply the materials."
+    },
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [],
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is swapping a leaking tap in the kitchen. It is a small job and you are impatient to finish the call.",
+      "You are pricing it at a fixed price of eighty pounds.",
+      "You are working on your own.",
+      "You are supplying the tap.",
+      "You are doing it on the twenty-sixth of January, about an hour.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "rambling"
+}

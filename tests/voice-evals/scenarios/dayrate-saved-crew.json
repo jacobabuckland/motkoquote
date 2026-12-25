@@ -34,5 +34,18 @@
     "pricing",
     "crew"
   ],
-  "declines": []
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is replacing the radiators in three rooms.",
+      "You are charging by the day at your day rate, two days.",
+      "It is you and Dev, your labourer.",
+      "You are supplying the materials: three radiators at about ninety pounds each, plus valves and pipe for roughly sixty pounds.",
+      "You start on the twenty-sixth of January.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "terse"
 }

@@ -27,5 +27,18 @@
     "pricing",
     "crew"
   ],
-  "declines": []
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is adding double sockets around the house: you first think fourteen, then it is ten. Ten is correct.",
+      "You are charging by the day at your day rate, two days.",
+      "You are working on your own.",
+      "You are supplying the materials: sockets, back boxes and cable, roughly one hundred and fifty pounds.",
+      "You start on the twenty-sixth of January.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "self-correcting"
 }

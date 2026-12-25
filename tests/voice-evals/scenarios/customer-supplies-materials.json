@@ -28,5 +28,17 @@
     "crew",
     "pricing"
   ],
-  "declines": []
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is fitting a new kitchen: the customer is buying all the units and worktops and you are only fitting them.",
+      "You are charging by the day at your usual day rate, three days.",
+      "You are working on your own.",
+      "You start on the twenty-sixth of January.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "terse"
 }

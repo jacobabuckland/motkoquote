@@ -4,6 +4,8 @@ The taste document. Where this is specific, follow it exactly. It records both
 the brief that governed the restyle session and the decisions taken in it, so
 that factory specs can cite a rule rather than re-litigate it.
 
+**Update 25 Dec 2026:** navigation moved to a floating dark bar, floating mic and a job action bar (see `design-rules.md`, "Floating bars"). Type, ground, green and card geometry are unchanged, so the rest of this document stands.
+
 **Status:** established in the hand-run restyle session on `main` @ `da66d18`.
 Reference screens: the contractor dashboard (`/dashboard`) and the customer
 payment page (`/i/[id]`). Everything else in the product inherits the tokens

@@ -34,13 +34,25 @@ import {
   type MachineState,
   type TimerId,
 } from "@/lib/voice/intake-machine";
+import { sowDeltaSchema } from "@/lib/schemas/sow";
+import { PERSONA_MODEL, PERSONA_TEMPERATURE, personaReply, type ChatFn } from "@/lib/voice-eval/persona";
 import { parseScenario, type VoiceEvalScenario } from "@/lib/voice-eval/scenario";
-import { scoreRun, summarise, type EvalRunRecord, type EvalTurn } from "@/lib/voice-eval/score";
+import {
+  scoreRun,
+  summarise,
+  type EvalRunRecord,
+  type EvalToolCall,
+  type EvalTurn,
+} from "@/lib/voice-eval/score";
 
 const ROOT = path.resolve(__dirname, "../..");
 const SCENARIO_DIR = path.join(ROOT, "tests/voice-evals/scenarios");
 const OUT_DIR = path.join(ROOT, "harness/results/voice-eval");
-const RUN_TIMEOUT_MS = 150_000;
+// Event-driven, not a flat clock: a run ends as "stalled" only after this long
+// with NO frame from the model and no contractor turn, so a slow persona call or
+// a long, healthy conversation is never cut off; HARD_CAP_MS is the backstop.
+const STALL_MS = 45_000;
+const HARD_CAP_MS = 600_000;
 const MAX_CONTRACTOR_TURNS = 24;
 
 const args = process.argv.slice(2);
@@ -52,13 +64,38 @@ const label = flag("label") ?? "run";
 const only = flag("only");
 const runsPer = Number(flag("runs") ?? "1");
 const variant: "v1" | "v2" = flag("variant") === "v2" ? "v2" : "v1";
+// Three at once is what the Realtime account's token limit tolerates; six produced
+// rate-limit failures on most runs.
+const parallel = Math.max(1, Number(flag("parallel") ?? "3"));
+const contractorMode: "persona" | "scripted" = flag("contractor") === "scripted" ? "scripted" : "persona";
+
+// The persona's model call. No Authorization header: the network proxy injects
+// the key (see mintSecret). Needs NODE_USE_ENV_PROXY=1 under this session.
+const personaChat: ChatFn = async (messages) => {
+  const key = process.env.OPENAI_API_KEY;
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) },
+    body: JSON.stringify({
+      model: PERSONA_MODEL,
+      temperature: PERSONA_TEMPERATURE,
+      max_tokens: 160,
+      messages,
+    }),
+  });
+  if (!response.ok) throw new Error(`persona ${response.status}: ${await response.text()}`);
+  const data = (await response.json()) as { choices: Array<{ message: { content: string | null } }> };
+  return data.choices[0]?.message.content ?? "";
+};
 
 const loadScenarios = (): VoiceEvalScenario[] =>
   readdirSync(SCENARIO_DIR)
     .filter((f) => f.endsWith(".json"))
     .sort()
     .map((f) => parseScenario(JSON.parse(readFileSync(path.join(SCENARIO_DIR, f), "utf8"))))
-    .filter((s) => !only || s.id === only);
+    // The style variants only make sense with a persona; scripted replays the 12 originals.
+    .filter((s) => contractorMode === "persona" || !s.id.includes("--"))
+    .filter((s) => !only || only.split(",").includes(s.id));
 
 const mintSecret = async (scenario: VoiceEvalScenario): Promise<string> => {
   const p = scenario.personalisation;
@@ -112,14 +149,17 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
   const timers = new Map<TimerId, ReturnType<typeof setTimeout>>();
   const turns: EvalTurn[] = [];
   const pendingSaves = new Set<string>();
+  const toolCalls: EvalToolCall[] = [];
   let endedReason = "timeout";
   let record: EvalRunRecord | null = null;
   let lastAssistantText = "";
   let contractorTurns = 0;
   const usedReplies = new Set<number>();
 
+  let stopRunTimers = () => {};
   const finishRun = (resolve: (r: EvalRunRecord) => void, reason: string) => {
     if (record) return;
+    stopRunTimers();
     endedReason = reason;
     for (const t of timers.values()) clearTimeout(t);
     record = {
@@ -128,8 +168,12 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
       finalSow: state.sow,
       endedReason,
       customerNameAsked: state.customerNameAsked,
-      spokenQuestions: state.questionsAsked,
+      // Questions AFTER the opening invitation ("tell me about the job"), which is
+      // not a question put to the contractor. Jacob's decision, 19 Dec. The
+      // machine's own counter (and its caps) still count every spoken turn.
+      spokenQuestions: Math.max(0, state.questionsAsked - 1),
       requiredSlotsAsked: state.askedRequiredSlots,
+      toolCalls,
     };
     try {
       ws.close();
@@ -140,13 +184,33 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
   };
 
   return new Promise<EvalRunRecord>((resolve, reject) => {
-    const overall = setTimeout(() => finishRun(resolve, "timeout"), RUN_TIMEOUT_MS);
+    const hardCap = setTimeout(() => finishRun(resolve, "timeout"), HARD_CAP_MS);
+    let stall: ReturnType<typeof setTimeout> | undefined;
+    const touch = () => {
+      if (stall) clearTimeout(stall);
+      stall = setTimeout(() => finishRun(resolve, "stalled"), STALL_MS);
+    };
+    touch();
+    stopRunTimers = () => {
+      clearTimeout(hardCap);
+      if (stall) clearTimeout(stall);
+    };
 
     const send = (payload: unknown) => {
       if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(payload));
     };
 
+    const trace = process.env.VOICE_EVAL_TRACE === "1";
     const execute = (cmd: MachineCommand) => {
+      if (trace) {
+        const detail =
+          cmd.type === "send_response_create"
+            ? ` choice=${cmd.toolChoice ?? "-"} ${String(cmd.instructions ?? "").slice(0, 90).replace(/\s+/g, " ")}`
+            : cmd.type === "set_ask"
+              ? ` ${cmd.ask ? `${cmd.ask.group}#${cmd.ask.attempt}` : "none"}`
+              : "";
+        console.error(`  [cmd] ${cmd.type}${"id" in cmd ? " " + String(cmd.id) : ""}${detail}`);
+      }
       switch (cmd.type) {
         case "send_response_create":
           send({
@@ -175,6 +239,18 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
           // No database in an eval: the merge is the same pure function the
           // server runs, so the SoW the machine sees is the SoW production builds.
           let merged: SowState | null = null;
+          const attempt = sowDeltaSchema.safeParse(cmd.delta);
+          toolCalls.push({
+            name: "update_sow",
+            keys: cmd.delta && typeof cmd.delta === "object" ? Object.keys(cmd.delta as object) : [],
+            afterTurn: turns.length,
+            rejectedKeys: attempt.success
+              ? []
+              : [...new Set(attempt.error.issues.map((i) => String(i.path[0])))],
+            ...(attempt.success
+              ? {}
+              : { issues: attempt.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).slice(0, 4) }),
+          });
           try {
             merged = mergeSowToolDelta(cmd.current, cmd.delta);
           } catch {
@@ -233,9 +309,28 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
       return scenario.fallback;
     };
 
-    const contractorSpeaks = () => {
+    const contractorSpeaks = async () => {
       if (record || contractorTurns >= MAX_CONTRACTOR_TURNS) return;
-      const text = contractorReply();
+      let text: string;
+      if (contractorMode === "persona" && scenario.sheet) {
+        touch();
+        try {
+          text = await personaReply(
+            personaChat,
+            scenario.sheet,
+            scenario.style,
+            turns.map((t) => ({ speaker: t.speaker, text: t.text })),
+          );
+        } catch (err) {
+          console.error(`\npersona failed: ${err instanceof Error ? err.message : String(err)}`);
+          finishRun(resolve, "persona_error");
+          return;
+        }
+        touch();
+        if (record) return;
+      } else {
+        text = contractorReply();
+      }
       contractorTurns += 1;
       turns.push({ speaker: "contractor", text, sowAtTurn: null });
       send({
@@ -264,11 +359,17 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
     });
 
     ws.on("message", (raw) => {
+      touch();
       let frame: Frame;
       try {
         frame = JSON.parse(String(raw)) as Frame;
       } catch {
         return;
+      }
+      if (trace && frame.type === "rate_limits.updated") console.error("  [limits]", JSON.stringify(frame).slice(0, 400));
+      if (trace && !frame.type.includes("delta")) {
+        const status = (frame as { response?: { status?: string; status_details?: unknown } }).response;
+        console.error(`  [frame] ${frame.type}${status?.status ? " " + status.status + " " + JSON.stringify(status.status_details ?? "").slice(0, 200) : ""}`);
       }
       switch (frame.type) {
         case "error":
@@ -297,6 +398,15 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
           });
           break;
         case "response.done": {
+          // A response the API refused (rate limit, server error) is a fault in
+          // the measurement, not in Motko: abort so the run is retried, never scored.
+          const failed = (frame as { response?: { status?: string; status_details?: { error?: { code?: string } } } })
+            .response;
+          if (failed?.status === "failed") {
+            if (process.env.VOICE_EVAL_TRACE === "1") console.error(JSON.stringify(failed.status_details));
+            finishRun(resolve, `infra:${failed.status_details?.error?.code ?? "response_failed"}`);
+            break;
+          }
           const wasExtraction = state.extractionInFlight;
           feed({ type: "response_done", event: frame });
           const spoken = (frame as { response?: { output?: Array<{ type?: string }> } }).response?.output?.some(
@@ -304,7 +414,7 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
           );
           // The scripted contractor answers each spoken turn, after a beat so a
           // follow-up tool call lands first.
-          if (spoken && !wasExtraction && !record) setTimeout(contractorSpeaks, 150);
+          if (spoken && !wasExtraction && !record) setTimeout(() => void contractorSpeaks(), 150);
           break;
         }
         default:
@@ -313,11 +423,11 @@ const runOnce = async (scenario: VoiceEvalScenario): Promise<EvalRunRecord> => {
     });
 
     ws.on("error", (err) => {
-      clearTimeout(overall);
+      stopRunTimers();
       reject(err);
     });
     ws.on("close", () => {
-      clearTimeout(overall);
+      stopRunTimers();
       if (!record) finishRun(resolve, "closed");
     });
   });
@@ -353,22 +463,43 @@ const main = async () => {
     record: EvalRunRecord;
   }> = [];
 
-  for (const scenario of scenarios) {
-    for (let n = 1; n <= runsPer; n += 1) {
-      process.stdout.write(`${scenario.id} #${n} … `);
+  const tasks = scenarios.flatMap((scenario) =>
+    Array.from({ length: runsPer }, (_, i) => ({ scenario, n: i + 1 })),
+  );
+  let next = 0;
+  let infraFailures = 0;
+  const worker = async () => {
+    for (;;) {
+      const task = tasks[next++];
+      if (!task) return;
+      const { scenario, n } = task;
       try {
-        const record = await runOnce(scenario);
+        let record = await runOnce(scenario);
+        // An infrastructure failure (rate limit, API error) says nothing about
+        // Motko: back off and run it again, up to three times, never score it.
+        for (let attempt = 1; record.endedReason.startsWith("infra:") && attempt <= 3; attempt += 1) {
+          console.log(`${scenario.id} #${n}  ${record.endedReason}, retry ${attempt} in ${15 * attempt}s`);
+          await new Promise((r) => setTimeout(r, 15_000 * attempt));
+          record = await runOnce(scenario);
+        }
+        if (record.endedReason.startsWith("infra:")) {
+          infraFailures += 1;
+          console.log(`${scenario.id} #${n}  EXCLUDED (${record.endedReason})`);
+          continue;
+        }
         const metrics = scoreRun(scenario, record);
         results.push({ scenarioId: scenario.id, run: n, metrics, record });
         console.log(
-          `${record.endedReason}  slots ${(metrics.requiredSlotCompletion * 100).toFixed(0)}%  ` +
+          `${scenario.id} #${n}  ${record.endedReason}  slots ${(metrics.requiredSlotCompletion * 100).toFixed(0)}%  ` +
             `questions ${metrics.spokenQuestions}  name ${metrics.customerNameAsked ? "asked" : "not asked"}`,
         );
       } catch (err) {
-        console.log(`FAILED: ${err instanceof Error ? err.message : String(err)}`);
+        console.log(`${scenario.id} #${n}  FAILED: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
-  }
+  };
+  await Promise.all(Array.from({ length: Math.min(parallel, tasks.length) }, worker));
+  results.sort((a, b) => a.scenarioId.localeCompare(b.scenarioId) || a.run - b.run);
 
   const summary = summarise(results.map((r) => r.metrics));
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -381,8 +512,11 @@ const main = async () => {
         generatedAt: new Date().toISOString(),
         model: VOICE_MODEL,
         mode: "text",
+        contractor: contractorMode,
+        personaModel: contractorMode === "persona" ? PERSONA_MODEL : null,
         variant,
         runsPerScenario: runsPer,
+        infraFailuresExcluded: infraFailures,
         summary,
         results,
       },

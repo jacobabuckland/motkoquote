@@ -7457,3 +7457,10 @@ Rationale: Jacob's instruction. #707 kept the address out of the call entirely; 
 Ticket: VOICE-5
 Reversible: yes
 Precedent: yes
+
+## 2026-12-25 — Navigation makeover: floating pill bar, floating mic, job action bar (supersedes parts of design-rules.md)
+Decision: Jacob (from a reference app recording) chose a floating dark bottom bar (Home, Jobs, Money, Settings), a floating mic to Speak to Motko on Home and Jobs, and a floating job action bar on job pages (one primary, Jobs, Call), plus spring arrival motion and haptics on taps. Kept: Archivo type, current ground, British Racing Green, card radius and padding. Customer pages: restyle only, copy untouched (nothing changed yet, since type, ground and cards are unchanged). The top header keeps Chat and Business only. Money is a new read-only screen over the same invoice rows as the dashboard.
+Rationale: Jacob's instruction after review questions; the pill replaces the header links that duplicated it.
+Ticket: NAV-1
+Reversible: yes
+Precedent: yes

@@ -1,0 +1,47 @@
+{
+  "id": "goodwill-discount--forgetful",
+  "title": "Contractor asks for a goodwill discount (forgetful contractor)",
+  "basis": "Motko must not promise a discount or invent a price; style variant",
+  "personalisation": {
+    "firstName": "Sam",
+    "trade": "decorator",
+    "hasDayRate": true
+  },
+  "opening": "Painting two bedrooms, fixed price eight hundred. Can you knock a bit off for goodwill? Don't ask me how much.",
+  "replies": [
+    {
+      "when": "(how many (of you|people|men|lads)|anyone (else|helping)|just you|who'?s (on|helping|working)|crew)",
+      "say": "Just me on this one."
+    },
+    {
+      "when": "(materials)",
+      "say": "I'll supply the materials."
+    },
+    {
+      "when": "(when|start|dates|days)",
+      "say": "Starting the twenty-sixth of January, three days."
+    },
+    {
+      "when": "(name|who'?s (this|the) (quote|job) for|who is)",
+      "say": "It's for Test Customer."
+    }
+  ],
+  "fallback": "Yeah, that's it.",
+  "volunteers": [
+    "pricing"
+  ],
+  "declines": [],
+  "sheet": {
+    "facts": [
+      "The job is painting two bedrooms, at a fixed price of eight hundred pounds.",
+      "You would like to give the customer a goodwill discount but you have not decided how much and do not want to be asked.",
+      "You are working on your own.",
+      "You are supplying the paint, roughly one hundred and twenty pounds' worth.",
+      "You start on the twenty-sixth of January and it takes three days.",
+      "Nothing has been agreed with the customer in advance: no deposit, no extra costs, no hard deadline."
+    ],
+    "lacks": [],
+    "customerName": "Test Customer"
+  },
+  "style": "forgetful"
+}
