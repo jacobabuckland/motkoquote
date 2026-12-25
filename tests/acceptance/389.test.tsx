@@ -452,11 +452,12 @@ describe("Issue #389: Money position card", () => {
       const safeClasses = safeToSpend.className;
       const projClasses = projectionTotal.className;
 
-      // The Money component uses text-2xl for size="total" and smaller for size="row"
-      const safeIsBigger =
-        safeClasses.includes("text-2xl") || safeClasses.includes("text-4xl");
-      const projIsSmaller =
-        !projClasses.includes("text-2xl") && !projClasses.includes("text-4xl");
+      // The Money component uses text-3xl for size="total" (text-2xl before the
+      // redesign) and text-lg for size="row"; the claim is only that the
+      // safe-to-spend figure outranks the projection.
+      const bigSizes = ["text-2xl", "text-3xl", "text-4xl", "hero-money"];
+      const safeIsBigger = bigSizes.some((c) => safeClasses.includes(c));
+      const projIsSmaller = !bigSizes.some((c) => projClasses.includes(c));
 
       expect(safeIsBigger, "SAFE TO SPEND should use size=total treatment").toBe(true);
       expect(projIsSmaller, "Projection should NOT use size=total treatment").toBe(true);

@@ -78,7 +78,7 @@ export const TOAST_LAYER_CLASS =
 
 /** The toast bubble itself. Shared for the same reason as the layer. */
 export const TOAST_BUBBLE_CLASS =
-  "rounded-md bg-ink px-4 py-2 text-sm text-white motion-safe:animate-[toast-in_150ms_ease-out]";
+  "rounded-pill bg-ink px-5 py-3 text-base font-medium text-white shadow-float motion-safe:animate-[toast-in_200ms_ease-out]";
 
 const ToastContext = createContext<
   ((message: string, options?: ToastOptions) => void) | null

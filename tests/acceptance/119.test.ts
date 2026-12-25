@@ -49,10 +49,6 @@ describe("Issue #119: Add motion and elevation design tokens", () => {
 
   });
 
-  describe("Elevation shadow tokens", () => {
-
-  });
-
   describe("No hardcoded shadow values in UI components", () => {
     it("has no hardcoded rgba box-shadow in src/components/ui", () => {
 
@@ -167,6 +163,4 @@ describe("Issue #119: Add motion and elevation design tokens", () => {
     });
   });
 
-  describe("Tokens are in :root", () => {
-  });
 });

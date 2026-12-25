@@ -1,22 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { activeTab, showsMicButton, showsNavBar } from "./floating-nav";
+import { LISTEN_HREF, activeTab, showsMicButton, showsNavBar } from "./floating-nav";
 
-describe("floating nav visibility", () => {
-  it("shows on the four tabs and lights the right one", () => {
-    expect(activeTab("/dashboard")).toBe("home");
+describe("tab bar visibility", () => {
+  it("lights the right tab on the three tab screens", () => {
+    expect(activeTab("/dashboard")).toBe("motko");
     expect(activeTab("/jobs")).toBe("jobs");
     expect(activeTab("/jobs/archived")).toBe("jobs");
     expect(activeTab("/money")).toBe("money");
-    expect(activeTab("/settings")).toBe("settings");
   });
   it("tolerates a trailing slash or query string", () => {
     expect(activeTab("/jobs/")).toBe("jobs");
     expect(activeTab("/money?x=1")).toBe("money");
+    expect(activeTab("/dashboard?listen=1")).toBe("motko");
   });
-  it("stays on chat and the voice hub without lighting a tab", () => {
-    expect(showsNavBar("/chat")).toBe(true);
-    expect(showsNavBar("/motko")).toBe(true);
-    expect(activeTab("/chat")).toBeNull();
+  it("stays on Settings without lighting a tab", () => {
+    expect(showsNavBar("/settings")).toBe(true);
+    expect(activeTab("/settings")).toBeNull();
   });
   it("is absent where a screen owns its own action", () => {
     for (const p of [
@@ -24,21 +23,26 @@ describe("floating nav visibility", () => {
       "/jobs/new/talk",
       "/jobs/3f2a/run",
       "/jobs/3f2a",
+      "/costs/voice",
+      "/setup",
       "/q/abc",
       "/c/abc",
       "/i/abc",
       "/login",
-      "/setup",
+      "/signup",
+      "/start",
       "/",
     ]) {
       expect(showsNavBar(p), p).toBe(false);
     }
   });
-  it("floats the mic on Home and Jobs only", () => {
-    expect(showsMicButton("/dashboard")).toBe(true);
+  it("puts the round mic in the bar on Jobs and Money only", () => {
     expect(showsMicButton("/jobs")).toBe(true);
-    expect(showsMicButton("/money")).toBe(false);
+    expect(showsMicButton("/money")).toBe(true);
+    expect(showsMicButton("/dashboard")).toBe(false); // the composer has its own
     expect(showsMicButton("/settings")).toBe(false);
-    expect(showsMicButton("/motko")).toBe(false);
+  });
+  it("opens the assistant already listening", () => {
+    expect(LISTEN_HREF).toBe("/dashboard?listen=1");
   });
 });
