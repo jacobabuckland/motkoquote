@@ -35,7 +35,6 @@ import { buildStatusPanel } from "@/lib/job-status-panel";
 import { ActivityTimeline } from "@/components/ui/activity-timeline";
 import { ShareLinkButton } from "@/components/ui/share-link-button";
 import { BlockedAction } from "@/components/ui/blocked-action";
-import { buttonClass } from "@/components/ui/button";
 import {
   formatGBP,
   formatMaterialsSentence,
@@ -68,6 +67,8 @@ import { PaymentStagesSection } from "./payment-stages-section";
 import { InvoicesSection } from "./invoices-section";
 import type { PaymentStage } from "@/lib/payment-stages";
 import { WithdrawContractButton } from "./withdraw-contract-button";
+import { JobActionBar } from "@/components/ui/job-action-bar";
+import { jobBarPrimaryLabel, telHref } from "@/lib/job-action-bar";
 
 const jobStatusLabel: Record<string, string> = {
   sow_in_progress: "Gathering details",
@@ -1092,7 +1093,7 @@ export default async function JobPage({
                       copy-link live here and nowhere else on the page. */}
                   {/* Labelled, so a card of controls is not just loose buttons
                       under a timeline. The eyebrow is the Label token. */}
-                  <Card className="flex flex-col gap-3">
+                  <Card id="job-actions" className="flex scroll-mt-24 flex-col gap-3">
                     <h2 className="eyebrow">Actions</h2>
                     {nextStepBody}
                   </Card>
@@ -1467,27 +1468,17 @@ export default async function JobPage({
         </div>
       </main>
 
-      {/* Law 2 — the bottom is the action.
-
-          Rendered only where a single unambiguous primary EXISTS, which today
-          is the unpriced job: "Price it up" is the same navigation that used
-          to sit mid-card as "Go to the quote". Every other situation shows no
-          bar rather than an invented one — the design's "Send a reminder" is
-          an action this page does not have, and building it is new
-          functionality rather than a layout change.
-
-          52px, and the only place that size appears: the closed ruling is that
-          a sticky bar's single primary goes to 52px and nothing else does. */}
-      {jobState?.situation === "draft_quote" && (
-        <div className="action-bar">
-          <a
-            href={jobQuoteHref(job.id)}
-            className={buttonClass("primary", "action-bar-primary w-full")}
-          >
-            Price it up
-          </a>
-        </div>
-      )}
+      {/* The bottom is the action. One primary, the same next step the Actions
+          card holds, made reachable; the card keeps every form and control.
+          A draft's primary is the quote editor (the old sticky "Price it up"
+          bar, now this one), everything else takes you to the card. */}
+      <JobActionBar
+        primaryLabel={jobState ? jobBarPrimaryLabel(jobState.situation) : null}
+        primaryHref={jobState?.situation === "draft_quote" ? jobQuoteHref(job.id) : undefined}
+        targetId="job-actions"
+        telHref={telHref(customer?.contact?.phone)}
+        customerFirstName={firstName}
+      />
     </div>
   );
 }

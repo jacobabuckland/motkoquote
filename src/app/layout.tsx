@@ -7,6 +7,7 @@ import { StatusBarBackdrop } from "@/components/ui/status-bar-backdrop";
 import { KeyboardManager } from "@/components/keyboard-manager";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { FirstQuotePrompt } from "@/components/push/first-quote-prompt";
+import { FloatingNav } from "@/components/ui/floating-nav";
 
 // One family for the whole product: Archivo is a variable grotesque with a
 // width axis, so the same file serves quiet body text (wdth 100) and the
@@ -84,6 +85,7 @@ export default function RootLayout({
         <ToastProvider>
           <FirstQuotePrompt />
           {children}
+          <FloatingNav />
         </ToastProvider>
       </body>
     </html>

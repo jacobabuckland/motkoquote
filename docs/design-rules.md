@@ -50,6 +50,12 @@ These hold until deliberately revisited. Each has a guard or a test where one is
 - `h-11` (44px) is the global floor. **Closed decision: no 52px variant.** If a sticky action bar is ever built, its single primary action goes to 52px and nothing else does.
 - One primary action per screen. Not currently guarded — there is no check that counts primaries per screen, so this is a review rule rather than an enforced one.
 
+### Floating bars (25 Dec 2026, NAV-1)
+- The bottom bar (`FloatingNav`) is shown on the four tab screens plus Chat and the voice hub, and nowhere a screen owns its own action (job pages, the editor, intake, sign-in, every customer page). The rule is `showsNavBar` in `lib/floating-nav.ts`.
+- The job page's bar (`JobActionBar`) holds one primary, the same next step the Actions card holds, plus Jobs and Call. It carries no form and no destructive action; the card keeps every control. Its primary is 52px (the existing sticky-bar ruling); nothing else is.
+- The bar replaces the old sticky "Price it up" bar; a draft's primary is still the quote editor.
+- Surfaces are token ink on ground. Arrival motion is `floating-rise`, which the global reduced-motion rule flattens.
+
 ### Structure
 - **Say it once — deduplicate the telling, never the doing.** Repeating a status in a banner, a chip and a card is noise. Removing a card that carries the screen's controls is a different and worse mistake. Strip announcement chrome; keep action surfaces.
 - Errors are contained panels adjacent to what failed, stating (a) what happened in plain words, (b) what it means for the user's money, (c) the route out.
