@@ -50,14 +50,14 @@ const Pane = ({
       <h2 className="text-sm font-semibold">
         {step}. {title}
       </h2>
-      <p className="text-xs text-text-secondary">{subtitle}</p>
+      <p className="text-xs text-ink-2">{subtitle}</p>
     </div>
     <Card className="flex flex-col gap-3 text-sm">{children}</Card>
   </section>
 );
 
 const Empty = ({ children }: { children: ReactNode }) => (
-  <p className="text-sm text-text-secondary">{children}</p>
+  <p className="text-sm text-ink-2">{children}</p>
 );
 
 const traceTone = (stage: StatedPriceTrace["stage"]): "success" | "neutral" | "error" => {
@@ -86,7 +86,7 @@ const LineRow = ({ item }: { item: LineItem }) => {
           {item.unpriced === true ? "No rate" : formatGBP(lineItemTotal(item))}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
         <span>
           {item.quantity} {item.unit} · {item.category}
         </span>
@@ -102,7 +102,7 @@ const LineRow = ({ item }: { item: LineItem }) => {
         </Badge>
       </div>
       {provenance?.transcript_span ? (
-        <p className="text-xs text-ink-secondary">“{provenance.transcript_span}”</p>
+        <p className="text-xs text-ink-2">“{provenance.transcript_span}”</p>
       ) : null}
     </li>
   );
@@ -187,7 +187,7 @@ export default async function RunViewerPage({ params }: Props) {
     <>
       <PageHeader backHref={`/jobs/${id}`} backLabel="Back to job" title="How this quote was built" />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-6">
-        <p className="text-sm text-text-secondary">
+        <p className="text-sm text-ink-2">
           Every stage this job passed through, in order. Job <code>{job.id}</code> · status{" "}
           {job.status}.
         </p>
@@ -206,7 +206,7 @@ export default async function RunViewerPage({ params }: Props) {
             <ul className="flex flex-col gap-2">
               {turns.map((turn, index) => (
                 <li key={index} className="flex flex-col gap-0.5">
-                  <span className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                  <span className="text-xs font-medium   text-ink-2">
                     {turn.speaker === "contractor" ? "You" : "Motko"}
                   </span>
                   <span>{turn.text}</span>
@@ -234,7 +234,7 @@ export default async function RunViewerPage({ params }: Props) {
           subtitle="What the call was understood to have captured — and where every price you spoke ended up."
         >
           <div className="flex flex-col gap-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+            <h3 className="text-xs font-semibold   text-ink-2">
               Prices you said out loud
             </h3>
             {traces.length === 0 ? (
@@ -245,11 +245,11 @@ export default async function RunViewerPage({ params }: Props) {
                   <li key={index} className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium tabular-nums">{formatGBP(trace.amount)}</span>
-                      <span className="text-text-secondary">{trace.item ?? "no item stated"}</span>
+                      <span className="text-ink-2">{trace.item ?? "no item stated"}</span>
                       <Badge tone={traceTone(trace.stage)}>{traceLabel(trace.stage)}</Badge>
                     </div>
-                    <p className="text-xs text-text-secondary">{trace.reason}</p>
-                    <p className="text-xs text-ink-secondary">“{trace.span}”</p>
+                    <p className="text-xs text-ink-2">{trace.reason}</p>
+                    <p className="text-xs text-ink-2">“{trace.span}”</p>
                   </li>
                 ))}
               </ul>
@@ -257,7 +257,7 @@ export default async function RunViewerPage({ params }: Props) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+            <h3 className="text-xs font-semibold   text-ink-2">
               Work captured, room by room
             </h3>
             {/* The thin-scope check. A room with no work items next to a
@@ -275,7 +275,7 @@ export default async function RunViewerPage({ params }: Props) {
                       {room.dimensions ? ` · ${room.dimensions}` : ""}
                     </span>
                     {room.work_items.length === 0 ? (
-                      <span className="text-xs text-error">
+                      <span className="text-xs text-red">
                         Nothing captured for this room.
                       </span>
                     ) : (
@@ -292,7 +292,7 @@ export default async function RunViewerPage({ params }: Props) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+            <h3 className="text-xs font-semibold   text-ink-2">
               How it was priced
             </h3>
             <p>
@@ -309,7 +309,7 @@ export default async function RunViewerPage({ params }: Props) {
               // unasked_required records what went UNANSWERED, by any route.
               // Raw ids stay: this is the diagnostic pane, and the id is the
               // useful half here.
-              <p className="text-sm text-error">
+              <p className="text-sm text-red">
                 Ended with these unanswered: {(sow.unasked_required ?? []).join(", ")}.
               </p>
             ) : null}
@@ -350,7 +350,7 @@ export default async function RunViewerPage({ params }: Props) {
               to one works line with no human involved, so a subtraction here
               reports edits nobody made. See src/lib/run-view.ts. */}
           <div className="flex flex-col gap-1 border-t border-line pt-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+            <h3 className="text-xs font-semibold   text-ink-2">
               Draft versus final
             </h3>
             {comparison.kind === "no-draft" ? (
@@ -380,7 +380,7 @@ export default async function RunViewerPage({ params }: Props) {
 
           {flags.length > 0 ? (
             <div className="flex flex-col gap-1 border-t border-line pt-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+              <h3 className="text-xs font-semibold   text-ink-2">
                 Flags raised on this quote
               </h3>
               <ul className="list-disc pl-5">
@@ -401,7 +401,7 @@ export default async function RunViewerPage({ params }: Props) {
                   const properties = (report.properties ?? {}) as Record<string, unknown>;
                   return (
                     <li key={index} className="flex flex-col gap-0.5">
-                      <span className="text-xs text-text-secondary">
+                      <span className="text-xs text-ink-2">
                         {report.created_at} · {String(properties.route ?? "unknown route")}
                       </span>
                       <span>{String(properties.note ?? "")}</span>

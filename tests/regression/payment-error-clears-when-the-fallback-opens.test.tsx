@@ -144,7 +144,7 @@ describe("the payment error says what it means for the customer's money", () => 
     // only after the customer has already gone looking for a way out.
     expect(panel.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Contained, not a loose coloured line: it carries the panel's own tint.
-    expect(container.querySelector(".bg-red-tint")).toBeTruthy();
+    expect(container.querySelector(".bg-red-soft")).toBeTruthy();
   });
 
   it("does not tell the customer to retry a payment that cannot succeed", async () => {

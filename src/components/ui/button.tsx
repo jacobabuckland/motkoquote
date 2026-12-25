@@ -22,7 +22,7 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-busy'> & {
 // the ratio collapses. Measured on the ground:
 //
 //   primary   (bg-green / white)  2.90:1
-//   secondary (bg-card  / ink)    3.12:1
+//   secondary (bg-canvas  / ink)    3.12:1
 //   tertiary  (no fill  / ink-2)  2.27:1
 //
 // All three fail AA, and DEFECTS #15 named only the first because that is the
@@ -37,11 +37,11 @@ const base =
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-green text-white hover:bg-green-hover active:bg-green-hover px-4",
+    "bg-green text-white hover:bg-green-press active:bg-green-press px-4",
   secondary:
-    "border border-line-strong bg-card text-ink hover:bg-card-hover active:bg-card-hover px-4",
+    "border border-line bg-canvas text-ink hover:bg-surface active:bg-surface px-4",
   tertiary:
-    "text-ink-secondary hover:text-ink hover:bg-card-hover active:bg-card-hover px-3",
+    "text-ink-2 hover:text-ink hover:bg-surface active:bg-surface px-3",
 };
 
 // Exported so non-<button> elements (e.g. next/link) can share the exact

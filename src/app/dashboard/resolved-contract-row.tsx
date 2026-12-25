@@ -119,18 +119,18 @@ export const ResolvedContractRow = ({
           aria-label={`${archived ? "Restore" : "Archive"} the contract for ${customerName}`}
           // Neutral, NOT bg-red. The gesture is borrowed from delete; the
           // consequence is not, and the colour is what says so before the tap.
-          className="flex w-full items-center justify-center bg-line-strong px-3 text-sm font-semibold text-ink transition-colors duration-150 disabled:bg-muted-fill disabled:text-muted-ink"
+          className="flex w-full items-center justify-center bg-line px-3 text-sm font-semibold text-ink transition-colors duration-150 disabled:bg-muted-fill disabled:text-muted-ink"
         >
           {archived ? "Restore" : "Archive"}
         </button>
       }
     >
-      <div className="flex items-center justify-between gap-3 border-b border-line bg-card px-4 py-3 last:border-b-0">
+      <div className="flex items-center justify-between gap-3 border-b border-line bg-canvas px-4 py-3 last:border-b-0">
         <div className="flex min-w-0 flex-col">
           {jobId ? (
             <Link
               href={`/jobs/${jobId}`}
-              className="truncate text-sm font-semibold text-ink underline underline-offset-4 decoration-line-strong"
+              className="truncate text-sm font-semibold text-ink underline underline-offset-4 decoration-line"
             >
               {customerName}
             </Link>
@@ -138,7 +138,7 @@ export const ResolvedContractRow = ({
             <span className="truncate text-sm font-semibold">{customerName}</span>
           )}
           {dateLine && (
-            <span className="truncate text-xs text-text-secondary">{dateLine}</span>
+            <span className="truncate text-xs text-ink-2">{dateLine}</span>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-3">

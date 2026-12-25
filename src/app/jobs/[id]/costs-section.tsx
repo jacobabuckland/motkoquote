@@ -132,7 +132,7 @@ export function CostsSection({
     <>
       <Card className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+          <h2 className="text-xs font-medium   text-ink-2">
             Costs
           </h2>
           {!showForm && (

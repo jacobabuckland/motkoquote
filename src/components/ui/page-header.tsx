@@ -16,7 +16,7 @@ export const PageHeader = ({
   title,
   action,
 }: Props) => (
-  <header className="border-b border-border">
+  <header className="border-b border-line">
     {/* The top bar is the first thing under the notch. The viewport is
         `viewportFit: "cover"` (root layout), so without a top inset the bar's
         contents — the Sign in link most visibly — sit underneath the iOS
@@ -39,7 +39,7 @@ export const PageHeader = ({
         {backHref && (
           <Link
             href={backHref}
-            className="text-sm text-text-secondary hover:text-foreground"
+            className="text-sm text-ink-2 hover:text-ink"
           >
             ← {backLabel}
           </Link>

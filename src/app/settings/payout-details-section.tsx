@@ -61,14 +61,14 @@ export const PayoutDetailsSection = ({
   return (
     <section>
       <h2 className="mb-1 text-lg font-semibold">Bank account</h2>
-      <p className="mb-3 text-sm text-text-secondary">
+      <p className="mb-3 text-sm text-ink-2">
         Customers pay by bank and the money lands here — straight into your
         account, in full, the moment they pay. We never hold your money.
       </p>
       <Card>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {complete && (
-            <p className="text-sm font-medium text-success">
+            <p className="text-sm font-medium text-paid">
               Ready to receive payments
             </p>
           )}
@@ -99,7 +99,7 @@ export const PayoutDetailsSection = ({
               setAccountNumber(event.target.value.replace(/\D/g, "").slice(0, 8))
             }
           />
-          {error && <p className="text-sm text-error">{error}</p>}
+          {error && <p className="text-sm text-red">{error}</p>}
           <Button type="submit" variant="primary" disabled={saving}>
             {saving ? "Saving…" : complete ? "Update bank details" : "Save bank details"}
           </Button>

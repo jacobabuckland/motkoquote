@@ -41,9 +41,9 @@ export const PipelineRow = ({
   forcedStages,
 }: Props) => (
   <div
-    className={`relative flex items-center justify-between gap-3 rounded-card border border-line-strong bg-card py-3 pr-4 pl-4 transition-colors duration-150 ${
-      yourMove ? "keyline-move" : ""
-    } ${href ? "hover:bg-card-hover active:bg-card-hover" : ""}`}
+    className={`relative flex items-center justify-between gap-3 rounded-card border border-line bg-canvas py-3 pr-4 pl-4 transition-colors duration-150 ${
+      yourMove ? "" : ""
+    } ${href ? "hover:bg-surface active:bg-surface" : ""}`}
   >
     <div className="flex min-w-0 flex-col gap-1">
       {href ? (
@@ -62,7 +62,7 @@ export const PipelineRow = ({
         {status && <StatusChip status={status} />}
         {forcedStages && forcedStages.length > 0 && (
           <span
-            className="inline-flex items-center gap-1 rounded-full bg-warning-bg px-2 py-0.5 text-xs text-warning"
+            className="inline-flex items-center gap-1 rounded-full bg-hivis-soft px-2 py-0.5 text-xs text-ink"
             title={`Skipped stages: ${forcedStages.join(", ")}`}
           >
             <span aria-hidden>⚠</span>
@@ -70,12 +70,12 @@ export const PipelineRow = ({
           </span>
         )}
         {descriptor && (
-          <span className="truncate text-xs text-ink-secondary">
+          <span className="truncate text-xs text-ink-2">
             {descriptor}
           </span>
         )}
         {dateLabel && (
-          <span className="truncate text-xs text-ink-muted">{dateLabel}</span>
+          <span className="truncate text-xs text-ink-3">{dateLabel}</span>
         )}
       </span>
     </div>

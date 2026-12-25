@@ -53,7 +53,7 @@ export default async function ArchivedContractsPage() {
             description="Swipe a signed or declined contract on your dashboard to tuck it away here."
           />
         ) : (
-          <div className="flex flex-col overflow-hidden rounded-card border border-line-strong bg-card">
+          <div className="flex flex-col overflow-hidden rounded-card border border-line bg-canvas">
             {contracts.map((contract) => (
               <ResolvedContractRow
                 key={contract.id}

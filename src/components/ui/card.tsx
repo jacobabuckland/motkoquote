@@ -8,7 +8,7 @@ export const Card = ({
   ...props
 }: HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={`rounded-card border border-line-strong bg-card p-4 shadow-resting ${className}`}
+    className={`rounded-card border border-line bg-canvas p-4 ${className}`}
     {...props}
   />
 );

@@ -213,8 +213,8 @@ export default async function JobsHistoryPage({
                 aria-current={active ? "page" : undefined}
                 className={`rounded-full border px-3 py-1 text-sm ${
                   active
-                    ? "border-primary bg-primary-light font-medium text-primary"
-                    : "border-border bg-surface text-secondary-text hover:text-foreground"
+                    ? "border-green bg-paid-soft font-medium text-green"
+                    : "border-line bg-canvas text-ink-2 hover:text-ink"
                 }`}
               >
                 {label}
@@ -238,7 +238,7 @@ export default async function JobsHistoryPage({
             defaultValue={query}
             placeholder="Search by customer or job"
             aria-label="Search jobs"
-            className="h-11 flex-1 rounded-control border border-border bg-surface px-3 text-sm text-foreground"
+            className="h-11 flex-1 rounded-control border border-line bg-canvas px-3 text-sm text-ink"
           />
           <button type="submit" className={buttonClass("secondary")}>
             Search
@@ -252,30 +252,30 @@ export default async function JobsHistoryPage({
             card's "Collected £2,232.00". Two figures of the same name, inches
             apart, neither stating what it covered. Reported 11 Sep. The numbers
             were right; nothing said which question each answered. */}
-        <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-hover p-4">
-          <span className="text-xs uppercase tracking-wide text-secondary-text">
+        <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+          <span className="text-xs   text-ink-2">
             {FILTER_SCOPE[filter]}
           </span>
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <div className="flex flex-col">
-            <span className="text-xs uppercase tracking-wide text-secondary-text">Jobs</span>
+            <span className="text-xs   text-ink-2">Jobs</span>
             <span className="tabular-nums text-lg font-semibold">{summary.count}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-xs uppercase tracking-wide text-secondary-text">Billed</span>
+            <span className="text-xs   text-ink-2">Billed</span>
             <span className="tabular-nums text-lg font-semibold">
               {formatGBP(summary.totalBilled)}
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-xs uppercase tracking-wide text-secondary-text">Collected</span>
+            <span className="text-xs   text-ink-2">Collected</span>
             <span className="tabular-nums text-lg font-semibold">
               {formatGBP(summary.totalCollected)}
             </span>
           </div>
           {filter === "paid" && summary.paidFrom && summary.paidTo && (
             <div className="flex flex-col">
-              <span className="text-xs uppercase tracking-wide text-secondary-text">Paid</span>
+              <span className="text-xs   text-ink-2">Paid</span>
               <span className="text-sm font-medium">
                 {formatDate(summary.paidFrom)} – {formatDate(summary.paidTo)}
               </span>
@@ -307,7 +307,7 @@ export default async function JobsHistoryPage({
           <div className="flex flex-col gap-6">
             {groupByUrgencyTier(visible).map(({ tier, label, jobs }) => (
               <div key={tier} className="flex flex-col gap-3">
-                <h2 className="text-sm font-semibold uppercase tracking-wide text-secondary-text">
+                <h2 className="text-sm font-semibold   text-ink-2">
                   {label}
                 </h2>
                 {jobs.map(renderJobRow)}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 import { NativeAppInit } from "@/components/native-app-init";
@@ -9,15 +9,21 @@ import { OfflineBanner } from "@/components/ui/offline-banner";
 import { FirstQuotePrompt } from "@/components/push/first-quote-prompt";
 import { FloatingNav } from "@/components/ui/floating-nav";
 
-// One family for the whole product: Archivo is a variable grotesque with a
-// width axis, so the same file serves quiet body text (wdth 100) and the
-// signwritten display/money role (wdth 112, via the .display utility). The
-// `wdth` axis must be requested explicitly — next/font only ships `wght` by
-// default, and without it `font-variation-settings: "wdth"` silently no-ops.
+// Display and money: Archivo at weight 800 and width 112 (the .display class).
+// Everything else: Hanken Grotesk. The wdth axis must be requested explicitly,
+// or next/font ships only wght and the width setting silently no-ops.
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
   axes: ["wdth"],
+  weight: "variable",
+  display: "swap",
+});
+
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -60,8 +66,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${archivo.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-ground text-ink px-safe">
+    <html lang="en" className={`${archivo.variable} ${hanken.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-canvas text-ink px-safe">
         {/* Marks the Capacitor shell BEFORE first paint. NativeAppInit adds the
             same class, but it does so in an effect — and --safe-top (globals.css)
             switches a 62px top inset off inside the shell, so waiting for

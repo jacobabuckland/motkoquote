@@ -11,7 +11,7 @@ import Link from "next/link";
 export const BackToDashboard = () => (
   <Link
     href="/dashboard"
-    className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-text-secondary hover:text-primary"
+    className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-ink-2 hover:text-green"
   >
     <span aria-hidden>&larr;</span> Back to dashboard
   </Link>

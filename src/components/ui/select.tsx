@@ -10,10 +10,10 @@ export const Select = ({ label, id, className = "", children, ...props }: Props)
 
   return (
     <label htmlFor={selectId} className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium text-text-secondary">{label}</span>
+      <span className="text-xs font-medium text-ink-2">{label}</span>
       <select
         id={selectId}
-        className={`h-11 rounded-control border border-border bg-surface px-3 text-sm text-foreground ${className}`}
+        className={`h-11 rounded-control border border-line bg-canvas px-3 text-sm text-ink ${className}`}
         {...props}
       >
         {children}

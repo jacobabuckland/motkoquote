@@ -61,7 +61,7 @@ export function DashboardHero({
               headline
             )}
           </p>
-          <p className="text-sm text-ink-secondary">
+          <p className="text-sm text-ink-2">
             Every invoice you&apos;ve sent has been paid.
             {uninvoicedTotal > 0
               ? ` ${formatGBP(uninvoicedTotal)} of agreed work hasn't been invoiced yet.`
@@ -83,7 +83,7 @@ export function DashboardHero({
               transform, and this one rendered as "£2,190.00of agreed work" on
               motko.app (screenshot, 20 Sep). It is a no-op wherever the space
               already survives, which is what makes it the right shape of fix. */}
-          <p className="text-sm text-ink-secondary">
+          <p className="text-sm text-ink-2">
             {formatGBP(uninvoicedTotal)}
             {" of agreed work hasn't been invoiced yet. Raise it when the job's done."}
           </p>
@@ -93,7 +93,7 @@ export function DashboardHero({
     return (
       <div className="flex flex-col gap-1.5">
         <p className="display text-3xl font-bold">You&apos;re all square</p>
-        <p className="text-sm text-ink-secondary">
+        <p className="text-sm text-ink-2">
           Every invoice you&apos;ve sent has been paid. Nothing outstanding.
         </p>
       </div>
@@ -109,7 +109,7 @@ export function DashboardHero({
       </div>
       {/* The explicit {" "} matters: JSX strips the leading whitespace of a
           continuation line, which would otherwise render "afternoon— you're". */}
-      <p className="mt-1.5 text-sm text-ink-secondary">
+      <p className="mt-1.5 text-sm text-ink-2">
         {greeting}
         {" — you're owed"}
       </p>

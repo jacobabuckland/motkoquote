@@ -33,12 +33,12 @@ export const JobActionBar = ({ primaryLabel, targetId, primaryHref, telHref, cus
       <div
         role="toolbar"
         aria-label="Job actions"
-        className="floating-rise fixed inset-x-0 z-40 mx-auto flex w-[min(calc(100%-2.5rem),26rem)] items-center gap-1.5 rounded-2xl bg-ink p-1.5 shadow-elevated bottom-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        className="sheet-rise fixed inset-x-0 z-40 mx-auto flex w-[min(calc(100%-2.5rem),26rem)] items-center gap-1.5 rounded-2xl bg-ink p-1.5 shadow-float bottom-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
         <Link
           href="/jobs"
           onClick={() => tap()}
-          className="flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-medium text-ground active:bg-ground/10"
+          className="flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-medium text-canvas active:bg-canvas/10"
         >
           Jobs
         </Link>
@@ -47,7 +47,7 @@ export const JobActionBar = ({ primaryLabel, targetId, primaryHref, telHref, cus
             href={telHref}
             onClick={() => tap()}
             aria-label={`Call ${customerFirstName}`}
-            className="flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-medium text-ground active:bg-ground/10"
+            className="flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-medium text-canvas active:bg-canvas/10"
           >
             Call
           </a>

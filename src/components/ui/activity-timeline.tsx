@@ -15,11 +15,11 @@ export const ActivityTimeline = ({ events }: { events: TimelineEvent[] }) => {
     <ol className="flex flex-col gap-3">
       {events.map((event, index) => (
         <li key={index} className="flex items-baseline gap-3">
-          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden />
+          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-green" aria-hidden />
           <div className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3">
             <span className="text-sm">{event.label}</span>
             <span
-              className="text-xs text-text-muted"
+              className="text-xs text-ink-3"
               title={`${formatDate(event.at)}, ${timeOf(event.at)}`}
             >
               {formatDate(event.at)} · {formatRelative(event.at)}

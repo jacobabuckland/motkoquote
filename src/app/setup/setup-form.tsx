@@ -81,7 +81,7 @@ const GOVERNING_LAW_OPTIONS = [
 ] as const;
 
 const controlClass =
-  "h-11 rounded-control border border-border bg-surface px-3 text-sm text-foreground";
+  "h-11 rounded-control border border-line bg-canvas px-3 text-sm text-ink";
 
 // £-prefixed currency field: numeric keypad on mobile, right-aligned value,
 // defaults shown as placeholders (never written to the DB unless typed).
@@ -104,19 +104,19 @@ const MoneyInput = ({
   const id = useId();
   return (
     <label htmlFor={id} className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium text-text-secondary">{label}</span>
-      <div className="flex h-11 items-center rounded-control border border-border bg-surface pl-3 pr-2 focus-within:border-primary">
-        <span className="text-sm text-text-muted">£</span>
+      <span className="text-xs font-medium text-ink-2">{label}</span>
+      <div className="flex h-11 items-center rounded-control border border-line bg-canvas pl-3 pr-2 focus-within:border-green">
+        <span className="text-sm text-ink-3">£</span>
         <input
           id={id}
           inputMode="decimal"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="ml-1 h-full w-full bg-transparent text-right text-sm tabular-nums text-foreground outline-none focus:shadow-none"
+          className="ml-1 h-full w-full bg-transparent text-right text-sm tabular-nums text-ink outline-none focus:shadow-none"
         />
       </div>
-      {hint && <span className="text-xs text-text-muted">{hint}</span>}
+      {hint && <span className="text-xs text-ink-3">{hint}</span>}
     </label>
   );
 };
@@ -144,7 +144,7 @@ const ConstrainedField = ({
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-text-secondary">{label}</span>
+        <span className="text-xs font-medium text-ink-2">{label}</span>
         <select
           id={id}
           value={selectValue}
@@ -597,7 +597,7 @@ export const SetupForm = ({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-8">
-      <p className="text-xs text-text-muted">
+      <p className="text-xs text-ink-3">
         Your details save automatically as you go.
       </p>
 
@@ -638,7 +638,7 @@ export const SetupForm = ({
             }}
           />
           {isSoleTrader && (
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               No company number needed. Your business name goes on your quotes
               and contracts — usually your own name, or the name you trade under.
             </p>
@@ -652,7 +652,7 @@ export const SetupForm = ({
               placeholder="Search Companies House"
               value={chQuery}
               onChange={(e) => setChQuery(e.target.value)}
-              className="h-11 flex-1 rounded-control border border-border bg-surface px-3 text-sm"
+              className="h-11 flex-1 rounded-control border border-line bg-canvas px-3 text-sm"
             />
             <Button
               type="button"
@@ -663,18 +663,18 @@ export const SetupForm = ({
               {chSearching ? "Searching…" : "Search"}
             </Button>
           </div>
-          {chError && <p className="text-sm text-error">{chError}</p>}
+          {chError && <p className="text-sm text-red">{chError}</p>}
           {chResults.length > 0 && (
-            <div className="divide-y divide-border rounded-card border border-border bg-surface text-sm">
+            <div className="divide-y divide-line rounded-card border border-line bg-canvas text-sm">
               {chResults.map((result) => (
                 <button
                   key={result.company_number}
                   type="button"
                   onClick={() => selectCompany(result)}
-                  className="flex min-h-11 w-full items-center px-3 py-2 text-left hover:bg-surface-hover"
+                  className="flex min-h-11 w-full items-center px-3 py-2 text-left hover:bg-surface"
                 >
                   {result.title}{" "}
-                  <span className="ml-1 text-text-muted">
+                  <span className="ml-1 text-ink-3">
                     #{result.company_number}
                   </span>
                 </button>
@@ -685,27 +685,27 @@ export const SetupForm = ({
           )}
 
           {!isSoleTrader && validationWarnings && validationWarnings.length > 0 && (
-            <div className="rounded-card border border-warning bg-warning-bg p-3">
-              <h3 className="mb-2 text-sm font-medium text-warning">
+            <div className="rounded-card border border-line-control bg-hivis-soft p-3">
+              <h3 className="mb-2 text-sm font-medium text-ink">
                 Company details mismatch
               </h3>
               <div className="flex flex-col gap-2 text-sm">
                 {validationWarnings.map((warning, idx) => (
                   <div key={idx} className="flex flex-col gap-1">
-                    <p className="font-medium text-warning">
+                    <p className="font-medium text-ink">
                       {warning.field === "company_name"
                         ? "Company name differs:"
                         : "Registered address differs:"}
                     </p>
-                    <p className="text-foreground">
-                      <span className="text-text-muted">Stated:</span> {warning.stated}
+                    <p className="text-ink">
+                      <span className="text-ink-3">Stated:</span> {warning.stated}
                     </p>
-                    <p className="text-foreground">
-                      <span className="text-text-muted">Registered:</span> {warning.registered}
+                    <p className="text-ink">
+                      <span className="text-ink-3">Registered:</span> {warning.registered}
                     </p>
                   </div>
                 ))}
-                <p className="mt-1 text-xs text-text-secondary">
+                <p className="mt-1 text-xs text-ink-2">
                   Please review and update your details to match what&rsquo;s registered at
                   Companies House, or keep your stated values if they&rsquo;re a trading name or
                   alternative address.
@@ -746,13 +746,13 @@ export const SetupForm = ({
             </div>
 
             {numberCheckError && (
-              <p className="text-sm text-error">{numberCheckError}</p>
+              <p className="text-sm text-red">{numberCheckError}</p>
             )}
 
             {numberCheckResult && numberCheckResult.warnings.length === 0 && (
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 Found at Companies House:{" "}
-                <span className="text-foreground">
+                <span className="text-ink">
                   {numberCheckResult.registered_name}
                 </span>
                 {numberCheckResult.registered_address
@@ -762,28 +762,28 @@ export const SetupForm = ({
             )}
 
             {numberCheckResult && numberCheckResult.warnings.length > 0 && (
-              <div className="rounded-card border border-warning bg-warning-bg p-3 text-sm">
-                <p className="mb-2 font-medium text-warning">
+              <div className="rounded-card border border-line-control bg-hivis-soft p-3 text-sm">
+                <p className="mb-2 font-medium text-ink">
                   Company details mismatch
                 </p>
                 <div className="flex flex-col gap-2">
                   {numberCheckResult.warnings.map((warning, idx) => (
                     <div key={idx} className="flex flex-col gap-1">
-                      <p className="font-medium text-warning">
+                      <p className="font-medium text-ink">
                         {warning.field === "company_name"
                           ? "Company name differs:"
                           : "Registered address differs:"}
                       </p>
-                      <p className="text-foreground">
-                        <span className="text-text-muted">Yours:</span> {warning.stated}
+                      <p className="text-ink">
+                        <span className="text-ink-3">Yours:</span> {warning.stated}
                       </p>
-                      <p className="text-foreground">
-                        <span className="text-text-muted">Registered:</span>{" "}
+                      <p className="text-ink">
+                        <span className="text-ink-3">Registered:</span>{" "}
                         {warning.registered}
                       </p>
                     </div>
                   ))}
-                  <p className="text-xs text-text-secondary">
+                  <p className="text-xs text-ink-2">
                     Update your details to match what&rsquo;s registered, or keep yours
                     if they&rsquo;re a trading name or alternative address.
                   </p>
@@ -802,7 +802,7 @@ export const SetupForm = ({
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+          <h2 className="text-xs font-medium   text-ink-2">
             VAT
           </h2>
           <Checkbox
@@ -874,10 +874,10 @@ export const SetupForm = ({
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+          <h2 className="text-xs font-medium   text-ink-2">
             Rate cards
           </h2>
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             Confirmed per-unit prices for common work, e.g. &ldquo;Rewire&rdquo;
             per &ldquo;circuit&rdquo;. Quotes use these instead of guessing
             whenever the work matches.
@@ -885,16 +885,16 @@ export const SetupForm = ({
           {rateCards.map((card, index) => (
             <div
               key={index}
-              className="flex flex-col gap-2 rounded-md border border-border p-3"
+              className="flex flex-col gap-2 rounded-md border border-line p-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-text-secondary">
+                <span className="text-xs font-medium text-ink-2">
                   Rate card {index + 1}
                 </span>
                 <button
                   type="button"
                   onClick={() => removeRateCard(index)}
-                  className="text-xs text-text-secondary hover:text-error"
+                  className="text-xs text-ink-2 hover:text-red"
                 >
                   Remove
                 </button>
@@ -962,16 +962,16 @@ export const SetupForm = ({
           {team.map((member, index) => (
             <div
               key={index}
-              className="flex flex-col gap-2 rounded-md border border-border p-3"
+              className="flex flex-col gap-2 rounded-md border border-line p-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-text-secondary">
+                <span className="text-xs font-medium text-ink-2">
                   Team member {index + 1}
                 </span>
                 <button
                   type="button"
                   onClick={() => removeTeamMember(index)}
-                  className="text-xs text-text-secondary hover:text-error"
+                  className="text-xs text-ink-2 hover:text-red"
                 >
                   Remove
                 </button>
@@ -1049,11 +1049,11 @@ export const SetupForm = ({
       >
         <section className="flex flex-col gap-3">
           <h2 className="sr-only">Legal & contract details</h2>
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             Used to fill in the contracts you send customers — set once, reused
             on every job.
           </p>
-          <p className="text-xs text-text-muted">
+          <p className="text-xs text-ink-3">
             Leave any optional field blank and that clause simply won&rsquo;t
             appear on your contracts.
           </p>
@@ -1163,9 +1163,9 @@ export const SetupForm = ({
         <section className="flex flex-col gap-3">
           <h2 className="sr-only">Branding</h2>
           <LogoUpload value={logoUrl} onChange={setLogoUrl} />
-          <label className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary">
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-2">
             Brand colour
-            <span className="font-normal text-text-muted">
+            <span className="font-normal text-ink-3">
               Used on your quotes and invoices
             </span>
             <span className="mt-1 inline-flex items-center gap-3">
@@ -1173,9 +1173,9 @@ export const SetupForm = ({
                 type="color"
                 value={brandColor}
                 onChange={(e) => setBrandColor(e.target.value)}
-                className="h-11 w-16 cursor-pointer rounded-control border border-border"
+                className="h-11 w-16 cursor-pointer rounded-control border border-line"
               />
-              <span className="text-sm tabular-nums text-foreground">
+              <span className="text-sm tabular-nums text-ink">
                 {brandColor.toUpperCase()}
               </span>
             </span>
@@ -1190,20 +1190,20 @@ export const SetupForm = ({
         </section>
       </Disclosure>
 
-      {error && <p className="text-sm text-error">{error}</p>}
+      {error && <p className="text-sm text-red">{error}</p>}
 
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={isPending}>
           {isPending ? "Saving…" : "Save details"}
         </Button>
         {saveState === "saving" && (
-          <span className="text-xs text-text-muted">Saving…</span>
+          <span className="text-xs text-ink-3">Saving…</span>
         )}
         {saveState === "saved" && (
-          <span className="text-xs text-success">Saved</span>
+          <span className="text-xs text-paid">Saved</span>
         )}
         {saveState === "error" && (
-          <span className="text-xs text-error">
+          <span className="text-xs text-red">
             Couldn&rsquo;t autosave — your changes are still here; use Save
             details.
           </span>

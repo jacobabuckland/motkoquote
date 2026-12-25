@@ -181,7 +181,7 @@ export const PayButton = ({
       {error && (
         <div
           role="alert"
-          className="flex flex-col gap-1 rounded-card border border-red bg-red-tint p-4"
+          className="flex flex-col gap-1 rounded-card border border-red bg-red-soft p-4"
         >
           <p className="text-sm font-semibold text-red">{error.message}</p>
           <p className="text-sm text-red">
@@ -217,7 +217,7 @@ export const PayButton = ({
         <button
           type="button"
           onClick={revealTransfer}
-          className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-ink-secondary underline underline-offset-4 transition-colors duration-150 hover:text-ink active:text-ink"
+          className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-ink-2 underline underline-offset-4 transition-colors duration-150 hover:text-ink active:text-ink"
         >
           Pay by bank transfer instead
         </button>
@@ -225,7 +225,7 @@ export const PayButton = ({
       {transferError && (
         <div
           role="alert"
-          className="flex flex-col gap-1 rounded-card border border-red bg-red-tint p-4"
+          className="flex flex-col gap-1 rounded-card border border-red bg-red-soft p-4"
         >
           <p className="text-sm font-semibold text-red">{transferError}</p>
         </div>

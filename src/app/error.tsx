@@ -46,7 +46,7 @@ export default function AppError({
             // unjoinable to anything; this is the one string that makes a
             // screenshot searchable.
             error.digest ? (
-              <p className="mt-1.5 text-xs text-ink-muted">
+              <p className="mt-1.5 text-xs text-ink-3">
                 If it keeps happening, quote <span className="font-mono">{error.digest}</span>.
               </p>
             ) : undefined

@@ -448,16 +448,16 @@ export default function LedgerQueryPage() {
         <div className="flex w-full max-w-sm flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-2 text-center">
             <h1 className="text-2xl font-semibold">Ask about money</h1>
-            <p className="text-sm text-text-secondary">{statusLabel[callState]}</p>
+            <p className="text-sm text-ink-2">{statusLabel[callState]}</p>
           </div>
 
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-20 w-20 items-center justify-center rounded-full text-sm font-medium text-accent-foreground ${
+              className={`flex h-20 w-20 items-center justify-center rounded-full text-sm font-medium text-white ${
                 callState === "speaking" || callState === "listening"
-                  ? "bg-accent"
-                  : "bg-accent/50"
-              } ${micActive ? "animate-pulse ring-4 ring-accent/40" : ""}`}
+                  ? "bg-green"
+                  : "bg-green/50"
+              } ${micActive ? "animate-pulse ring-4 ring-green/40" : ""}`}
               aria-live="polite"
             >
               {callState === "connecting" || callState === "finishing" ? "…" : "Live"}
@@ -469,7 +469,7 @@ export default function LedgerQueryPage() {
               <button
                 type="button"
                 onClick={toggleMute}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-green underline underline-offset-4 hover:text-green-press"
               >
                 {muted ? "Unmute" : "Mute"}
               </button>
@@ -481,7 +481,7 @@ export default function LedgerQueryPage() {
               <button
                 type="button"
                 onClick={finishSession}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary underline underline-offset-4"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-ink-2 underline underline-offset-4"
               >
                 Done
               </button>
@@ -490,7 +490,7 @@ export default function LedgerQueryPage() {
 
           {transcript.length > 0 && (
             <Card className="flex w-full flex-col gap-2">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Conversation
               </h2>
               {/* Was max-h-56 — a fixed 224px on every device, which put the
@@ -504,8 +504,8 @@ export default function LedgerQueryPage() {
                     key={entry.id}
                     className={
                       entry.role === "assistant"
-                        ? "text-text-secondary"
-                        : "font-medium text-foreground"
+                        ? "text-ink-2"
+                        : "font-medium text-ink"
                     }
                   >
                     <span className="font-medium">
@@ -521,11 +521,11 @@ export default function LedgerQueryPage() {
 
           {error && (
             <div className="flex flex-col items-center gap-2 text-center">
-              <p className="text-sm text-error">{error}</p>
+              <p className="text-sm text-red">{error}</p>
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-green underline underline-offset-4 hover:text-green-press"
               >
                 Try again
               </button>

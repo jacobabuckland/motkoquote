@@ -47,7 +47,7 @@ export function BillingSection({ hasCard, hasSubscription, onAddCard }: BillingS
 
   if (!hasSubscription) {
     return (
-      <p className="text-sm text-text-secondary">
+      <p className="text-sm text-ink-2">
         You don&apos;t have a subscription yet, so there&apos;s nothing to bill.
         Start one under Subscription above and you can add a card here.
       </p>
@@ -56,7 +56,7 @@ export function BillingSection({ hasCard, hasSubscription, onAddCard }: BillingS
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-text-secondary">
+      <p className="text-sm text-ink-2">
         {hasCard
           ? "A card is on file. Motko charges it £9.99 a month once your three free jobs are used."
           : "No card on file. Add one now and your next job goes through without interruption — nothing is charged until your three free jobs are used."}
@@ -72,7 +72,7 @@ export function BillingSection({ hasCard, hasSubscription, onAddCard }: BillingS
       </button>
 
       {error && (
-        <div className="rounded-md border border-red bg-error-bg p-3 text-sm text-error">{error}</div>
+        <div className="rounded-md border border-red bg-red-soft p-3 text-sm text-red">{error}</div>
       )}
     </div>
   );

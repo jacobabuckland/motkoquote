@@ -231,7 +231,7 @@ export const StripeConnectSection = ({
           Nothing here may claim a SPEED — scripts/ci/check-forbidden-copy.sh
           rejects that, and the schedule Stripe actually runs is Stripe's to
           state, not ours. Point at the dashboard for it. */}
-      <p className="mb-3 text-sm text-text-secondary">
+      <p className="mb-3 text-sm text-ink-2">
         Stripe verifies who you are and passes the money your customers pay
         through to your bank. Identity checks happen on Stripe&apos;s platform,
         not here.
@@ -244,22 +244,22 @@ export const StripeConnectSection = ({
                   take payments — and stops short of the bit that isn't. When manual
                   bank account number hasn't been filled (Stripe doesn't provide it),
                   note that large invoices may need manual bank transfer setup. */}
-              <p className="text-sm font-medium text-success">
+              <p className="text-sm font-medium text-paid">
                 Set up ✓ — you can take payments
               </p>
-              <p className="text-xs text-text-secondary">
+              <p className="text-xs text-ink-2">
                 Money your customers pay lands in your Stripe balance, and
                 Stripe pays it out to your bank automatically. Your Stripe
                 dashboard shows the schedule and every payout.
               </p>
               {!payoutAccountNumber && (
-                <p className="text-xs text-text-secondary">
+                <p className="text-xs text-ink-2">
                   For large invoices or as a backup, complete your bank account
                   details in the Payout Details section below.
                 </p>
               )}
               {stripeAccountId && (
-                <p className="text-xs text-text-muted">
+                <p className="text-xs text-ink-3">
                   Account: {stripeAccountId}
                 </p>
               )}
@@ -268,20 +268,20 @@ export const StripeConnectSection = ({
 
           {stripeRequirementsDue && ( // stripe_requirements_due
             <div className="flex flex-col gap-3">
-              <p className="text-sm font-medium text-error">Action required</p>
+              <p className="text-sm font-medium text-red">Action required</p>
               {requirements && requirements.length > 0 ? (
                 <div className="flex flex-col gap-2">
-                  <p className="text-sm text-text-secondary">
+                  <p className="text-sm text-ink-2">
                     Stripe needs the following information to complete your onboarding:
                   </p>
-                  <ul className="list-disc list-inside text-sm text-text-secondary">
+                  <ul className="list-disc list-inside text-sm text-ink-2">
                     {requirements.map((req, idx) => (
                       <li key={idx}>{formatRequirement(req)}</li>
                     ))}
                   </ul>
                 </div>
               ) : (
-                <p className="text-sm text-text-secondary">
+                <p className="text-sm text-ink-2">
                   Stripe needs more information to complete your onboarding.
                   Complete the requirements to start receiving payments.
                 </p>
@@ -302,12 +302,12 @@ export const StripeConnectSection = ({
               <p className="text-sm font-medium text-ink">
                 Stripe is reviewing your account
               </p>
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 You&apos;ve given Stripe everything it asked for and nothing is
                 outstanding. There&apos;s nothing for you to do — Stripe
                 switches payments on at its end.
               </p>
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 Until it does, customers can&apos;t pay through Motko. You can
                 still send quotes, contracts and invoices, and take payment by
                 bank transfer or cash — mark those as paid on the job and
@@ -322,14 +322,14 @@ export const StripeConnectSection = ({
                 {starting ? "Checking…" : "Check again"}
               </Button>
               {stripeAccountId && (
-                <p className="text-xs text-text-muted">Account: {stripeAccountId}</p>
+                <p className="text-xs text-ink-3">Account: {stripeAccountId}</p>
               )}
             </div>
           )}
 
           {inProgress && !stripeRequirementsDue && !awaitingReview && (
             <div className="flex flex-col gap-3">
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 Your Stripe onboarding is in progress. Complete the setup to
                 start receiving payments.
               </p>
@@ -346,7 +346,7 @@ export const StripeConnectSection = ({
 
           {notStarted && (
             <div className="flex flex-col gap-3">
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 You haven&apos;t connected to Stripe yet. Connect your account
                 to receive payments from customers.
               </p>
@@ -361,7 +361,7 @@ export const StripeConnectSection = ({
             </div>
           )}
 
-          {error && <p className="text-sm text-error">{error}</p>}
+          {error && <p className="text-sm text-red">{error}</p>}
         </div>
       </Card>
     </section>

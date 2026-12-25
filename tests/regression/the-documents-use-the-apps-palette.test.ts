@@ -42,9 +42,9 @@ const pdfSources = (): string[] =>
 describe("the document palette IS the app palette", () => {
   it("maps every document colour onto the token it copies", () => {
     expect(colors.ink).toBe(token("ink"));
-    expect(colors.subtle).toBe(token("ink-secondary"));
-    expect(colors.border).toBe(token("line-strong"));
-    expect(colors.panel).toBe(token("ground"));
+    expect(colors.subtle).toBe(token("ink-2"));
+    expect(colors.border).toBe(token("line"));
+    expect(colors.panel).toBe(token("surface"));
     expect(colors.green).toBe(token("green"));
   });
 

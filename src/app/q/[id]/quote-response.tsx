@@ -22,11 +22,11 @@ export const QuoteResponse = ({ quoteId, status, fullyPriced }: Props) => {
   const [isPending, startTransition] = useTransition();
 
   if (currentStatus === "accepted") {
-    return <p className="text-sm font-medium text-success">You accepted this quote.</p>;
+    return <p className="text-sm font-medium text-paid">You accepted this quote.</p>;
   }
 
   if (currentStatus === "declined") {
-    return <p className="text-sm font-medium text-text-secondary">You declined this quote.</p>;
+    return <p className="text-sm font-medium text-ink-2">You declined this quote.</p>;
   }
 
   // ANYTHING ELSE THAT IS NOT AWAITING A DECISION. `acceptQuote` and
@@ -42,7 +42,7 @@ export const QuoteResponse = ({ quoteId, status, fullyPriced }: Props) => {
   // later is closed here by default instead of silently acquiring live buttons.
   if (currentStatus !== "sent") {
     return (
-      <p className="text-sm font-medium text-text-secondary">
+      <p className="text-sm font-medium text-ink-2">
         This quote is no longer open for a response. Please contact us if you would still like
         the work done.
       </p>
@@ -94,7 +94,7 @@ export const QuoteResponse = ({ quoteId, status, fullyPriced }: Props) => {
           {isPending && pendingAction === "decline" ? "Declining…" : "Decline quote"}
         </Button>
       </div>
-      {error && <p className="text-sm text-error">{error}</p>}
+      {error && <p className="text-sm text-red">{error}</p>}
     </div>
   );
 };

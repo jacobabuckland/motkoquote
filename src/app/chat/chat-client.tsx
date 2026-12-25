@@ -188,9 +188,9 @@ export const ChatClient = ({
       {attention.length > 0 && (
         <section
           aria-label={NEEDS_YOU_LABEL}
-          className="rounded-card border border-line-strong bg-amber-tint p-3"
+          className="rounded-card border border-line bg-hivis-soft p-3"
         >
-          <p className="eyebrow mb-1 text-amber">
+          <p className="text-xs font-semibold text-ink-2 mb-1 text-ink">
             {NEEDS_YOU_LABEL} ({attention.length})
           </p>
           <ul className="flex flex-col">
@@ -204,7 +204,7 @@ export const ChatClient = ({
                     {item.customer ? `${item.customer}: ` : ""}
                     {item.title}
                   </span>
-                  <span className="text-ink-secondary">{item.why}</span>
+                  <span className="text-ink-2">{item.why}</span>
                 </Link>
               </li>
             ))}
@@ -214,7 +214,7 @@ export const ChatClient = ({
 
       <div className="flex flex-1 flex-col gap-3 pb-4" aria-live="polite">
         {messages.length === 0 && (
-          <p className="py-8 text-center text-sm text-ink-secondary">
+          <p className="py-8 text-center text-sm text-ink-2">
             Tell me about a job and I&apos;ll draft the quote. Try &ldquo;quote Dave, 3 days
             rewiring the kitchen&rdquo;.
           </p>
@@ -229,7 +229,7 @@ export const ChatClient = ({
                 className={`max-w-[85%] whitespace-pre-wrap rounded-card px-3 py-2 text-sm ${
                   message.role === "user"
                     ? "bg-green text-white"
-                    : "border border-line-strong bg-card text-ink"
+                    : "border border-line bg-canvas text-ink"
                 }`}
               >
                 {message.content}
@@ -263,12 +263,12 @@ export const ChatClient = ({
             )}
           </div>
         ))}
-        {busy && <p className="text-sm text-ink-secondary">Thinking…</p>}
+        {busy && <p className="text-sm text-ink-2">Thinking…</p>}
         <div ref={endRef} />
       </div>
 
       <form
-        className="sticky bottom-0 -mx-5 flex flex-col gap-2 border-t border-line-strong bg-ground px-5 pb-safe pt-3"
+        className="sticky bottom-0 -mx-5 flex flex-col gap-2 border-t border-line bg-canvas px-5 pb-safe pt-3"
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
@@ -294,14 +294,14 @@ export const ChatClient = ({
             placeholder="Message Motko"
             rows={1}
             maxLength={2000}
-            className="min-h-11 flex-1 resize-none rounded-control border border-line-strong bg-card px-3 py-2.5 text-sm text-ink"
+            className="min-h-11 flex-1 resize-none rounded-control border border-line bg-canvas px-3 py-2.5 text-sm text-ink"
           />
           <button
             type="button"
             disabled
             aria-label="Voice is coming soon"
             title="Voice is coming soon"
-            className="inline-flex h-11 min-w-11 items-center justify-center rounded-sm border border-line-strong bg-muted-fill px-3 text-xs font-semibold text-muted-ink"
+            className="inline-flex h-11 min-w-11 items-center justify-center rounded-sm border border-line bg-muted-fill px-3 text-xs font-semibold text-muted-ink"
           >
             Voice soon
           </button>

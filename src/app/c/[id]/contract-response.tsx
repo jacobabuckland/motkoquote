@@ -29,8 +29,8 @@ export const ContractResponse = ({ contractId, status, signerName, signedAt }: P
 
   if (currentStatus === "signed") {
     return (
-      <div className="rounded-card border border-success bg-success-bg p-3">
-        <p className="text-sm font-medium text-success">
+      <div className="rounded-card border border-paid bg-paid-soft p-3">
+        <p className="text-sm font-medium text-paid">
           Contract signed by {currentSigner ?? "the customer"}
           {currentSignedAt ? ` on ${formatDate(currentSignedAt)}` : ""}.
         </p>
@@ -50,7 +50,7 @@ export const ContractResponse = ({ contractId, status, signerName, signedAt }: P
             this page whether the contractor's signature is dropped from the
             template or collected before send. Removing a claim needs no advice;
             making one would. */}
-        <p className="mt-1 text-sm text-text-secondary">
+        <p className="mt-1 text-sm text-ink-2">
           There&apos;s nothing more for you to sign.
         </p>
       </div>
@@ -59,7 +59,7 @@ export const ContractResponse = ({ contractId, status, signerName, signedAt }: P
 
   if (currentStatus === "declined") {
     return (
-      <p className="text-sm font-medium text-text-secondary">
+      <p className="text-sm font-medium text-ink-2">
         This contract was declined. Get in touch with the contractor if that wasn&apos;t intended.
       </p>
     );
@@ -138,11 +138,11 @@ export const ContractResponse = ({ contractId, status, signerName, signedAt }: P
         </Button>
       </div>
       {!canSign && (
-        <p className="text-xs text-text-muted">
+        <p className="text-xs text-ink-3">
           Type your full name and tick the box above to enable signing.
         </p>
       )}
-      {error && <p className="text-sm text-error">{error}</p>}
+      {error && <p className="text-sm text-red">{error}</p>}
     </div>
   );
 };

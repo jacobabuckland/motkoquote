@@ -142,9 +142,9 @@ export const PushPrompt = (): React.ReactElement | null => {
   if (!visible) return null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
+    <div className="flex flex-col gap-2 rounded-card border border-line bg-canvas p-4">
       <h2 className="text-base font-semibold">Want to know the moment they accept?</h2>
-      <p className="text-sm text-text-secondary">
+      <p className="text-sm text-ink-2">
         We&apos;ll send a notification to this phone when your customer accepts or
         declines, signs the contract, or pays — so you hear about it without
         checking. You can change this any time in Settings.

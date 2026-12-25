@@ -27,7 +27,7 @@ export const AppHeader = ({ companyName, onSignOut }: Props) => {
   const pathname = usePathname();
 
   return (
-    <header className="border-b border-line-strong bg-ground">
+    <header className="border-b border-line bg-canvas">
       {/* Top inset for the notch, same reasoning as PageHeader: cover-fit
           viewport means an un-inset bar renders under the iOS status bar, and
           --safe-top is zero inside the Capacitor shell because the shell has
@@ -50,7 +50,7 @@ export const AppHeader = ({ companyName, onSignOut }: Props) => {
                 className={`inline-flex min-h-11 items-center transition-colors duration-150 ${
                   active
                     ? "font-semibold text-green"
-                    : "text-ink-secondary hover:text-ink active:text-ink"
+                    : "text-ink-2 hover:text-ink active:text-ink"
                 }`}
               >
                 {item.label}
@@ -60,7 +60,7 @@ export const AppHeader = ({ companyName, onSignOut }: Props) => {
           <form action={onSignOut}>
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center text-sm text-ink-secondary transition-colors duration-150 hover:text-ink active:text-ink"
+              className="inline-flex min-h-11 items-center text-sm text-ink-2 transition-colors duration-150 hover:text-ink active:text-ink"
             >
               Sign out
             </button>

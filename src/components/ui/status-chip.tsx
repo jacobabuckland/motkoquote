@@ -73,16 +73,16 @@ const glyphOf: Record<Tone, string> = {
 };
 
 const chipClasses: Record<Tone, string> = {
-  neutral: "bg-card-hover text-ink-secondary",
-  green: "bg-green-tint text-green",
-  amber: "bg-amber-tint text-amber",
-  red: "bg-red-tint text-red",
+  neutral: "bg-surface text-ink-2",
+  green: "bg-paid-soft text-green",
+  amber: "bg-hivis-soft text-ink",
+  red: "bg-red-soft text-red",
 };
 
 const stampColour: Record<Tone, string> = {
-  neutral: "text-ink-secondary",
+  neutral: "text-ink-2",
   green: "text-green",
-  amber: "text-amber",
+  amber: "text-ink",
   red: "text-red",
 };
 

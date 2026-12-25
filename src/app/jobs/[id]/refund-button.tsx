@@ -173,12 +173,12 @@ export default function RefundButton({
           onClick={closeDialog}
         >
           <div
-            className="flex w-full max-w-md flex-col gap-4 rounded-t-2xl bg-surface p-5 pb-safe shadow-hover sm:rounded-2xl"
+            className="flex w-full max-w-md flex-col gap-4 rounded-t-2xl bg-canvas p-5 pb-safe sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col gap-1">
               <h2 className="text-lg font-semibold">Choose which stage to refund</h2>
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 This job has multiple payment stages. Pick the one you want to send back.
               </p>
             </div>
@@ -202,8 +202,8 @@ export default function RefundButton({
                     onClick={() => selectStage(stage)}
                     className={`flex items-center justify-between rounded-control border p-4 text-left ${
                       isRefunded
-                        ? "border-border bg-surface-hover text-text-muted cursor-not-allowed"
-                        : "border-border bg-surface hover:border-primary hover:bg-primary/5"
+                        ? "border-line bg-surface text-ink-3 cursor-not-allowed"
+                        : "border-line bg-canvas hover:border-green hover:bg-green/5"
                     }`}
                   >
                     <div className="flex flex-col gap-0.5">
@@ -211,7 +211,7 @@ export default function RefundButton({
                         Stage {stage.stage_number}
                       </span>
                       {refundedLabel && (
-                        <span className="text-xs text-text-secondary">{refundedLabel}</span>
+                        <span className="text-xs text-ink-2">{refundedLabel}</span>
                       )}
                     </div>
                     <span className="font-semibold">
@@ -239,7 +239,7 @@ export default function RefundButton({
           onClick={closeDialog}
         >
           <div
-            className="flex w-full max-w-md flex-col gap-4 rounded-t-2xl bg-surface p-5 pb-safe shadow-hover sm:rounded-2xl"
+            className="flex w-full max-w-md flex-col gap-4 rounded-t-2xl bg-canvas p-5 pb-safe sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col gap-1">
@@ -247,17 +247,17 @@ export default function RefundButton({
                 Refund {customerName}
                 {selectedStage && ` — Stage ${selectedStage.stage_number}`}
               </h2>
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 Send back all or part of what {customerName} paid you.
               </p>
             </div>
 
             <label htmlFor="refund-amount" className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-text-secondary">
+              <span className="text-xs font-medium text-ink-2">
                 How much are you sending back?
               </span>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-text-secondary">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink-2">
                   £
                 </span>
                 <input
@@ -274,10 +274,10 @@ export default function RefundButton({
                       Number.isFinite(pounds) ? Math.round(pounds * 100) : 0,
                     );
                   }}
-                  className="h-11 w-full rounded-control border border-border bg-surface pl-7 pr-3 text-sm text-foreground"
+                  className="h-11 w-full rounded-control border border-line bg-canvas pl-7 pr-3 text-sm text-ink"
                 />
               </div>
-              <span className="text-xs text-text-muted">
+              <span className="text-xs text-ink-3">
                 {checking
                   ? "Checking what's still refundable…"
                   : `Most you can send back: ${gbp(maxRefundablePennies)}`}
@@ -291,8 +291,8 @@ export default function RefundButton({
                 onClick={() => setRefundAmountPennies(maxRefundablePennies)}
                 className={`flex-1 rounded-control border px-3 py-2 text-sm ${
                   refundAmountPennies === maxRefundablePennies && maxRefundablePennies > 0
-                    ? "border-primary bg-primary/5 font-medium text-foreground"
-                    : "border-border bg-surface text-text-secondary"
+                    ? "border-green bg-green/5 font-medium text-ink"
+                    : "border-line bg-canvas text-ink-2"
                 }`}
               >
                 Everything
@@ -305,8 +305,8 @@ export default function RefundButton({
                   maxRefundablePennies > 0 &&
                   refundAmountPennies === Math.round(maxRefundablePennies / 2) &&
                   refundAmountPennies !== maxRefundablePennies
-                    ? "border-primary bg-primary/5 font-medium text-foreground"
-                    : "border-border bg-surface text-text-secondary"
+                    ? "border-green bg-green/5 font-medium text-ink"
+                    : "border-line bg-canvas text-ink-2"
                 }`}
               >
                 Half
@@ -315,8 +315,8 @@ export default function RefundButton({
 
             {/* The card's central requirement: the consequence, before the
                 confirm, in words a person reads rather than skips. */}
-            <div className="rounded-card bg-surface-hover p-3 text-sm text-text-secondary">
-              <p className="mb-1 font-medium text-foreground">
+            <div className="rounded-card bg-surface p-3 text-sm text-ink-2">
+              <p className="mb-1 font-medium text-ink">
                 This comes out of your account
               </p>
               <p>
@@ -327,7 +327,7 @@ export default function RefundButton({
               </p>
             </div>
 
-            {error && <p className="text-sm text-error">{error}</p>}
+            {error && <p className="text-sm text-red">{error}</p>}
 
             <div className="flex flex-col gap-2">
               <Button type="button" variant="primary" disabled={!canConfirm} onClick={confirm}>

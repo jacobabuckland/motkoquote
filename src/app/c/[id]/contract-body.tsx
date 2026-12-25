@@ -18,25 +18,25 @@ export const ContractBody = ({ markdown }: { markdown: string }) => {
   const blocks = parseContractMarkdown(markdown);
 
   return (
-    <div className="flex flex-col gap-3 text-sm text-text-secondary">
+    <div className="flex flex-col gap-3 text-sm text-ink-2">
       {blocks.map((block, i) => {
         if (block.type === "heading") {
           if (block.level === 1) {
             return (
-              <h2 key={i} className="mt-2 text-lg font-semibold text-foreground">
+              <h2 key={i} className="mt-2 text-lg font-semibold text-ink">
                 <Inlines inlines={block.inlines} />
               </h2>
             );
           }
           if (block.level === 2) {
             return (
-              <h3 key={i} className="mt-2 text-base font-semibold text-foreground">
+              <h3 key={i} className="mt-2 text-base font-semibold text-ink">
                 <Inlines inlines={block.inlines} />
               </h3>
             );
           }
           return (
-            <h4 key={i} className="mt-1 text-sm font-semibold text-foreground">
+            <h4 key={i} className="mt-1 text-sm font-semibold text-ink">
               <Inlines inlines={block.inlines} />
             </h4>
           );
@@ -50,7 +50,7 @@ export const ContractBody = ({ markdown }: { markdown: string }) => {
         }
         if (block.type === "blockquote") {
           return (
-            <blockquote key={i} className="border-l-2 border-border pl-3 italic">
+            <blockquote key={i} className="border-l-2 border-line pl-3 italic">
               <Inlines inlines={block.inlines} />
             </blockquote>
           );
@@ -72,7 +72,7 @@ export const ContractBody = ({ markdown }: { markdown: string }) => {
               <thead>
                 <tr>
                   {block.header.map((cell, j) => (
-                    <th key={j} className="border border-border bg-surface-hover p-2 text-left font-semibold">
+                    <th key={j} className="border border-line bg-surface p-2 text-left font-semibold">
                       <Inlines inlines={cell} />
                     </th>
                   ))}
@@ -82,7 +82,7 @@ export const ContractBody = ({ markdown }: { markdown: string }) => {
                 {block.rows.map((row, r) => (
                   <tr key={r}>
                     {row.map((cell, c) => (
-                      <td key={c} className="border border-border p-2">
+                      <td key={c} className="border border-line p-2">
                         <Inlines inlines={cell} />
                       </td>
                     ))}
@@ -92,7 +92,7 @@ export const ContractBody = ({ markdown }: { markdown: string }) => {
             </table>
           );
         }
-        return <hr key={i} className="border-border" />;
+        return <hr key={i} className="border-line" />;
       })}
     </div>
   );

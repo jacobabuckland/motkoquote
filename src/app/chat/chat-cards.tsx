@@ -35,8 +35,8 @@ const AssumptionChip = ({
       aria-label={`${label}: ${value ?? "not set"}. ${state}`}
       className={`inline-flex min-h-11 flex-col items-start justify-center rounded-card border px-3 py-1 text-left text-sm transition-colors duration-150 ${
         confirmed
-          ? "border-line-strong bg-green-tint text-green"
-          : "border-line-strong bg-amber-tint text-ink"
+          ? "border-line bg-paid-soft text-green"
+          : "border-line bg-hivis-soft text-ink"
       }`}
     >
       <span className="text-xs font-semibold">
@@ -44,7 +44,7 @@ const AssumptionChip = ({
         {label}
       </span>
       <span>{value ?? "Not set"}</span>
-      {!confirmed && <span className="text-xs text-ink-secondary">{state}</span>}
+      {!confirmed && <span className="text-xs text-ink-2">{state}</span>}
     </button>
   );
 };
@@ -65,7 +65,7 @@ export const QuoteCardView = ({
   <Surface className="flex flex-col gap-3" data-testid="quote-card">
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <p className="eyebrow">Quote</p>
+        <p className="text-xs font-semibold text-ink-2">Quote</p>
         <p className="truncate text-base font-semibold text-ink">
           {card.customerName ? `${card.customerName}: ` : ""}
           {card.title}
@@ -78,7 +78,7 @@ export const QuoteCardView = ({
       <ul className="flex flex-col gap-1 text-sm">
         {card.lines.map((line, index) => (
           <li key={index} className="flex justify-between gap-3">
-            <span className="min-w-0 text-ink-secondary">
+            <span className="min-w-0 text-ink-2">
               {line.description}
               <span className="text-xs"> ({line.quantity} {line.unit})</span>
             </span>
@@ -86,15 +86,15 @@ export const QuoteCardView = ({
           </li>
         ))}
         {card.moreLines > 0 && (
-          <li className="text-xs text-ink-secondary">+ {card.moreLines} more</li>
+          <li className="text-xs text-ink-2">+ {card.moreLines} more</li>
         )}
       </ul>
     ) : (
-      <p className="text-sm text-ink-secondary">No lines yet.</p>
+      <p className="text-sm text-ink-2">No lines yet.</p>
     )}
 
-    <div className="flex items-baseline justify-between gap-3 border-t border-line-strong pt-2">
-      <span className="text-sm text-ink-secondary">
+    <div className="flex items-baseline justify-between gap-3 border-t border-line pt-2">
+      <span className="text-sm text-ink-2">
         Total{card.vatRegistered ? " incl. VAT" : ""}
       </span>
       <Money amount={card.total} size="total" data-testid="quote-card-total" />
@@ -113,7 +113,7 @@ export const QuoteCardView = ({
     </div>
 
     {card.status === "Draft" && card.blockers.length > 0 && (
-      <ul className="flex flex-col gap-1 text-sm text-amber">
+      <ul className="flex flex-col gap-1 text-sm text-ink">
         {card.blockers.map((blocker) => (
           <li key={blocker}>{blocker}</li>
         ))}
@@ -146,7 +146,7 @@ export const QuoteCardView = ({
 // buttons: a stale card with a working Send or Change is how a long thread ended
 // up with seven of them. The link jumps to the live card.
 export const QuoteSummaryLine = ({ card }: { card: QuoteCard }) => (
-  <p className="text-xs text-ink-secondary" data-testid="quote-card-summary">
+  <p className="text-xs text-ink-2" data-testid="quote-card-summary">
     Quote updated · {formatGBP(card.total)} ·{" "}
     <a href={`#${liveQuoteCardId(card.jobId)}`} className="underline underline-offset-4">
       See the latest
@@ -170,7 +170,7 @@ export const ConfirmCardView = ({
   return (
     <Surface className="flex flex-col gap-2 border-green" data-testid="confirm-card">
       <p className="text-base font-semibold text-ink">{card.title}</p>
-      <p className="text-sm text-ink-secondary">{card.summary}</p>
+      <p className="text-sm text-ink-2">{card.summary}</p>
       {state === "pending" ? (
         <Button
           disabled={busy || working}
@@ -186,7 +186,7 @@ export const ConfirmCardView = ({
           {working ? "Working…" : card.confirmLabel}
         </Button>
       ) : (
-        <p className="text-sm font-semibold text-ink-secondary">
+        <p className="text-sm font-semibold text-ink-2">
           {state === "done"
             ? "Done"
             : state === "refused"

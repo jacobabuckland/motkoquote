@@ -147,7 +147,7 @@ export function ReceiptCapture({ userId, onPhotoUploaded, onCancel }: ReceiptCap
       <h3 className="text-lg font-semibold">Add receipt photo</h3>
 
       {error && (
-        <div className="rounded-md border border-red bg-error-bg p-3 text-sm text-error">
+        <div className="rounded-md border border-red bg-red-soft p-3 text-sm text-red">
           {error}
         </div>
       )}

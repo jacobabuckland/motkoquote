@@ -58,14 +58,14 @@ export default async function MoneyPage() {
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-7 px-5 py-6">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">Money</h1>
-          <p className="text-sm text-ink-secondary">What you are owed and what has come in.</p>
+          <p className="text-sm text-ink-2">What you are owed and what has come in.</p>
         </div>
 
         <Card className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <span className="eyebrow">Owed to you</span>
+            <span className="text-xs font-semibold text-ink-2">Owed to you</span>
             <Money amount={summary.owed} size="hero" data-testid="money-owed" />
-            <span className="text-sm text-ink-secondary">
+            <span className="text-sm text-ink-2">
               {summary.owedCount === 0
                 ? "Nothing waiting on a customer."
                 : `${summary.owedCount} sent invoice${summary.owedCount === 1 ? "" : "s"} unpaid`}
@@ -73,18 +73,18 @@ export default async function MoneyPage() {
           </div>
           <div className="flex items-start justify-between gap-4 border-t border-line pt-4">
             <div className="flex flex-col gap-1">
-              <span className="eyebrow">Overdue</span>
+              <span className="text-xs font-semibold text-ink-2">Overdue</span>
               <Money amount={summary.overdue} size="total" data-testid="money-overdue" />
             </div>
             <div className="flex flex-col items-end gap-1">
-              <span className="eyebrow">Paid, last 30 days</span>
+              <span className="text-xs font-semibold text-ink-2">Paid, last 30 days</span>
               <Money amount={summary.paidLast30Days} size="total" data-testid="money-paid" />
             </div>
           </div>
         </Card>
 
         <div className="flex flex-col gap-2">
-          <h2 className="eyebrow">Unpaid invoices</h2>
+          <h2 className="text-xs font-semibold text-ink-2">Unpaid invoices</h2>
           {open.length === 0 ? (
             <EmptyState
               title="No unpaid invoices"
@@ -106,7 +106,7 @@ export default async function MoneyPage() {
           )}
         </div>
 
-        <Link href="/dashboard" className="text-sm text-ink-secondary underline">
+        <Link href="/dashboard" className="text-sm text-ink-2 underline">
           Back to Home
         </Link>
       </main>

@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 export default function MoneyLoading() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b border-border">
+      <header className="border-b border-line">
         <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-6 pb-4 pt-bar-safe">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-4 w-40" />

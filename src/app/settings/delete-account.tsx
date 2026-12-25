@@ -31,9 +31,9 @@ export const DeleteAccount = () => {
 
   return (
     <section>
-      <h3 className="mb-1 text-sm font-semibold text-error">Delete account</h3>
-      <Card className="space-y-3 border-error">
-        <p className="text-sm text-text-secondary">
+      <h3 className="mb-1 text-sm font-semibold text-red">Delete account</h3>
+      <Card className="space-y-3 border-red">
+        <p className="text-sm text-ink-2">
           Permanently deletes your account, your business profile, your voice
           recordings and transcripts, your draft quotes, your uploaded logo and
           receipts, and your sign-in details. Issued invoices and signed
@@ -41,7 +41,7 @@ export const DeleteAccount = () => {
         </p>
 
         {error ? (
-          <p role="alert" className="text-sm font-medium text-error">
+          <p role="alert" className="text-sm font-medium text-red">
             {error}
           </p>
         ) : null}
@@ -65,7 +65,7 @@ export const DeleteAccount = () => {
                 variant="primary"
                 onClick={submit}
                 disabled={isPending}
-                className="bg-error hover:opacity-90"
+                className="bg-red hover:opacity-90"
               >
                 {isPending ? "Deleting…" : "Delete my account permanently"}
               </Button>

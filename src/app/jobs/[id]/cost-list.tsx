@@ -71,7 +71,7 @@ export function CostList({ costs, onEdit }: CostListProps) {
 
   if (costs.length === 0) {
     return (
-      <div className="text-center py-8 text-muted-foreground">
+      <div className="text-center py-8 text-ink-3">
         No costs added yet.
       </div>
     );
@@ -108,7 +108,7 @@ export function CostList({ costs, onEdit }: CostListProps) {
                   )}
                 </div>
                 {cost.counterpartyName && (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-ink-3">
                     {cost.counterpartyName}
                   </p>
                 )}
@@ -116,11 +116,11 @@ export function CostList({ costs, onEdit }: CostListProps) {
               <Money amount={cost.amountNet / 100} size="row" />
             </div>
 
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-3">
               <span>{CATEGORY_LABELS[cost.category] ?? cost.category}</span>
               <span>{formatDate(cost.incurredOn)}</span>
               <span
-                className={cost.paid ? "text-green" : "text-amber-ink"}
+                className={cost.paid ? "text-green" : "text-ink"}
               >
                 {cost.paid ? "Paid" : "Unpaid"}
               </span>

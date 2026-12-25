@@ -115,7 +115,7 @@ export default function GuestQuotePage() {
       <div className="flex flex-1 flex-col">
         <PageHeader title="Your quote" />
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             No quote on this device yet. Talk a job through and Motko will draft one.
           </p>
           <Link href="/start">
@@ -133,7 +133,7 @@ export default function GuestQuotePage() {
         action={
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-green underline underline-offset-4"
           >
             Sign in
           </Link>
@@ -145,15 +145,15 @@ export default function GuestQuotePage() {
           <h1 className="text-2xl font-semibold">
             {quote.jobType ?? "Your quote"}
           </h1>
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             Ref {quote.reference} · <Money amount={quote.total} /> total
           </p>
         </div>
 
         {quote.unpricedMaterials && (
-          <Card className="flex flex-col gap-1 border-warning">
+          <Card className="flex flex-col gap-1 border-line-control">
             <h2 className="text-sm font-semibold">Material prices aren&apos;t filled in</h2>
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               Motko has none of your supplier prices yet, so it hasn&apos;t
               guessed at them. Those lines are marked for you to fill in before
               you send this — or set your rates up with an account, and Motko
@@ -163,9 +163,9 @@ export default function GuestQuotePage() {
         )}
 
         {quote.unpricedLabour && (
-          <Card className="flex flex-col gap-1 border-warning">
+          <Card className="flex flex-col gap-1 border-line-control">
             <h2 className="text-sm font-semibold">Labour isn&apos;t priced</h2>
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               Motko prices labour from your day rate, and you haven&apos;t given
               one. The labour line is marked as an estimate rather than showing a
               made-up figure — say a day rate on your next quote, or set your
@@ -179,7 +179,7 @@ export default function GuestQuotePage() {
             without ever showing fallback content — which is why the Open the
             PDF control below is a permanent part of the page and not fallback
             content buried in here. */}
-        <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        <div className="overflow-hidden rounded-lg border border-line bg-canvas">
           {previewUrl ? (
             <object
               data={previewUrl}
@@ -187,12 +187,12 @@ export default function GuestQuotePage() {
               className="h-[60vh] w-full"
               aria-label={`Quote ${quote.reference} preview`}
             >
-              <p className="p-6 text-center text-sm text-text-secondary">
+              <p className="p-6 text-center text-sm text-ink-2">
                 Your device can&apos;t show the PDF inline. Use Open the PDF below.
               </p>
             </object>
           ) : (
-            <p className="p-6 text-center text-sm text-text-secondary">
+            <p className="p-6 text-center text-sm text-ink-2">
               {previewError ?? "Rendering your quote…"}
             </p>
           )}
@@ -231,19 +231,19 @@ export default function GuestQuotePage() {
           )}
 
           {shareState === "unavailable" && (
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               This device can&apos;t share files directly. Use Open the PDF above.
             </p>
           )}
           {shareState === "error" && (
-            <p className="text-sm text-error">
+            <p className="text-sm text-red">
               Couldn&apos;t open the share sheet. Use Open the PDF above.
             </p>
           )}
         </div>
 
         <Card className="flex flex-col gap-3">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+          <h2 className="text-xs font-medium   text-ink-2">
             What&apos;s in it
           </h2>
           <ul className="flex flex-col gap-2 text-sm">
@@ -252,7 +252,7 @@ export default function GuestQuotePage() {
                 <span>
                   {item.description}
                   {item.assumed && (
-                    <span className="text-text-secondary"> · estimated</span>
+                    <span className="text-ink-2"> · estimated</span>
                   )}
                 </span>
                 <Money amount={lineItemTotal(item)} className="shrink-0" />
@@ -286,7 +286,7 @@ export default function GuestQuotePage() {
           {gatedAction && <AccountPrompt action={gatedAction} />}
         </div>
 
-        <Link href="/start" className="text-sm text-text-secondary underline underline-offset-4">
+        <Link href="/start" className="text-sm text-ink-2 underline underline-offset-4">
           Quote another job
         </Link>
       </main>
@@ -300,9 +300,9 @@ export default function GuestQuotePage() {
           role="dialog"
           aria-modal="true"
           aria-label={`Quote ${quote.reference}`}
-          className="fixed inset-0 z-50 flex flex-col bg-ground pt-safe"
+          className="fixed inset-0 z-50 flex flex-col bg-canvas pt-safe"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <p className="text-sm font-medium">Quote {quote.reference}</p>
             <Button type="button" variant="tertiary" onClick={() => setViewerOpen(false)}>
               Close
@@ -314,7 +314,7 @@ export default function GuestQuotePage() {
             className="min-h-0 flex-1 w-full"
             aria-label={`Quote ${quote.reference} document`}
           >
-            <p className="p-6 text-center text-sm text-text-secondary">
+            <p className="p-6 text-center text-sm text-ink-2">
               Your device can&apos;t display the PDF. Use Share the PDF to send it
               somewhere that can.
             </p>

@@ -13,11 +13,10 @@ import { brandColorReadableAsText, getContrastingTextColor } from "@/lib/color-c
   palette.test.ts reads globals.css and fails if either side drifts.
 */
 export const colors = {
-  ink: "#1a2b23", // --ink
-  subtle: "#4b5851", // --ink-secondary — 7.46:1 on paper
-  border: "#d6d3ca", // --line-strong, the heavier of the two: a hairline that
-  // survives a laser printer and a phone screenshot
-  panel: "#f7f6f2", // --ground
+  ink: "#0b0f0d", // --ink
+  subtle: "#46504b", // --ink-2
+  border: "#dce2de", // --line
+  panel: "#f1f4f2", // --surface
   green: "#004225", // --green, for the letterhead rule and the totals rule
 };
 

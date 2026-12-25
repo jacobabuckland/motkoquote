@@ -19,7 +19,7 @@ export function JobPnL({ data, contractorVatRegistered }: JobPnLProps) {
     return (
       <div className="rounded-lg border p-6">
         <h2 className="text-xl font-semibold mb-4">Profit & Loss</h2>
-        <p className="text-muted-foreground">Unable to load P&L data.</p>
+        <p className="text-ink-3">Unable to load P&L data.</p>
       </div>
     );
   }
@@ -59,32 +59,32 @@ export function JobPnL({ data, contractorVatRegistered }: JobPnLProps) {
       <h2 className="text-xl font-semibold">Profit & Loss</h2>
 
       {isEmpty ? (
-        <p className="text-muted-foreground">
+        <p className="text-ink-3">
           Nothing invoiced and no costs recorded yet. Add costs as the job runs
           to track profit and loss.
         </p>
       ) : (
         <div className="space-y-3">
           <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">
+            <span className="text-ink-3">
               {netClaimHolds ? "Invoiced (net)" : "Invoiced"}
             </span>
             {hasInvoice ? (
               <Money amount={invoicedNet / 100} size="total" />
             ) : (
-              <span className="text-ink-secondary">Not yet invoiced</span>
+              <span className="text-ink-2">Not yet invoiced</span>
             )}
           </div>
 
           {hasInvoice && !netClaimHolds && (
-            <p className="text-xs text-ink-secondary">
+            <p className="text-xs text-ink-2">
               VAT wasn&apos;t recorded on this job&apos;s invoices, so this is the amount
               invoiced including any VAT. Profit below may be overstated by that VAT.
             </p>
           )}
 
           <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">Costs (net)</span>
+            <span className="text-ink-3">Costs (net)</span>
             <Money amount={costsNet / 100} size="total" />
           </div>
 
@@ -95,20 +95,20 @@ export function JobPnL({ data, contractorVatRegistered }: JobPnLProps) {
                 <div className="text-right">
                   <Money amount={grossProfit / 100} size="total" />
                   {marginPct !== null && (
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-sm text-ink-3">
                       {marginPct.toFixed(1)}%
                     </div>
                   )}
                 </div>
               ) : (
-                <span className="text-muted-foreground">—</span>
+                <span className="text-ink-3">—</span>
               )}
             </div>
           </div>
 
           {unpaidCosts > 0 && (
-            <div className="rounded-md border border-amber bg-amber-tint p-3">
-              <p className="text-sm text-amber-ink">
+            <div className="rounded-md border border-line-control bg-hivis-soft p-3">
+              <p className="text-sm text-ink">
                 <Money amount={unpaidCosts / 100} /> of costs still to pay
               </p>
             </div>
@@ -116,7 +116,7 @@ export function JobPnL({ data, contractorVatRegistered }: JobPnLProps) {
         </div>
       )}
 
-      <p className="text-xs text-ink-secondary">
+      <p className="text-xs text-ink-2">
         Estimate only, not tax advice. Check with your accountant.
       </p>
     </div>

@@ -462,10 +462,10 @@ export default async function JobPage({
   // component because these are page-level tints, and the inks are the darker
   // siblings: --amber on --amber-tint is 4.18:1 and fails AA for body text.
   const statusPanelClasses = {
-    amber: "bg-amber-tint text-amber-ink",
-    neutral: "bg-card-hover text-ink",
-    green: "bg-green-tint text-green",
-    red: "bg-red-tint text-red",
+    amber: "bg-hivis-soft text-ink",
+    neutral: "bg-surface text-ink",
+    green: "bg-paid-soft text-green",
+    red: "bg-red-soft text-red",
   } as const;
 
   const sentBanner = buildSentBanner({
@@ -530,12 +530,12 @@ export default async function JobPage({
       case "quote_sent":
         nextStepBody = (
           <div className="flex flex-col gap-2">
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               {quote.viewed_at ? "They've opened it." : "They haven't opened it yet."} You&apos;ll
               get an email the moment they accept.
             </p>
             {projectedFeeText && (
-              <p className="text-sm text-text-secondary">{projectedFeeText}</p>
+              <p className="text-sm text-ink-2">{projectedFeeText}</p>
             )}
             {quoteUrl && <ShareLinkButton url={quoteUrl} title={`Quote for ${firstName}`} label="Copy quote link" />}
             <BlockedAction
@@ -547,7 +547,7 @@ export default async function JobPage({
         break;
       case "quote_declined":
         nextStepBody = (
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             Nothing needs you here. Start a new quote if things change.
           </p>
         );
@@ -572,7 +572,7 @@ export default async function JobPage({
       case "contract_sent":
         nextStepBody = (
           <div className="flex flex-col gap-2">
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               You&apos;ll get an email as soon as it&apos;s signed.
             </p>
             <BlockedAction label="Raise an invoice" reason="Available once the contract is signed." />
@@ -635,7 +635,7 @@ export default async function JobPage({
         // was wrong.
         nextStepBody = (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               {firstName} turned down these terms — the quote is still accepted, so you
               can change what needs changing and send a replacement to sign.
             </p>
@@ -685,12 +685,12 @@ export default async function JobPage({
         // not redirect the traffic.
         nextStepBody = (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               Once you&apos;ve finished the job, mark it complete to keep your pipeline accurate.
             </p>
             <MarkCompleteButton jobId={job.id} isComplete={!!workCompletedAt} />
-            <div className="border-t border-border pt-3">
-              <p className="mb-2 text-sm text-text-secondary">
+            <div className="border-t border-line pt-3">
+              <p className="mb-2 text-sm text-ink-2">
                 Need paying before then? Raise an invoice now.
               </p>
               <CreateInvoiceForm
@@ -760,12 +760,12 @@ export default async function JobPage({
       case "invoice_unpaid":
         nextStepBody = (
           <div className="flex flex-col gap-2">
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               Sent {daysOutstanding === 0 ? "today" : `${daysOutstanding} days ago`}. You&apos;ll
               get an email the moment it&apos;s paid.
             </p>
             {projectedFeeText && (
-              <p className="text-sm text-text-secondary">{projectedFeeText}</p>
+              <p className="text-sm text-ink-2">{projectedFeeText}</p>
             )}
             {paymentUrl && (
               <div className="flex flex-wrap items-center gap-3">
@@ -828,7 +828,7 @@ export default async function JobPage({
           : null;
         nextStepBody = (
           <div className="flex flex-col gap-2">
-            <p className="text-sm text-error">
+            <p className="text-sm text-red">
               This invoice is past its due date. Chase {firstName} for payment.
             </p>
             {jobState.activeInvoice && reminderPlan?.action === "send" && (
@@ -839,7 +839,7 @@ export default async function JobPage({
               />
             )}
             {projectedFeeText && (
-              <p className="text-sm text-text-secondary">{projectedFeeText}</p>
+              <p className="text-sm text-ink-2">{projectedFeeText}</p>
             )}
             {paymentUrl && (
               <div className="flex flex-wrap items-center gap-3">
@@ -974,19 +974,19 @@ export default async function JobPage({
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-1 text-sm" data-testid="paid-fee-line">
               <div className="flex justify-between">
-                <span className="text-text-secondary">Customer paid:</span>
+                <span className="text-ink-2">Customer paid:</span>
                 <span className="font-medium">{formatGBP(customerPaidPounds)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Motko payment fee:</span>
+                <span className="text-ink-2">Motko payment fee:</span>
                 <span className="font-medium">{feeDescription}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">You receive:</span>
+                <span className="text-ink-2">You receive:</span>
                 <span className="font-medium">{formatGBP(youReceivePounds)}</span>
               </div>
             </div>
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               Everything&apos;s settled. Nothing else to do.
             </p>
             {canRefund && (
@@ -1045,7 +1045,7 @@ export default async function JobPage({
                       {formatGBP(quote.total)}
                     </span>
                   </div>
-                  <p className="text-sm text-text-secondary">{descriptor}</p>
+                  <p className="text-sm text-ink-2">{descriptor}</p>
                 </div>
               </div>
 
@@ -1082,7 +1082,7 @@ export default async function JobPage({
                   {/* What this job needs, as CONTROLS rather than as a third
                       announcement of its status.
 
-                      This was a "Next step" card carrying an eyebrow, a "Your
+                      This was a "Next step" card carrying an text-xs font-semibold text-ink-2, a "Your
                       move" pill and a restated title — the third telling of one
                       fact, after the banner and the chip (DEFECTS #13). All three
                       are gone. The chip says the state, the timeline says where it
@@ -1092,9 +1092,9 @@ export default async function JobPage({
                       MarkAsPaidButton, MarkCompleteButton, RefundButton and every
                       copy-link live here and nowhere else on the page. */}
                   {/* Labelled, so a card of controls is not just loose buttons
-                      under a timeline. The eyebrow is the Label token. */}
+                      under a timeline. The text-xs font-semibold text-ink-2 is the Label token. */}
                   <Card id="job-actions" className="flex scroll-mt-24 flex-col gap-3">
-                    <h2 className="eyebrow">Actions</h2>
+                    <h2 className="text-xs font-semibold text-ink-2">Actions</h2>
                     {nextStepBody}
                   </Card>
 
@@ -1105,7 +1105,7 @@ export default async function JobPage({
                       the other actions now rather than in a panel about status. */}
                   {sentBanner?.link && (
                     <Card className="flex flex-col gap-2">
-                      <h2 className="eyebrow">Send it another way</h2>
+                      <h2 className="text-xs font-semibold text-ink-2">Send it another way</h2>
                       <ShareLinkButton
                         url={sentBanner.link}
                         title={
@@ -1144,7 +1144,7 @@ export default async function JobPage({
           {sow && sow.rooms.length > 0 ? (
             <Card className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                <h2 className="text-xs font-medium   text-ink-2">
                   Scope
                 </h2>
                 <InlineLink href={`/jobs/${job.id}/sow`}>
@@ -1157,7 +1157,7 @@ export default async function JobPage({
                     <span className="font-medium">{room.name}</span>
                     {room.dimensions ? ` (${room.dimensions})` : ""}
                     {room.work_items.length > 0 && (
-                      <ul className="ml-2 list-inside list-disc text-text-secondary">
+                      <ul className="ml-2 list-inside list-disc text-ink-2">
                         {room.work_items.map((item, j) => (
                           <li key={j}>{formatScopeLine(item)}</li>
                         ))}
@@ -1171,7 +1171,7 @@ export default async function JobPage({
             extraction?.scope_items &&
             extraction.scope_items.length > 0 && (
               <Card className="flex flex-col gap-2">
-                <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                <h2 className="text-xs font-medium   text-ink-2">
                   Scope
                 </h2>
                 <ul className="list-inside list-disc text-sm">
@@ -1185,10 +1185,10 @@ export default async function JobPage({
 
           {sow && sow.additional_items.length > 0 && (
             <Card className="flex flex-col gap-2">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Additional work
               </h2>
-              <ul className="list-inside list-disc text-sm text-text-secondary">
+              <ul className="list-inside list-disc text-sm text-ink-2">
                 {sow.additional_items.map((item, i) => (
                   <li key={i}>{formatScopeLine(item)}</li>
                 ))}
@@ -1198,24 +1198,24 @@ export default async function JobPage({
 
           {sow?.overview_narrative && (
             <Card className="flex flex-col gap-2">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Overview
               </h2>
-              <p className="text-sm text-text-secondary">{sow.overview_narrative}</p>
+              <p className="text-sm text-ink-2">{sow.overview_narrative}</p>
             </Card>
           )}
 
           {sow && (
             <Card className="flex flex-col gap-3">
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                <h3 className="text-xs font-medium   text-ink-2">
                   Timeline
                 </h3>
                 <p className="text-sm">{synthesizeTimeline(sow, timelineCrewSize)}</p>
               </div>
               {sow.access_issues && (
                 <div>
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                  <h3 className="text-xs font-medium   text-ink-2">
                     Access &amp; working constraints
                   </h3>
                   <p className="text-sm">{sow.access_issues}</p>
@@ -1223,7 +1223,7 @@ export default async function JobPage({
               )}
               {sow.existing_conditions && (
                 <div>
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                  <h3 className="text-xs font-medium   text-ink-2">
                     Existing conditions
                   </h3>
                   <p className="text-sm">{sow.existing_conditions}</p>
@@ -1235,20 +1235,20 @@ export default async function JobPage({
           {sow && (sow.inclusions.length > 0 || sow.exclusions.length > 0) && (
             <Card className="grid grid-cols-2 gap-4">
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                <h3 className="text-xs font-medium   text-ink-2">
                   Included
                 </h3>
-                <ul className="mt-1 list-inside list-disc text-sm text-text-secondary">
+                <ul className="mt-1 list-inside list-disc text-sm text-ink-2">
                   {sow.inclusions.map((item, i) => (
                     <li key={i}>{item}</li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                <h3 className="text-xs font-medium   text-ink-2">
                   Not included
                 </h3>
-                <ul className="mt-1 list-inside list-disc text-sm text-text-secondary">
+                <ul className="mt-1 list-inside list-disc text-sm text-ink-2">
                   {sow.exclusions.map((item, i) => (
                     <li key={i}>{item}</li>
                   ))}
@@ -1259,10 +1259,10 @@ export default async function JobPage({
 
           {sow && sow.materials_mentioned.length > 0 && (
             <Card className="flex flex-col gap-2">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Materials
               </h2>
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 {formatMaterialsSentence(sow.materials_mentioned)}
               </p>
             </Card>
@@ -1270,14 +1270,14 @@ export default async function JobPage({
 
           {sow && sow.assumptions_and_unknowns.length > 0 && (
             <Card className="flex flex-col gap-2">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Assumptions
               </h2>
               <ul className="flex flex-col gap-1 text-sm">
                 {sow.assumptions_and_unknowns.map((assumption, i) => (
                   <li key={i} className="flex items-baseline justify-between gap-2">
                     <span>{assumption.description}</span>
-                    <span className="shrink-0 text-xs uppercase text-text-muted">
+                    <span className="shrink-0 text-xs  text-ink-3">
                       {assumption.treatment.replace("_", " ")}
                     </span>
                   </li>
@@ -1288,10 +1288,10 @@ export default async function JobPage({
 
           {job.transcript && (
             <details className="text-sm">
-              <summary className="cursor-pointer font-medium text-text-secondary">
+              <summary className="cursor-pointer font-medium text-ink-2">
                 Transcript
               </summary>
-              <p className="mt-2 whitespace-pre-wrap text-text-secondary">
+              <p className="mt-2 whitespace-pre-wrap text-ink-2">
                 {job.transcript}
               </p>
             </details>
@@ -1312,7 +1312,7 @@ export default async function JobPage({
               <div id="quote">
                 <Card className="flex flex-col gap-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                    <h2 className="text-xs font-medium   text-ink-2">
                       Quote
                     </h2>
                     <span className="text-sm font-medium">{quoteStatusLabel}</span>
@@ -1331,7 +1331,7 @@ export default async function JobPage({
                                   {formatGBP(itemTotal)}
                                 </span>
                               </div>
-                              <div className="text-xs text-text-secondary">
+                              <div className="text-xs text-ink-2">
                                 {item.quantity} × {formatGBP(rate)}
                               </div>
                             </div>
@@ -1354,14 +1354,14 @@ export default async function JobPage({
                           print. */}
                       <div className="flex flex-col gap-1 border-t pt-3">
                         <div className="flex items-center justify-between text-sm">
-                          <span className="text-text-secondary">Subtotal</span>
+                          <span className="text-ink-2">Subtotal</span>
                           <span className="font-medium tabular-nums">
                             {formatGBP(quoteDisplayTotals.subtotal)}
                           </span>
                         </div>
                         {quoteDisplayTotals.vat > 0 && (
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-text-secondary">VAT (20%)</span>
+                            <span className="text-ink-2">VAT (20%)</span>
                             <span className="font-medium tabular-nums">
                               {formatGBP(quoteDisplayTotals.vat)}
                             </span>
@@ -1374,7 +1374,7 @@ export default async function JobPage({
                       </div>
                     </>
                   ) : (
-                    <p className="text-sm text-text-secondary">No line items</p>
+                    <p className="text-sm text-ink-2">No line items</p>
                   )}
                   {/* The way IN to the editor, on the card that shows what
                       is being edited. Only where the quote may still be
@@ -1397,7 +1397,7 @@ export default async function JobPage({
               </InlineLink>
             </>
           ) : job.transcript || job.sow_json ? (
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               Your quote is on its way — refresh in a moment.
             </p>
           ) : (
@@ -1411,7 +1411,7 @@ export default async function JobPage({
                goes and `transcript` when it ends, so a job with neither never
                got started. A job that IS mid-draft has at least one of them and
                keeps the message above. */
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               This one never got started — nothing was recorded, so there is no quote to
               draft. Start a new quote when you are ready; you can delete this draft from
               the dashboard.
@@ -1420,7 +1420,7 @@ export default async function JobPage({
 
           {timeline.length > 0 && (
             <Card className="flex flex-col gap-3">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Activity
               </h2>
               <ActivityTimeline events={timeline} />

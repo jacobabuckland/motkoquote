@@ -54,7 +54,7 @@ export const ReportRunProblem = ({ runId }: { runId: string }) => {
     <Card className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-sm font-semibold">Something wrong with this quote?</h2>
-        <p className="text-xs text-text-secondary">
+        <p className="text-xs text-ink-2">
           Tell us what you expected. It gets sent with this run attached, so nobody has to ask you
           which job you meant.
         </p>

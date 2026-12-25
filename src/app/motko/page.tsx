@@ -31,7 +31,7 @@ export default async function SpeakToMotkoPage() {
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 p-6">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold">Speak to Motko</h1>
-          <p className="text-sm text-secondary-text">
+          <p className="text-sm text-ink-2">
             What do you need? Talk it through and Motko takes it from there.
           </p>
         </div>
@@ -39,7 +39,7 @@ export default async function SpeakToMotkoPage() {
         <div className="flex flex-col gap-4">
           <Card className="flex flex-col items-start gap-3">
             <h2 className="text-lg font-semibold">Quote a job</h2>
-            <p className="text-sm text-secondary-text">
+            <p className="text-sm text-ink-2">
               Talk through the work and Motko turns it into a priced quote you
               can send in minutes.
             </p>
@@ -50,7 +50,7 @@ export default async function SpeakToMotkoPage() {
 
           <Card className="flex flex-col items-start gap-3">
             <h2 className="text-lg font-semibold">Add a cost</h2>
-            <p className="text-sm text-secondary-text">
+            <p className="text-sm text-ink-2">
               Capture a cost by voice — what you bought, how much, and which
               job it&apos;s for.
             </p>
@@ -61,7 +61,7 @@ export default async function SpeakToMotkoPage() {
 
           <Card className="flex flex-col items-start gap-3">
             <h2 className="text-lg font-semibold">Update your business</h2>
-            <p className="text-sm text-secondary-text">
+            <p className="text-sm text-ink-2">
               Changed your rates, taken on a new team member, or updated your
               details? Keep Motko current so every quote stays accurate.
             </p>

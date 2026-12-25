@@ -91,12 +91,12 @@ export const CreateInvoiceForm = ({ quoteId, quoteTotal, previewAmounts, jobId, 
     if (result.payoutSetupRequired) {
       return (
         <div className="flex flex-col gap-2 text-sm">
-          <p className="text-success">
+          <p className="text-paid">
             {result.delivered
               ? `Invoice sent to ${name} (email).`
               : `Invoice created for ${name}.`}
           </p>
-          <p className="text-text-secondary">
+          <p className="text-ink-2">
             To let customers pay online — straight to your bank — finish setting
             up payouts. Until then, arrange payment with {name} directly.
           </p>
@@ -107,8 +107,8 @@ export const CreateInvoiceForm = ({ quoteId, quoteTotal, previewAmounts, jobId, 
     if (result.delivered) {
       return (
         <div className="flex flex-col gap-1 text-sm">
-          <p className="text-success">Invoice sent to {name} (email).</p>
-          <p className="text-text-secondary">
+          <p className="text-paid">Invoice sent to {name} (email).</p>
+          <p className="text-ink-2">
             They can pay online through the link. We&apos;ll email you when the payment lands.
             Nothing else needs you until then.
           </p>
@@ -118,7 +118,7 @@ export const CreateInvoiceForm = ({ quoteId, quoteTotal, previewAmounts, jobId, 
     }
     return (
       <div className="flex flex-col gap-2 text-sm">
-        <p className="text-text-secondary">
+        <p className="text-ink-2">
           Invoice created, but there&apos;s no way to email {name} — copy the payment link and
           send it over yourself.
         </p>
@@ -235,11 +235,11 @@ export const CreateInvoiceForm = ({ quoteId, quoteTotal, previewAmounts, jobId, 
           onChange={(e) => setDueDate(e.target.value)}
         />
       </div>
-      <p className="text-xs text-text-secondary">
+      <p className="text-xs text-ink-2">
         We work out the amount automatically — the deposit from your contract, or
         the balance left on the quote.
       </p>
-      {error && <p className="text-sm text-error">{error}</p>}
+      {error && <p className="text-sm text-red">{error}</p>}
       <Button type="submit" disabled={isPending || sent} className="self-start">
         {sent ? "Sent ✓" : isPending ? "Sending…" : "Send invoice"}
       </Button>

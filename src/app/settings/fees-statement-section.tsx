@@ -134,13 +134,13 @@ export const FeesStatementSection = async ({ contractorId }: Props) => {
       */}
       <Card className="space-y-4">
         <div>
-          <p className="text-xs font-medium text-text-secondary">
+          <p className="text-xs font-medium text-ink-2">
             Taken from payments
           </p>
           <p className="text-lg font-semibold tabular-nums">
             {formatGBP(atSourceTotals.grossPennies / 100)}
           </p>
-          <p className="text-xs text-text-secondary">
+          <p className="text-xs text-ink-2">
             {atSourceTotals.jobCount} paid job
             {atSourceTotals.jobCount === 1 ? "" : "s"} · net{" "}
             {formatGBP(atSourceTotals.netPennies / 100)} + VAT{" "}
@@ -168,14 +168,14 @@ export const FeesStatementSection = async ({ contractorId }: Props) => {
             Not a fixed historical bucket: every hand-marked-paid job still
             lands here, so the copy must not call it legacy. */}
         {accrued.jobCount > 0 && (
-          <div className="border-t border-border pt-3">
-            <p className="text-xs font-medium text-text-secondary">
+          <div className="border-t border-line pt-3">
+            <p className="text-xs font-medium text-ink-2">
               Recorded, not charged
             </p>
-            <p className="text-lg font-semibold tabular-nums text-text-secondary">
+            <p className="text-lg font-semibold tabular-nums text-ink-2">
               {formatGBP(accrued.grossPennies / 100)}
             </p>
-            <p className="text-xs text-text-secondary">
+            <p className="text-xs text-ink-2">
               {accrued.jobCount} paid job{accrued.jobCount === 1 ? "" : "s"} where the
               fee couldn&apos;t come out of the payment — marked paid by hand, or
               settled before fees came out at source. There&apos;s nothing to pay.
@@ -184,8 +184,8 @@ export const FeesStatementSection = async ({ contractorId }: Props) => {
         )}
 
         {atSource.length > 0 && (
-          <div className="space-y-3 border-t border-border pt-3">
-            <p className="text-xs font-medium text-text-secondary">
+          <div className="space-y-3 border-t border-line pt-3">
+            <p className="text-xs font-medium text-ink-2">
               Fees taken at payment
             </p>
             <ul className="space-y-3">
@@ -199,12 +199,12 @@ export const FeesStatementSection = async ({ contractorId }: Props) => {
                       <p className="text-sm font-medium">
                         {j.paid_at ? formatDate(j.paid_at) : "Paid"}
                         {isReversed && (
-                          <span className="ml-2 text-xs text-text-secondary">
+                          <span className="ml-2 text-xs text-ink-2">
                             · Reversed (kept)
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-text-secondary">
+                      <p className="text-xs text-ink-2">
                         Taken from payment · net{" "}
                         {formatGBP((j.fee_net_pennies ?? 0) / 100)} + VAT{" "}
                         {formatGBP((j.fee_vat_pennies ?? 0) / 100)}
@@ -221,8 +221,8 @@ export const FeesStatementSection = async ({ contractorId }: Props) => {
         )}
 
         {collections.length > 0 && (
-          <div className="space-y-3 border-t border-border pt-3">
-            <p className="text-xs font-medium text-text-secondary">Collections</p>
+          <div className="space-y-3 border-t border-line pt-3">
+            <p className="text-xs font-medium text-ink-2">Collections</p>
             <ul className="space-y-3">
               {collections.map((c) => (
                 <li key={c.id} className="flex items-start justify-between gap-3">
@@ -230,7 +230,7 @@ export const FeesStatementSection = async ({ contractorId }: Props) => {
                     <p className="text-sm font-medium">
                       {formatDate(c.period_start)} – {formatDate(c.period_end)}
                     </p>
-                    <p className="text-xs text-text-secondary">
+                    <p className="text-xs text-ink-2">
                       {STATUS_LABEL[c.status] ?? c.status}
                       {c.collected_at ? ` · ${formatDate(c.collected_at)}` : ""} · net{" "}
                       {formatGBP(c.net_pennies / 100)} + VAT {formatGBP(c.vat_pennies / 100)}

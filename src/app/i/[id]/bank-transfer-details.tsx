@@ -42,7 +42,7 @@ const CopyValueButton = ({ value, what }: { value: string; what: string }) => {
           toast("Couldn't copy — try again.");
         }
       }}
-      className="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-semibold text-green transition-colors duration-150 hover:text-green-hover active:text-green-hover"
+      className="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-semibold text-green transition-colors duration-150 hover:text-green-press active:text-green-press"
     >
       Copy
     </button>
@@ -60,7 +60,7 @@ const Row = ({
 }) => (
   <div className="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
     <div className="min-w-0">
-      <p className="text-xs text-ink-secondary">{label}</p>
+      <p className="text-xs text-ink-2">{label}</p>
       <p className="display truncate text-base font-bold text-ink">{value}</p>
     </div>
     {copy && <CopyValueButton value={copy.value} what={copy.what} />}
@@ -74,7 +74,7 @@ export const BankTransferDetails = ({
   amount,
   reference,
 }: BankTransferDetailsProps) => (
-  <div className="flex flex-col rounded-card border border-line-strong bg-card px-4 py-1">
+  <div className="flex flex-col rounded-card border border-line bg-canvas px-4 py-1">
     <Row label="Account name" value={accountHolderName} />
     <Row
       label="Sort code"

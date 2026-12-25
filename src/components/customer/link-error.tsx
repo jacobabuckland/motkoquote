@@ -50,14 +50,14 @@ export const CustomerLinkError = ({
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-6 pb-6 pt-page-safe">
-      <div className="flex w-full max-w-sm flex-col items-start gap-3 rounded-card border border-line bg-card px-5 py-6">
+      <div className="flex w-full max-w-sm flex-col items-start gap-3 rounded-card border border-line bg-canvas px-5 py-6">
         <h1 className="text-base font-semibold text-ink">
           We couldn&apos;t open this {document}
         </h1>
         {/* Says whose fault it is, because it is ours, and says what is safe —
             a customer who has just tried to accept a quote needs to know
             whether they accidentally did. */}
-        <p className="text-sm text-ink-secondary">
+        <p className="text-sm text-ink-2">
           Something went wrong at our end, not yours. Nothing you&apos;ve done has been
           lost. Try again in a moment.
         </p>
@@ -68,7 +68,7 @@ export const CustomerLinkError = ({
             log against the same failure. Without it a customer's "it didn't
             work" cannot be matched to anything. */}
         {error.digest && (
-          <p className="text-xs text-ink-muted">
+          <p className="text-xs text-ink-3">
             If it keeps happening, tell the tradesperson who sent you this link and
             quote <span className="font-mono">{error.digest}</span>.
           </p>

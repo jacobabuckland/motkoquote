@@ -143,8 +143,8 @@ const summaryFromMachine = (state: MachineState): FinishSummary => ({
 const TranscriptLine = ({ turn }: { turn: TranscriptTurn }) => (
   <div className="mb-2 last:mb-0">
     <span
-      className={`mr-1.5 text-xs font-semibold uppercase tracking-wide ${
-        turn.speaker === "assistant" ? "text-accent" : "text-text-secondary"
+      className={`mr-1.5 text-xs font-semibold   ${
+        turn.speaker === "assistant" ? "text-green" : "text-ink-2"
       }`}
     >
       {turn.speaker === "assistant" ? "Motko" : "You"}
@@ -1157,7 +1157,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             data-testid="voice-transcript"
             className={`w-full max-w-sm text-sm ${
               displayTranscript.length > 0
-                ? "rounded-lg border border-border bg-surface p-3"
+                ? "rounded-lg border border-line bg-canvas p-3"
                 : ""
             }`}
             style={{ maxHeight: "200px", overflowY: "auto" }}
@@ -1192,7 +1192,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
               // typed-quote alternative is actually being reached for.
             />
           )}
-          {error && <p className="text-sm text-error">{error}</p>}
+          {error && <p className="text-sm text-red">{error}</p>}
         </main>
       </div>
     );
@@ -1211,7 +1211,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
         <div
           ref={transcriptContainerRef}
           data-testid="voice-transcript"
-          className="w-full max-w-sm rounded-lg border border-border bg-surface p-3 text-sm"
+          className="w-full max-w-sm rounded-lg border border-line bg-canvas p-3 text-sm"
           style={{ maxHeight: "200px", overflowY: "auto" }}
           onScroll={handleTranscriptScroll}
         >
@@ -1223,7 +1223,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
         <div className="flex w-full max-w-sm flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-2 text-center">
             <h1 className="text-2xl font-semibold">New job</h1>
-            <p className="text-sm text-text-secondary" aria-live="polite">
+            <p className="text-sm text-ink-2" aria-live="polite">
               {callState === "finishing" && !pipelineFailed
                 ? "Nearly there"
                 : phase === "followup" && callState !== "finishing" && callState !== "error"
@@ -1240,7 +1240,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             <>
           {phase === "followup" && activeQuestion && callState !== "finishing" && (
             <Card className="flex w-full flex-col gap-1 text-center">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Quick question
               </h2>
               <p className="text-base font-medium">{followupQuestionText(activeQuestion)}</p>
@@ -1249,7 +1249,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
 
           {sowState && sowState.rooms.length > 0 && (
             <Card className="flex w-full flex-col gap-2 text-sm">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Scope so far
               </h2>
               <ul className="flex flex-col gap-1">
@@ -1258,7 +1258,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
                     <span className="font-medium">{room.name}</span>
                     {room.dimensions ? ` (${room.dimensions})` : ""}
                     {room.work_items.length > 0 && (
-                      <span className="text-text-secondary">
+                      <span className="text-ink-2">
                         {" — "}
                         {room.work_items.join(", ")}
                       </span>
@@ -1288,18 +1288,18 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
               <div
                 className={`flex h-20 w-20 items-center justify-center rounded-full p-5 transition-colors duration-150 ${
                   callState === "listening"
-                    ? "bg-accent shadow-mic-glow"
+                    ? "bg-green"
                     : callState === "speaking"
-                      ? "animate-pulse bg-accent"
+                      ? "animate-pulse bg-green"
                       : callState === "thinking"
-                        ? "animate-pulse bg-accent/50"
-                        : "bg-accent/50"
+                        ? "animate-pulse bg-green/50"
+                        : "bg-green/50"
                 }`}
               >
                 {callState === "listening" ? (
                   <MicLevelMeter level={micLevel} />
                 ) : (
-                  <span className="text-sm font-medium text-accent-foreground">
+                  <span className="text-sm font-medium text-white">
                     {callState === "connecting" ? "…" : ""}
                   </span>
                 )}
@@ -1312,7 +1312,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
               which of the two listening states this is. `aria-live` moved here
               with it — this line is the one that actually changes. */}
           {callState !== "finishing" && callState !== "error" && (
-            <p className="text-sm text-ink-secondary" aria-live="polite">
+            <p className="text-sm text-ink-2" aria-live="polite">
               {callState === "connecting"
                 ? "Connecting…"
                 : callState === "speaking"
@@ -1372,23 +1372,23 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                         done
-                          ? "bg-accent text-accent-foreground"
+                          ? "bg-green text-white"
                           : active
-                            ? "bg-accent/15 text-accent"
-                            : "bg-surface-hover text-text-secondary"
+                            ? "bg-green/15 text-green"
+                            : "bg-surface text-ink-2"
                       }`}
                     >
                       {done ? (
                         "✓"
                       ) : active ? (
-                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-green border-t-transparent" />
                       ) : (
                         i + 1
                       )}
                     </span>
                     <span
                       className={`text-sm ${
-                        active || done ? "font-medium" : "text-text-secondary"
+                        active || done ? "font-medium" : "text-ink-2"
                       }`}
                     >
                       {label}
@@ -1406,7 +1406,7 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
             <div className="flex w-full flex-col items-center gap-4 text-center">
               <div className="flex flex-col gap-1">
                 <p className="text-sm font-medium">This is taking longer than it should.</p>
-                <p className="text-xs text-text-secondary">{adapter.failureBody}</p>
+                <p className="text-xs text-ink-2">{adapter.failureBody}</p>
               </div>
               <div className="flex w-full flex-col gap-2">
                 <Button type="button" variant="primary" onClick={retry}>
@@ -1428,11 +1428,11 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
 
           {error && callState === "error" && !pipelineFailed && (
             <div className="flex flex-col items-center gap-2 text-center">
-              <p className="text-sm text-error">{error}</p>
+              <p className="text-sm text-red">{error}</p>
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-green underline underline-offset-4 hover:text-green-press"
               >
                 Try again
               </button>

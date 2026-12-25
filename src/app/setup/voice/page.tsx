@@ -438,7 +438,7 @@ export default function SetupVoicePage() {
         <form action={signOut}>
           <button
             type="submit"
-            className="text-sm text-text-secondary hover:text-foreground"
+            className="text-sm text-ink-2 hover:text-ink"
           >
             Sign out
           </button>
@@ -484,19 +484,19 @@ export default function SetupVoicePage() {
         <div className="flex w-full max-w-sm flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-2 text-center">
             <h1 className="text-2xl font-semibold">Set up your business</h1>
-            <p className="text-sm text-text-secondary">{statusLabel[callState]}</p>
+            <p className="text-sm text-ink-2">{statusLabel[callState]}</p>
           </div>
 
           {capturedFields.length > 0 && (
             <Card className="flex w-full flex-col gap-2 text-sm">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Captured so far
               </h2>
               <ul className="flex flex-col gap-1">
                 {capturedFields.map(([label, value]) => (
                   <li key={label}>
                     <span className="font-medium">{label}:</span>{" "}
-                    <span className="text-text-secondary">{value}</span>
+                    <span className="text-ink-2">{value}</span>
                   </li>
                 ))}
               </ul>
@@ -505,7 +505,7 @@ export default function SetupVoicePage() {
 
           {setupState.team_members.length > 0 && (
             <Card className="flex w-full flex-col gap-2 text-sm">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Team
               </h2>
               <ul className="flex flex-col gap-1">
@@ -513,10 +513,10 @@ export default function SetupVoicePage() {
                   <li key={index}>
                     <span className="font-medium">{member.name}</span>
                     {member.role ? (
-                      <span className="text-text-secondary"> — {member.role}</span>
+                      <span className="text-ink-2"> — {member.role}</span>
                     ) : null}
                     {member.day_rate !== undefined ? (
-                      <span className="text-text-secondary"> · £{member.day_rate}/day</span>
+                      <span className="text-ink-2"> · £{member.day_rate}/day</span>
                     ) : null}
                   </li>
                 ))}
@@ -526,12 +526,12 @@ export default function SetupVoicePage() {
 
           {setupState.notes.length > 0 && (
             <Card className="flex w-full flex-col gap-2 text-sm">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Notes
               </h2>
               <ul className="flex flex-col gap-1">
                 {setupState.notes.map((note, index) => (
-                  <li key={index} className="text-text-secondary">
+                  <li key={index} className="text-ink-2">
                     {note}
                   </li>
                 ))}
@@ -541,11 +541,11 @@ export default function SetupVoicePage() {
 
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-20 w-20 items-center justify-center rounded-full text-sm font-medium text-accent-foreground ${
+              className={`flex h-20 w-20 items-center justify-center rounded-full text-sm font-medium text-white ${
                 callState === "speaking" || callState === "listening"
-                  ? "bg-accent"
-                  : "bg-accent/50"
-              } ${micActive ? "animate-pulse ring-4 ring-accent/40" : ""}`}
+                  ? "bg-green"
+                  : "bg-green/50"
+              } ${micActive ? "animate-pulse ring-4 ring-green/40" : ""}`}
               aria-live="polite"
             >
               {callState === "connecting" || callState === "finishing" ? "…" : "Live"}
@@ -557,20 +557,20 @@ export default function SetupVoicePage() {
               <button
                 type="button"
                 onClick={toggleMute}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-green underline underline-offset-4 hover:text-green-press"
               >
                 {muted ? "Unmute" : "Mute"}
               </button>
               <button
                 type="button"
                 onClick={() => void finishConversation()}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary underline underline-offset-4"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-ink-2 underline underline-offset-4"
               >
                 Done — save my details
               </button>
               <Link
                 href="/setup"
-                className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary underline underline-offset-4"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-ink-2 underline underline-offset-4"
               >
                 I&apos;d rather fill it in manually
               </Link>
@@ -579,7 +579,7 @@ export default function SetupVoicePage() {
 
           {transcript.length > 0 && (
             <Card className="flex w-full flex-col gap-2">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+              <h2 className="text-xs font-medium   text-ink-2">
                 Conversation
               </h2>
               <div className="flex max-h-56 flex-col gap-2 overflow-y-auto text-sm">
@@ -588,8 +588,8 @@ export default function SetupVoicePage() {
                     key={entry.id}
                     className={
                       entry.role === "assistant"
-                        ? "text-text-secondary"
-                        : "font-medium text-foreground"
+                        ? "text-ink-2"
+                        : "font-medium text-ink"
                     }
                   >
                     <span className="font-medium">
@@ -605,17 +605,17 @@ export default function SetupVoicePage() {
 
           {error && (
             <div className="flex flex-col items-center gap-2 text-center">
-              <p className="text-sm text-error">{error}</p>
+              <p className="text-sm text-red">{error}</p>
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-green underline underline-offset-4 hover:text-green-press"
               >
                 Try again
               </button>
               <Link
                 href="/setup"
-                className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary underline underline-offset-4"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-ink-2 underline underline-offset-4"
               >
                 I&apos;d rather fill it in manually
               </Link>

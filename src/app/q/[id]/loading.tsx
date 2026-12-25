@@ -15,7 +15,7 @@ export default function QuoteLoading() {
         </div>
 
         {/* Line items card */}
-        <Card className="flex flex-col divide-y divide-border p-0">
+        <Card className="flex flex-col divide-y divide-line p-0">
           <div className="flex justify-between gap-4 px-4 py-3">
             <Skeleton className="h-4 w-48" />
             <Skeleton className="h-4 w-16" />
@@ -31,7 +31,7 @@ export default function QuoteLoading() {
         </Card>
 
         {/* Totals section */}
-        <div className="flex flex-col gap-1 border-t border-border pt-3">
+        <div className="flex flex-col gap-1 border-t border-line pt-3">
           <div className="flex justify-between">
             <Skeleton className="h-4 w-20" />
             <Skeleton className="h-4 w-16" />

@@ -10,6 +10,6 @@
 export const Skeleton = ({ className = "" }: { className?: string }) => (
   <div
     data-testid="skeleton"
-    className={`animate-pulse rounded-control bg-card-hover ${className}`}
+    className={`animate-pulse rounded-control bg-surface ${className}`}
   />
 );

@@ -129,7 +129,7 @@ export default async function InvoicePaidPage({
           className="h-12 w-12 rounded-md object-contain"
         />
       ) : companyName ? (
-        <div className="flex h-12 w-12 items-center justify-center rounded-md bg-primary-light text-xl font-semibold text-primary">
+        <div className="flex h-12 w-12 items-center justify-center rounded-md bg-paid-soft text-xl font-semibold text-green">
           {companyName.charAt(0).toUpperCase()}
         </div>
       ) : null}
@@ -140,7 +140,7 @@ export default async function InvoicePaidPage({
 
           {/* Amount and payee line */}
           {amount !== null && (
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               You paid {formatGBP(amount)}
               {companyName ? ` to ${companyName}` : ""}
             </p>
@@ -148,7 +148,7 @@ export default async function InvoicePaidPage({
 
           {/* Payment date */}
           {paidAt && (
-            <p className="text-sm text-text-secondary">{formatDate(paidAt)}</p>
+            <p className="text-sm text-ink-2">{formatDate(paidAt)}</p>
           )}
         </div>
       ) : null}

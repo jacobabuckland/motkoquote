@@ -110,14 +110,14 @@ export const WithdrawContractButton = ({ contractId, customerName }: Props) => {
           }}
         >
           <div
-            className="flex w-full max-w-md flex-col gap-4 rounded-t-2xl bg-surface p-5 pb-safe shadow-hover sm:rounded-2xl"
+            className="flex w-full max-w-md flex-col gap-4 rounded-t-2xl bg-canvas p-5 pb-safe sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-lg font-semibold">Withdraw this contract?</h2>
 
             {/* The consequence, before the confirm, in words a person reads
                 rather than skips. */}
-            <div className="rounded-card bg-surface-hover p-3 text-sm text-text-secondary">
+            <div className="rounded-card bg-surface p-3 text-sm text-ink-2">
               {/* ONE text node, not `{who} won't …`. That form renders two
                   adjacent text nodes, and pass 14 read the result back as
                   "QAwon't be able to sign it" — the space is in the DOM (the
@@ -125,7 +125,7 @@ export const WithdrawContractButton = ({ contractId, customerName }: Props) => {
                   anything that walks child nodes and joins them without a
                   separator loses it, and a screen reader is one such thing.
                   Interpolating the sentence costs nothing and cannot split. */}
-              <p className="mb-1 font-medium text-foreground">
+              <p className="mb-1 font-medium text-ink">
                 {`${who} won't be able to sign it`}
               </p>
               <p>

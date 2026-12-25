@@ -15,10 +15,10 @@ export const EmptyState = ({
   description?: string;
   action?: ReactNode;
 }) => (
-  <div className="flex flex-col items-start gap-1.5 rounded-card border border-line bg-card px-4 py-5">
+  <div className="flex flex-col items-start gap-1.5 rounded-card border border-line bg-canvas px-4 py-5">
     <p className="text-sm font-semibold text-ink">{title}</p>
     {description && (
-      <p className="max-w-prose text-sm text-ink-secondary">{description}</p>
+      <p className="max-w-prose text-sm text-ink-2">{description}</p>
     )}
     {action && <div className="mt-1.5">{action}</div>}
   </div>

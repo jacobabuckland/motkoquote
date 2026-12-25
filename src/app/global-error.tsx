@@ -24,16 +24,16 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="min-h-full bg-background text-foreground">
+      <body className="min-h-full bg-canvas text-ink">
         <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
           <p className="text-sm font-medium">That didn&apos;t load</p>
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             Something went wrong. Check your connection and try again.
           </p>
           <button
             type="button"
             onClick={reset}
-            className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 text-sm font-medium text-accent-foreground"
+            className="inline-flex min-h-11 items-center rounded-control bg-green px-4 text-sm font-medium text-white"
           >
             Try again
           </button>

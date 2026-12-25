@@ -207,7 +207,7 @@ export function Disclosure({
           strokeLinejoin="round"
           aria-hidden="true"
           focusable="false"
-          className="disclosure-chevron h-4 w-4 shrink-0 text-ink-secondary"
+          className="disclosure-chevron h-4 w-4 shrink-0 text-ink-2"
           style={{
             transform: isOpen ? "rotate(90deg)" : "rotate(0deg)",
             transitionProperty: "transform",

@@ -23,11 +23,11 @@ export const Checkbox = ({ label, id, className = "", onChange, ...props }: Prop
       <input
         id={checkboxId}
         type="checkbox"
-        className={`mt-0.5 h-5 w-5 shrink-0 accent-primary ${className}`}
+        className={`mt-0.5 h-5 w-5 shrink-0 accent-green ${className}`}
         onChange={handleChange}
         {...props}
       />
-      <span className="text-foreground">{label}</span>
+      <span className="text-ink">{label}</span>
     </label>
   );
 };

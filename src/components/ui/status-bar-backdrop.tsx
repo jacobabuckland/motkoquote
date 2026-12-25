@@ -3,7 +3,7 @@
 // `viewportFit: "cover"` in the root layout means the document starts at the
 // physical top of the screen with the status bar over it. The top bars carry
 // their own inset so they sit below the notch — but AppHeader is `border-b
-// bg-ground`, not sticky, so once a long page scrolls it leaves and body
+// bg-canvas`, not sticky, so once a long page scrolls it leaves and body
 // content passes under the clock and battery with nothing behind it. That is
 // how a contractor's fee figures came to render behind "22:49" on Settings.
 //
@@ -46,7 +46,7 @@
 // web content can never reach the clock in the shell no matter how far it
 // scrolls. There was nothing there to protect.
 //
-// What the 62px of opaque bg-ground DID cover, once --safe-top correctly zeroed
+// What the 62px of opaque bg-canvas DID cover, once --safe-top correctly zeroed
 // the bars' padding inside the shell, was the bars themselves: AppHeader's
 // company-name link to /dashboard landed at screen y≈74-118 and PageHeader's
 // "← Back" at y≈78-98, both inside the backdrop's y=62-124. Neither was gone;
@@ -60,6 +60,6 @@ export const StatusBarBackdrop = () => (
   <div
     aria-hidden
     data-testid="status-bar-backdrop"
-    className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[var(--safe-top)] bg-ground"
+    className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[var(--safe-top)] bg-canvas"
   />
 );

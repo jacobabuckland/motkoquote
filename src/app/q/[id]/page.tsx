@@ -196,7 +196,7 @@ export default async function PublicQuotePage({
             >
               {job.contractor.company_name}
             </h1>
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               Quote for {job.customer?.name ?? "you"}
             </p>
           </div>
@@ -207,13 +207,13 @@ export default async function PublicQuotePage({
             states it in ("What the work IS, before what it costs"). */}
         {scope && <QuoteScopeSection scope={scope} />}
 
-        <Card className="flex flex-col divide-y divide-border p-0 text-sm">
+        <Card className="flex flex-col divide-y divide-line p-0 text-sm">
           {lineItems.map((item, index) => (
             <div key={index} className="flex justify-between gap-4 px-4 py-3">
               <div className="flex flex-col gap-1">
                 <span>{item.description}</span>
                 {item.people && item.people.length > 1 && (
-                  <ul className="flex flex-col gap-0.5 text-xs text-text-secondary">
+                  <ul className="flex flex-col gap-0.5 text-xs text-ink-2">
                     {item.people.map((person, pi) => (
                       <li key={pi}>
                         {person.label} — {person.days} {person.days === 1 ? "day" : "days"}
@@ -222,14 +222,14 @@ export default async function PublicQuotePage({
                   </ul>
                 )}
                 {item.includes_tasks && item.includes_tasks.length > 0 && (
-                  <ul className="flex flex-col gap-0.5 text-xs text-text-secondary">
+                  <ul className="flex flex-col gap-0.5 text-xs text-ink-2">
                     {item.includes_tasks.map((task, ti) => (
                       <li key={ti}>{task}</li>
                     ))}
                   </ul>
                 )}
                 {item.customer_note && (
-                  <span className="text-xs text-text-secondary">{item.customer_note}</span>
+                  <span className="text-xs text-ink-2">{item.customer_note}</span>
                 )}
                 {item.unpriced && (
                   <span className="text-xs font-medium">{UNPRICED_LINE_NOTE}</span>
@@ -242,10 +242,10 @@ export default async function PublicQuotePage({
           ))}
         </Card>
 
-        <div className="flex flex-col gap-1 border-t border-border pt-3 text-sm">
+        <div className="flex flex-col gap-1 border-t border-line pt-3 text-sm">
           {totals.subtotal !== totals.total && (
             <div className="flex justify-between">
-              <span className="text-text-secondary">Subtotal</span>
+              <span className="text-ink-2">Subtotal</span>
               <span className="tabular-nums">{formatGBP(totals.subtotal)}</span>
             </div>
           )}
@@ -259,7 +259,7 @@ export default async function PublicQuotePage({
               one, so both cases now say what actually happened. */}
           {totals.vat > 0 && (
             <div className="flex justify-between">
-              <span className="text-text-secondary">VAT (20%)</span>
+              <span className="text-ink-2">VAT (20%)</span>
               <span className="tabular-nums">{formatGBP(totals.vat)}</span>
             </div>
           )}
@@ -281,7 +281,7 @@ export default async function PublicQuotePage({
               Nothing renders where no deposit was agreed, or where one was
               agreed at nothing. See depositLine. */}
           {depositNote && (
-            <p className="mt-2 text-sm text-text-secondary">{depositNote}</p>
+            <p className="mt-2 text-sm text-ink-2">{depositNote}</p>
           )}
         </div>
 
@@ -292,7 +292,7 @@ export default async function PublicQuotePage({
         {divergence && (
           <div
             role="status"
-            className="rounded-md border border-amber bg-amber-tint p-4 text-sm text-amber-ink"
+            className="rounded-md border border-line-control bg-hivis-soft p-4 text-sm text-ink"
           >
             <p className="font-medium">{SENT_QUOTE_CHANGED_HEADING}</p>
             <p className="mt-1">
@@ -317,7 +317,7 @@ export default async function PublicQuotePage({
         </InlineLink>
 
         {job.contractor.branding?.footer_terms && (
-          <p className="text-xs text-text-muted">
+          <p className="text-xs text-ink-3">
             {job.contractor.branding.footer_terms}
           </p>
         )}

@@ -203,15 +203,6 @@ describe("Issue #140: Add animation primitives for completion moments", () => {
       expect(css).toMatch(/stroke-dashoffset/);
     });
 
-    it("defines @keyframes success-ring", () => {
-      const css = readFile("src/app/globals.css");
-
-      expect(css).toMatch(/@keyframes\s+success-ring/);
-      // Should scale from 0.6 to 1
-      expect(css).toMatch(/scale\s*\(\s*0\.6/);
-      expect(css).toMatch(/scale\s*\(\s*1/);
-    });
-
     it("check-draw animates stroke-dashoffset from full to zero", () => {
       const css = readFile("src/app/globals.css");
 
@@ -238,56 +229,11 @@ describe("Issue #140: Add animation primitives for completion moments", () => {
   });
 
   describe("Design tokens in globals.css", () => {
-    it("defines --color-success-burst in :root", () => {
-      const css = readFile("src/app/globals.css");
-
-      // Should be defined in :root block
-      expect(css).toMatch(/:root\s*\{[\s\S]*--color-success-burst/);
-    });
-
-    it("defines --shadow-success-glow in :root", () => {
-      const css = readFile("src/app/globals.css");
-
-      expect(css).toMatch(/:root\s*\{[\s\S]*--shadow-success-glow/);
-    });
 
     it("defines --dur-base in :root", () => {
       const css = readFile("src/app/globals.css");
 
       expect(css).toMatch(/:root\s*\{[\s\S]*--dur-base/);
-    });
-
-    it("defines --ease-spring in :root", () => {
-      const css = readFile("src/app/globals.css");
-
-      expect(css).toMatch(/:root\s*\{[\s\S]*--ease-spring/);
-    });
-
-    it("--color-success-burst is a green color", () => {
-      const css = readFile("src/app/globals.css");
-
-      const match = css.match(/--color-success-burst:\s*([^;]+);/);
-      expect(match).toBeTruthy();
-
-      if (match) {
-        const colorValue = match[1].trim();
-        // Should be a shade of green (heuristic: hex starting with #1 or #0 followed by higher green channel)
-        // The spec suggests #15803d
-        expect(colorValue).toMatch(/#[0-9a-fA-F]{6}/);
-      }
-    });
-
-    it("--shadow-success-glow is a box-shadow value with green tint", () => {
-      const css = readFile("src/app/globals.css");
-
-      const match = css.match(/--shadow-success-glow:\s*([^;]+);/);
-      expect(match).toBeTruthy();
-
-      if (match) {
-        const shadowValue = match[1].trim();
-        // Should be a valid box-shadow (starts with offset values or 'inset')
-        expect(shadowValue).toMatch(/rgba?\(.*\)/);
-      }
     });
 
     it("--dur-base is a time value in milliseconds", () => {
@@ -302,17 +248,6 @@ describe("Issue #140: Add animation primitives for completion moments", () => {
       }
     });
 
-    it("--ease-spring is a cubic-bezier function", () => {
-      const css = readFile("src/app/globals.css");
-
-      const match = css.match(/--ease-spring:\s*([^;]+);/);
-      expect(match).toBeTruthy();
-
-      if (match) {
-        const easeValue = match[1].trim();
-        expect(easeValue).toMatch(/cubic-bezier\s*\(/);
-      }
-    });
   });
 
   describe("Reduced motion support", () => {

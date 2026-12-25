@@ -11,11 +11,11 @@ type Props = {
  */
 export const StripeSetupPrompt = ({ onboardingUrl }: Props) => {
   return (
-    <div className="rounded-card border border-line-strong bg-amber-tint p-4">
+    <div className="rounded-card border border-line bg-hivis-soft p-4">
       <p className="mb-3 text-sm font-medium text-ink">
         Complete your Stripe setup to accept payments
       </p>
-      <p className="mb-4 text-sm text-ink-secondary">
+      <p className="mb-4 text-sm text-ink-2">
         Customers can&apos;t pay this invoice yet because your payment account
         isn&apos;t fully set up. Complete the onboarding to start receiving
         payments.

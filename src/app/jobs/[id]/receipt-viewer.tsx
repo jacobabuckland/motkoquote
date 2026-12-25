@@ -40,7 +40,7 @@ export function ReceiptViewer({ evidenceUrl, onClose }: ReceiptViewerProps) {
           type="button"
           variant="secondary"
           onClick={onClose}
-          className="bg-card text-ink hover:bg-card-hover"
+          className="bg-canvas text-ink hover:bg-surface"
         >
           ✕ Close
         </Button>
@@ -55,7 +55,7 @@ export function ReceiptViewer({ evidenceUrl, onClose }: ReceiptViewerProps) {
         )}
 
         {error && (
-          <div className="max-w-md rounded-md border border-red bg-error-bg p-4 text-error">
+          <div className="max-w-md rounded-md border border-red bg-red-soft p-4 text-red">
             <p className="font-semibold">Failed to load photo</p>
             <p className="text-sm mt-2">{error}</p>
           </div>

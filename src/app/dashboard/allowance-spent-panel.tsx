@@ -34,12 +34,12 @@ export function AllowanceSpentPanel() {
       <h2 className="display text-xl font-bold">
         You&apos;ve used your {FREE_JOB_ALLOWANCE} free jobs
       </h2>
-      <p className="max-w-prose text-sm text-ink-secondary">
+      <p className="max-w-prose text-sm text-ink-2">
         Nothing has changed yet — you can carry on quoting as normal. Motko is
         £{price} a month from your next paid job, plus the usual fee on each job
         you get paid for.
       </p>
-      <p className="max-w-prose text-sm text-ink-secondary">
+      <p className="max-w-prose text-sm text-ink-2">
         Add a card so your next job goes through without interruption. Without
         one, motko can&apos;t take payment and your account moves to view-only.
       </p>
@@ -53,7 +53,7 @@ export function AllowanceSpentPanel() {
         </Link>
       </div>
 
-      <p className="max-w-prose text-xs text-ink-secondary">
+      <p className="max-w-prose text-xs text-ink-2">
         Refer another trade and you&apos;ll earn 3 more free jobs as soon as they
         send their first quote with Motko. You can cancel any time in Settings —
         your signed contracts, invoices and job history stay available.

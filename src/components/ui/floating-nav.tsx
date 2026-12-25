@@ -63,7 +63,7 @@ export const FloatingNav = () => {
           href="/motko"
           aria-label="Speak to Motko"
           onClick={() => tap()}
-          className="floating-rise fixed right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-green text-white shadow-elevated transition-transform duration-150 active:scale-95 bottom-[calc(5.75rem+env(safe-area-inset-bottom))]"
+          className="sheet-rise fixed right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-green text-white shadow-float transition-transform duration-150 active:scale-95 bottom-[calc(5.75rem+env(safe-area-inset-bottom))]"
         >
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <rect x="9" y="3.5" width="6" height="11" rx="3" />
@@ -73,7 +73,7 @@ export const FloatingNav = () => {
       )}
       <nav
         aria-label="Main"
-        className="floating-rise fixed inset-x-0 z-40 mx-auto flex w-[min(calc(100%-2.5rem),26rem)] items-center justify-between gap-1 rounded-2xl bg-ink p-1.5 shadow-elevated bottom-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        className="sheet-rise fixed inset-x-0 z-40 mx-auto flex w-[min(calc(100%-2.5rem),26rem)] items-center justify-between gap-1 rounded-2xl bg-ink p-1.5 shadow-float bottom-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
         {NAV_TABS.map((tab) => {
           const active = tab.id === current;
@@ -84,7 +84,7 @@ export const FloatingNav = () => {
               aria-current={active ? "page" : undefined}
               onClick={() => tap()}
               className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-medium transition-colors duration-150 ${
-                active ? "bg-ground/15 text-ground" : "text-ground/70 active:bg-ground/10"
+                active ? "bg-canvas/15 text-canvas" : "text-canvas/70 active:bg-canvas/10"
               }`}
             >
               <Icon id={tab.id} />

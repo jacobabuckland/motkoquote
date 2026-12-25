@@ -397,11 +397,11 @@ export default async function DashboardPage() {
       <AppHeader companyName={contractor.company_name} onSignOut={signOut} />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-7 px-5 py-6">
         {/* The ledger figure is the headline. "Your work" is the h1 for
-            structure but is set as an eyebrow — nothing on this screen is
+            structure but is set as an text-xs font-semibold text-ink-2 — nothing on this screen is
             allowed to compete with the amount. */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col">
-            <h1 className="eyebrow mb-3">Your work</h1>
+            <h1 className="text-xs font-semibold text-ink-2 mb-3">Your work</h1>
             {!isFirstRun && (
               <DashboardHero
                 outstandingTotal={outstandingTotal}
@@ -430,7 +430,7 @@ export default async function DashboardPage() {
 
         {/* Read-only: a failed payment, or a subscription that has ended. */}
         {accountReadOnly && (
-          <div className="rounded-card border border-line-strong bg-amber-tint p-3 text-sm text-ink">
+          <div className="rounded-card border border-line bg-hivis-soft p-3 text-sm text-ink">
             {subscriptionEnded ? (
               <>
                 Your subscription has ended. You can still view and download
@@ -459,7 +459,7 @@ export default async function DashboardPage() {
         {isFirstRun ? (
           <Card className="flex flex-col items-start gap-3">
             <h2 className="display text-xl font-bold">Send your first quote</h2>
-            <p className="max-w-prose text-sm text-ink-secondary">
+            <p className="max-w-prose text-sm text-ink-2">
               Talk through a job and Motko turns it into a priced quote you can
               send in minutes. Everything you send shows up here to track.
             </p>
@@ -476,7 +476,7 @@ export default async function DashboardPage() {
               <h2 className="display flex items-baseline gap-2 text-lg font-bold">
                 Your move
                 {yourMoveCount > 0 && (
-                  <span className="text-sm font-bold text-amber">
+                  <span className="text-sm font-bold text-ink">
                     {yourMoveCount}
                   </span>
                 )}
@@ -491,7 +491,7 @@ export default async function DashboardPage() {
                 <>
                   {draftQuotes.length > 0 && (
                     <div className="flex flex-col gap-2">
-                      <h3 className="eyebrow">Draft quotes to finish</h3>
+                      <h3 className="text-xs font-semibold text-ink-2">Draft quotes to finish</h3>
                       {draftQuotes.map((quote) => (
                         <PipelineRow
                           key={quote.id}
@@ -512,9 +512,9 @@ export default async function DashboardPage() {
 
                   {quotesNeedingContract.length > 0 && (
                     <div className="flex flex-col gap-2">
-                      <h3 className="eyebrow">Accepted quotes awaiting contract</h3>
+                      <h3 className="text-xs font-semibold text-ink-2">Accepted quotes awaiting contract</h3>
                       {profileGapMessage && (
-                        <div className="keyline-move rounded-card border border-line-strong bg-amber-tint p-3 text-sm text-ink">
+                        <div className=" rounded-card border border-line bg-hivis-soft p-3 text-sm text-ink">
                           {profileGapMessage}{" "}
                           {/* The link carries the SECTION, not the page. Setup
                               is six collapsed Disclosures and none of them is
@@ -529,13 +529,13 @@ export default async function DashboardPage() {
                       {quotesNeedingContract.map((quote) => (
                         <Card
                           key={quote.id}
-                          className="keyline-move flex flex-col gap-3"
+                          className=" flex flex-col gap-3"
                         >
                           <div className="flex items-center justify-between gap-3">
                             {quote.job?.id ? (
                               <Link
                                 href={`/jobs/${quote.job.id}`}
-                                className="truncate text-sm font-semibold text-ink underline underline-offset-4 decoration-line-strong"
+                                className="truncate text-sm font-semibold text-ink underline underline-offset-4 decoration-line"
                               >
                                 {quote.job?.customer?.name ?? "Customer"}
                               </Link>
@@ -563,17 +563,17 @@ export default async function DashboardPage() {
 
                   {quotesNeedingInvoice.length > 0 && (
                     <div className="flex flex-col gap-2">
-                      <h3 className="eyebrow">Accepted quotes awaiting invoice</h3>
+                      <h3 className="text-xs font-semibold text-ink-2">Accepted quotes awaiting invoice</h3>
                       {quotesNeedingInvoice.map((quote) => (
                         <Card
                           key={quote.id}
-                          className="keyline-move flex flex-col gap-3"
+                          className=" flex flex-col gap-3"
                         >
                           <div className="flex items-center justify-between gap-3">
                             {quote.job?.id ? (
                               <Link
                                 href={`/jobs/${quote.job.id}`}
-                                className="truncate text-sm font-semibold text-ink underline underline-offset-4 decoration-line-strong"
+                                className="truncate text-sm font-semibold text-ink underline underline-offset-4 decoration-line"
                               >
                                 {quote.job?.customer?.name ?? "Customer"}
                               </Link>
@@ -600,12 +600,12 @@ export default async function DashboardPage() {
                               second implementation of it. */}
                           {quote.job && !canRaiseFinalInvoice({ workCompletedAt: quote.job.work_completed_at }) ? (
                             <div className="flex flex-col gap-2">
-                              <p className="text-sm text-text-secondary">
+                              <p className="text-sm text-ink-2">
                                 Mark the work complete to raise the final invoice. You can
                                 raise a deposit invoice on the{" "}
                                 <Link
                                   href={`/jobs/${quote.job.id}`}
-                                  className="underline underline-offset-4 decoration-line-strong"
+                                  className="underline underline-offset-4 decoration-line"
                                 >
                                   job page
                                 </Link>{" "}
@@ -635,7 +635,7 @@ export default async function DashboardPage() {
               <h2 className="display text-lg font-bold">Waiting on customers</h2>
 
               <div className="flex flex-col gap-2">
-                <h3 className="eyebrow">Outstanding quotes</h3>
+                <h3 className="text-xs font-semibold text-ink-2">Outstanding quotes</h3>
                 {sentQuotes.length === 0 ? (
                   <EmptyState
                     title="Nothing waiting on a customer"
@@ -659,7 +659,7 @@ export default async function DashboardPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <h3 className="eyebrow">Contracts awaiting signature</h3>
+                <h3 className="text-xs font-semibold text-ink-2">Contracts awaiting signature</h3>
                 {sentContracts.length === 0 ? (
                   <EmptyState
                     title="No contracts out for signature"
@@ -685,7 +685,7 @@ export default async function DashboardPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <h3 className="eyebrow">Unpaid invoices</h3>
+                <h3 className="text-xs font-semibold text-ink-2">Unpaid invoices</h3>
                 {openInvoices.length === 0 ? (
                   // THE SAME FIX THE HERO GOT ON 13 SEP, which this section
                   // never received.
@@ -765,10 +765,10 @@ export default async function DashboardPage() {
                 it. */}
             {(resolvedContracts.length > 0 || archivedContractCount > 0) && (
               <section className="flex flex-col gap-2">
-                <h2 className="eyebrow">Signed &amp; declined contracts</h2>
+                <h2 className="text-xs font-semibold text-ink-2">Signed &amp; declined contracts</h2>
                 {/* overflow-hidden so the revealed Archive track is clipped by
                     the card's rounded edge rather than escaping it. */}
-                <div className="flex flex-col overflow-hidden rounded-card border border-line-strong bg-card">
+                <div className="flex flex-col overflow-hidden rounded-card border border-line bg-canvas">
                   {resolvedContracts.map((contract) => (
                     <ResolvedContractRow
                       key={contract.id}
@@ -795,7 +795,7 @@ export default async function DashboardPage() {
 
             {/* Completed and archived jobs have no home on the dashboard —
                 they live in My work. Link straight to those filtered views. */}
-            <nav className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line-strong pt-3 text-sm">
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-3 text-sm">
               <InlineLink href="/jobs">All jobs</InlineLink>
               <InlineLink href="/jobs?filter=completed">Completed</InlineLink>
               <InlineLink href="/jobs?filter=archived">Archived</InlineLink>

@@ -40,7 +40,7 @@ export default function JoinPage(_props: JoinPageProps) {
 
       {/* Proceed to signup */}
       <Link href="/signup">
-        <Button className="bg-card text-green hover:bg-card-hover">
+        <Button className="bg-canvas text-green hover:bg-surface">
           Get started
         </Button>
       </Link>

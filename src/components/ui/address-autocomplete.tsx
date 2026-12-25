@@ -203,7 +203,7 @@ export const AddressAutocomplete = ({
   return (
     <div ref={containerRef} className="relative flex flex-col gap-1.5">
       <label htmlFor={inputId} className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-text-secondary">{label}</span>
+        <span className="text-xs font-medium text-ink-2">{label}</span>
         <input
           id={inputId}
           type="text"
@@ -217,8 +217,8 @@ export const AddressAutocomplete = ({
           onChange={(e) => handleInput(e.target.value)}
           onKeyDown={handleKeyDown}
           onBlur={onBlur}
-          className={`h-11 w-full rounded-control border bg-surface px-3 text-sm text-foreground ${
-            error ? "border-error" : "border-border"
+          className={`h-11 w-full rounded-control border bg-canvas px-3 text-sm text-ink ${
+            error ? "border-red" : "border-line"
           } ${className}`}
           {...props}
         />
@@ -228,7 +228,7 @@ export const AddressAutocomplete = ({
         <ul
           id={listboxId}
           role="listbox"
-          className="absolute top-full z-10 mt-1 w-full divide-y divide-border overflow-hidden rounded-card border border-border bg-surface text-sm shadow-elevated"
+          className="absolute top-full z-10 mt-1 w-full divide-y divide-line overflow-hidden rounded-card border border-line bg-canvas text-sm shadow-float"
         >
           {suggestions.map((suggestion, index) => {
             return (
@@ -243,7 +243,7 @@ export const AddressAutocomplete = ({
                   }}
                   onMouseEnter={() => setActiveIndex(index)}
                   className={`flex min-h-11 w-full items-center px-3 py-2 text-left ${
-                    index === activeIndex ? "bg-surface-hover" : "hover:bg-surface-hover"
+                    index === activeIndex ? "bg-surface" : "hover:bg-surface"
                   }`}
                 >
                   {suggestion.address}
@@ -254,8 +254,8 @@ export const AddressAutocomplete = ({
         </ul>
       )}
 
-      {error && <span className="text-xs text-error">{error}</span>}
-      {!error && hint && <span className="text-xs text-text-muted">{hint}</span>}
+      {error && <span className="text-xs text-red">{error}</span>}
+      {!error && hint && <span className="text-xs text-ink-3">{hint}</span>}
     </div>
   );
 };

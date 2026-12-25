@@ -24,7 +24,7 @@ export const LiveChecklist = ({ sow, ask }: { sow: SowState | null; ask: Ask | n
   const rows = checklistRows(sow, ask);
   return (
     <Card className="flex w-full flex-col gap-2 text-sm">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+      <h2 className="text-xs font-medium   text-ink-2">
         Your quote so far
       </h2>
       <ul className="flex flex-col gap-1.5" aria-label="Quote checklist">
@@ -40,9 +40,9 @@ export const LiveChecklist = ({ sow, ask }: { sow: SowState | null; ask: Ask | n
                 {MARK[row.state]}
               </span>
               {row.label}
-              {row.optional ? <span className="text-text-secondary"> (optional)</span> : null}
+              {row.optional ? <span className="text-ink-2"> (optional)</span> : null}
             </span>
-            <span className="shrink-0 text-xs text-text-secondary">{STATE_WORD[row.state]}</span>
+            <span className="shrink-0 text-xs text-ink-2">{STATE_WORD[row.state]}</span>
           </li>
         ))}
       </ul>

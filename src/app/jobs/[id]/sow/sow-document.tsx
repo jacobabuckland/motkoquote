@@ -110,7 +110,7 @@ export const SowDocument = ({ pdfHref }: { pdfHref: string }) => {
         className="h-[70vh] w-full rounded-card border border-line"
       >
         <div className="flex flex-col gap-2 p-4">
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             This device can&apos;t show the PDF inline.
           </p>
           <InlineLink href={pdfHref}>Open the statement of work</InlineLink>
@@ -130,7 +130,7 @@ export const SowDocument = ({ pdfHref }: { pdfHref: string }) => {
       <Skeleton className="absolute inset-0 h-full w-full rounded-card" />
       {state.phase === "failed" ? (
         <>
-          <p className="relative text-sm text-text-secondary">
+          <p className="relative text-sm text-ink-2">
             Couldn&apos;t load the statement of work.
           </p>
           <InlineLink href={pdfHref} className="relative">
@@ -139,7 +139,7 @@ export const SowDocument = ({ pdfHref }: { pdfHref: string }) => {
         </>
       ) : (
         <>
-          <p className="relative text-sm text-text-secondary">
+          <p className="relative text-sm text-ink-2">
             {slow ? "Still preparing this document…" : "Preparing this document…"}
           </p>
           {slow && (

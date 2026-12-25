@@ -100,7 +100,7 @@ export const PendingStatus = ({
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold">Payment received</h1>
         {amount !== null && (
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             You paid {formatGBP(amount)}
             {companyName ? ` to ${companyName}` : ""}
           </p>
@@ -113,11 +113,11 @@ export const PendingStatus = ({
     return (
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold">Payment not completed</h1>
-        <p className="text-sm text-text-secondary">
+        <p className="text-sm text-ink-2">
           Your bank didn&apos;t complete the payment, so nothing has been taken.
         </p>
-        <p className="text-sm text-text-secondary">
-          <a href={`/i/${invoiceId}`} className="font-medium text-primary underline">
+        <p className="text-sm text-ink-2">
+          <a href={`/i/${invoiceId}`} className="font-medium text-green underline">
             The invoice is still open
           </a>{" "}
           if you&apos;d like to try again.
@@ -132,13 +132,13 @@ export const PendingStatus = ({
     return (
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold">Still waiting on your bank</h1>
-        <p className="text-sm text-text-secondary">
+        <p className="text-sm text-ink-2">
           We haven&apos;t had confirmation yet. Your payment may still go through — please
           don&apos;t pay again.
         </p>
-        <p className="text-sm text-text-secondary">
+        <p className="text-sm text-ink-2">
           Reopen this page later to check, or{" "}
-          <a href={`/i/${invoiceId}`} className="font-medium text-primary underline">
+          <a href={`/i/${invoiceId}`} className="font-medium text-green underline">
             view the invoice
           </a>
           .
@@ -150,13 +150,13 @@ export const PendingStatus = ({
   return (
     <div className="flex flex-col gap-2">
       <h1 className="text-2xl font-semibold">Payment pending</h1>
-      <p className="text-sm text-text-secondary">
+      <p className="text-sm text-ink-2">
         We&apos;re waiting for confirmation from your bank. This can take a few moments —
         there&apos;s nothing else you need to do, and this page will update on its own.
       </p>
-      <p className="text-sm text-text-secondary">
+      <p className="text-sm text-ink-2">
         If you didn&apos;t finish paying,{" "}
-        <a href={`/i/${invoiceId}`} className="font-medium text-primary underline">
+        <a href={`/i/${invoiceId}`} className="font-medium text-green underline">
           the invoice is still open
         </a>
         .

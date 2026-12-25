@@ -183,7 +183,7 @@ export const SettingsClient = ({
       <div className="space-y-6">
         <section>
           <h2 className="mb-1 text-lg font-semibold">Notifications</h2>
-          <p className="mb-3 text-sm text-text-secondary">
+          <p className="mb-3 text-sm text-ink-2">
             Get an alert the moment a customer accepts a quote, signs a contract,
             or pays.
           </p>
@@ -194,19 +194,19 @@ export const SettingsClient = ({
           {platformRegistered ? (
             <div className="flex flex-col gap-1">
               <p
-                className="text-sm font-medium text-success"
+                className="text-sm font-medium text-paid"
                 data-testid="push-state"
               >
                 On for this device ✓
               </p>
               {deviceCount > 1 && (
-                <p className="text-xs text-text-secondary">
+                <p className="text-xs text-ink-2">
                   Registered on {deviceCount} devices.
                 </p>
               )}
             </div>
           ) : (
-            <p className="text-sm text-text-secondary" data-testid="push-state">
+            <p className="text-sm text-ink-2" data-testid="push-state">
               {deviceCount > 0
                 ? `Not on for this device. Registered on ${deviceCount} other device${deviceCount === 1 ? "" : "s"}.`
                 : "Not switched on yet."}
@@ -229,7 +229,7 @@ export const SettingsClient = ({
             </Button>
           </div>
           {!isNativeApp() && !isWebPushSupported() && (
-            <p className="text-xs text-text-secondary">
+            <p className="text-xs text-ink-2">
               Push isn&apos;t available in this browser. You&apos;ll still get
               email notifications.
             </p>
@@ -244,11 +244,11 @@ export const SettingsClient = ({
             them — but with push off they were silently tuning half a channel,
             with nothing on screen saying so. */}
         {!platformRegistered && (
-          <p className="mb-2 text-xs text-text-secondary">
+          <p className="mb-2 text-xs text-ink-2">
             Push isn&apos;t on for this device, so these apply to your emails.
           </p>
         )}
-        <p className="mb-3 text-sm text-text-secondary">
+        <p className="mb-3 text-sm text-ink-2">
           {isSaving ? "Saving…" : "Changes save automatically."}
         </p>
         <Card>

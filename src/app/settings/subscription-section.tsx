@@ -40,7 +40,7 @@ export function SubscriptionSection({
     // setup and nowhere else, so a trade the silent creation missed had no
     // route to one at all.
     return (
-      <div className="space-y-3 text-sm text-text-secondary">
+      <div className="space-y-3 text-sm text-ink-2">
         <p>
           You don&apos;t have a subscription yet. Motko is £9.99 a month, and
           your first three jobs are free — nothing is charged until you&apos;ve
@@ -55,7 +55,7 @@ export function SubscriptionSection({
           {isStarting ? "Starting…" : "Start subscription"}
         </button>
         {startError && (
-          <div className="rounded-md border border-red bg-error-bg p-3 text-sm text-error">{startError}</div>
+          <div className="rounded-md border border-red bg-red-soft p-3 text-sm text-red">{startError}</div>
         )}
       </div>
     );
@@ -105,19 +105,19 @@ export function SubscriptionSection({
       <div className="space-y-2">
         <div className="text-sm">
           <span className="font-medium">Status: </span>
-          {isCanceled && <span className="text-text-secondary">Canceled</span>}
+          {isCanceled && <span className="text-ink-2">Canceled</span>}
           {isCancelling && (
-            <span className="text-text-secondary">
+            <span className="text-ink-2">
               Cancelling — access ends {currentPeriodEnd ? formatDate(currentPeriodEnd) : "at period end"}
             </span>
           )}
-          {isActive && <span className="text-text-secondary">Active</span>}
+          {isActive && <span className="text-ink-2">Active</span>}
         </div>
 
         {isCancelling && currentPeriodEnd && (
-          <div className="rounded-md bg-surface-secondary p-3 text-sm">
+          <div className="rounded-md bg-surface p-3 text-sm">
             <p className="font-medium">Your subscription is set to cancel</p>
-            <p className="mt-1 text-text-secondary">
+            <p className="mt-1 text-ink-2">
               You&apos;ll continue to have full access until {formatDate(currentPeriodEnd)}.
               After that, your subscription will end.
             </p>
@@ -125,7 +125,7 @@ export function SubscriptionSection({
         )}
 
         {isCanceled && (
-          <div className="rounded-md bg-surface-secondary p-3 text-sm text-text-secondary">
+          <div className="rounded-md bg-surface p-3 text-sm text-ink-2">
             <p>
               Your subscription has ended. Signed contracts, invoices and job
               history remain accessible.
@@ -139,7 +139,7 @@ export function SubscriptionSection({
           <button
             type="button"
             onClick={handleCancelClick}
-            className="text-sm text-text-secondary underline hover:text-text-primary"
+            className="text-sm text-ink-2 underline hover:text-ink"
           >
             Cancel subscription
           </button>
@@ -147,22 +147,22 @@ export function SubscriptionSection({
       )}
 
       {isConfirming && (
-        <div className="space-y-3 rounded-md border border-border p-4">
+        <div className="space-y-3 rounded-md border border-line p-4">
           <div className="space-y-2 text-sm">
             <p className="font-medium">Cancel your subscription?</p>
-            <p className="text-text-secondary">
+            <p className="text-ink-2">
               If you cancel, your subscription will not renew. You&apos;ll
               continue to have full access until the end of your current billing
               period, then your subscription will end.
             </p>
-            <p className="text-text-secondary">
+            <p className="text-ink-2">
               Your signed contracts, invoices and job history will remain
               accessible after cancellation.
             </p>
           </div>
 
           {error && (
-            <div className="rounded-md border border-red bg-error-bg p-3 text-sm text-error">
+            <div className="rounded-md border border-red bg-red-soft p-3 text-sm text-red">
               {error}
             </div>
           )}
@@ -172,7 +172,7 @@ export function SubscriptionSection({
               type="button"
               onClick={handleConfirmCancel}
               disabled={isSubmitting}
-              className="rounded-md bg-red px-4 py-2 text-sm font-medium text-white hover:bg-red-hover disabled:bg-muted-fill disabled:text-muted-ink"
+              className="rounded-md bg-red px-4 py-2 text-sm font-medium text-white hover:bg-red-ink disabled:bg-muted-fill disabled:text-muted-ink"
             >
               {isSubmitting ? "Cancelling..." : "Yes, cancel subscription"}
             </button>
@@ -180,7 +180,7 @@ export function SubscriptionSection({
               type="button"
               onClick={handleCancelConfirmation}
               disabled={isSubmitting}
-              className="rounded-md bg-surface-secondary px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover disabled:bg-muted-fill disabled:text-muted-ink"
+              className="rounded-md bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surface disabled:bg-muted-fill disabled:text-muted-ink"
             >
               Keep subscription
             </button>

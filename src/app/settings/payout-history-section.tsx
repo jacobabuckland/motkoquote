@@ -44,7 +44,7 @@ export const PayoutHistorySection = ({ payouts }: Props) => {
         // Says nothing has happened yet rather than rendering an empty space a
         // trade has to interpret. "Nothing here" and "this is broken" look
         // identical when the answer is blank.
-        <p className="text-sm text-text-secondary">
+        <p className="text-sm text-ink-2">
           Nothing sent to your bank yet. Once a customer pays, your money is
           sent on and you&apos;ll see it here.
         </p>
@@ -55,7 +55,7 @@ export const PayoutHistorySection = ({ payouts }: Props) => {
               <p className="text-lg font-semibold tabular-nums">
                 <Money amount={latest.amount_pennies / 100} />
               </p>
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 {/* State and date together, always. See the note above. */}
                 Sent {formatDate(latest.created_at)}
                 {latest.arrival_date
@@ -66,17 +66,17 @@ export const PayoutHistorySection = ({ payouts }: Props) => {
           )}
 
           {payouts.length > 1 && (
-            <ul className="flex flex-col gap-2 border-t border-border pt-3">
+            <ul className="flex flex-col gap-2 border-t border-line pt-3">
               {payouts.slice(1).map((payout) => (
                 <li
                   key={payout.stripe_payout_id}
                   className="flex items-baseline justify-between gap-3"
                 >
-                  <span className="text-sm text-text-secondary">
+                  <span className="text-sm text-ink-2">
                     {formatDate(payout.created_at)}
                     {payout.status === "failed" && (
                       // Never folded into the total or the headline figure.
-                      <span className="ml-2 font-medium text-error">
+                      <span className="ml-2 font-medium text-red">
                         didn&apos;t go through
                       </span>
                     )}
@@ -84,7 +84,7 @@ export const PayoutHistorySection = ({ payouts }: Props) => {
                   <span
                     className={`text-sm tabular-nums ${
                       payout.status === "failed"
-                        ? "text-text-muted line-through"
+                        ? "text-ink-3 line-through"
                         : "font-medium"
                     }`}
                   >
@@ -96,7 +96,7 @@ export const PayoutHistorySection = ({ payouts }: Props) => {
           )}
 
           {payouts.some((p) => p.status === "failed") && (
-            <p className="text-xs text-error">
+            <p className="text-xs text-red">
               A deposit didn&apos;t go through. Check your bank details above,
               then contact support if it happens again.
             </p>

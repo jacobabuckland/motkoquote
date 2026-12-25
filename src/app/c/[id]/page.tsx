@@ -136,9 +136,9 @@ export default async function PublicContractPage({
             trade to wonder whether the signature took. Reported 13 Sep.
             The signed state gets its own sentence; the rest is unchanged. */}
         {viewingAsOwner && (
-          <div className="rounded-card border border-border bg-surface px-4 py-3 text-sm">
+          <div className="rounded-card border border-line bg-canvas px-4 py-3 text-sm">
             <p className="font-medium">You&apos;re viewing this as your customer sees it.</p>
-            <p className="mt-1 text-text-secondary">
+            <p className="mt-1 text-ink-2">
               {status === "signed" ? (
                 <>
                   Your customer has already signed this. Nothing here needs anything from you — the
@@ -178,7 +178,7 @@ export default async function PublicContractPage({
             >
               {job.contractor.company_name}
             </h1>
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               Contract for {job.customer?.name ?? "you"}
             </p>
           </div>
@@ -198,7 +198,7 @@ export default async function PublicContractPage({
                 ? `This contract has been withdrawn by ${job.contractor.company_name}`
                 : "This contract was declined"}
             </p>
-            <p className="mt-1 text-sm text-text-secondary">
+            <p className="mt-1 text-sm text-ink-2">
               It can no longer be signed. The figures below are the ones it was issued
               with.
             </p>
@@ -207,7 +207,7 @@ export default async function PublicContractPage({
 
         <Card className="flex flex-col gap-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-text-secondary">Total quote value</span>
+            <span className="text-ink-2">Total quote value</span>
             <span className="tabular-nums">{formatGBP(money.total)}</span>
           </div>
           {money.deposit !== null && (
@@ -216,13 +216,13 @@ export default async function PublicContractPage({
                   resolver knows. Where it has none — a contract whose quote no
                   longer states one — "Deposit" is the honest label, and the
                   AMOUNT beside it is still the frozen one. */}
-              <span className="text-text-secondary">
+              <span className="text-ink-2">
                 {deposit ? depositRowLabel(deposit) : "Deposit"}
               </span>
               <span className="tabular-nums">{formatGBP(money.deposit)}</span>
             </div>
           )}
-          <div className="mt-1 flex items-baseline justify-between border-t border-border pt-2">
+          <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2">
             <span className="font-medium">Balance on completion</span>
             <span className="text-2xl font-semibold tabular-nums">
               {formatGBP(money.balance)}

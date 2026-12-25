@@ -89,7 +89,7 @@ export const MarkCompleteButton = ({ jobId, isComplete }: Props) => {
           {pending ? "Marking complete…" : "Mark work complete"}
         </Button>
       )}
-      {error && <p className="text-sm text-error">{error}</p>}
+      {error && <p className="text-sm text-red">{error}</p>}
     </div>
   );
 };

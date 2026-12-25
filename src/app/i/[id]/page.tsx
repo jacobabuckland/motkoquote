@@ -158,7 +158,7 @@ export default async function InvoicePayPage({
             <h1 className="display truncate text-lg font-bold text-ink">
               {contractor.company_name}
             </h1>
-            <p className="truncate text-sm text-ink-secondary">
+            <p className="truncate text-sm text-ink-2">
               {label} for {job?.customer?.name ?? "you"}
             </p>
           </div>
@@ -171,19 +171,19 @@ export default async function InvoicePayPage({
               figure is the largest thing on the screen and everything else
               stays quiet around it. */}
           <div className="border-b border-line pb-5">
-            <p className="eyebrow">Amount due</p>
+            <p className="text-xs font-semibold text-ink-2">Amount due</p>
             <div className="animate-ledger mt-1.5">
               <Money amount={invoice.amount} size="hero" />
             </div>
             {invoice.due_date && (
-              <p className="mt-1.5 text-sm text-ink-secondary">
+              <p className="mt-1.5 text-sm text-ink-2">
                 Due {formatDate(invoice.due_date)}
               </p>
             )}
           </div>
 
           {panel.mode === "setup_incomplete" ? (
-            <p className="keyline-move rounded-card border border-line-strong bg-amber-tint p-3 text-sm text-ink">
+            <p className=" rounded-card border border-line bg-hivis-soft p-3 text-sm text-ink">
               {contractor.company_name} hasn&apos;t finished setting up payments
               yet. Please get in touch with them to pay.
             </p>
@@ -211,7 +211,7 @@ export default async function InvoicePayPage({
                 <p className="display text-lg font-bold">Pay by bank transfer</p>
                 <BankTransferDetails {...panel.transfer} />
               </div>
-              <p className="text-sm text-ink-secondary">
+              <p className="text-sm text-ink-2">
                 Once you&apos;ve paid, {panel.guidanceName} will mark this
                 invoice as paid.
               </p>

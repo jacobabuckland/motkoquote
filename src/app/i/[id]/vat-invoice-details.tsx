@@ -88,7 +88,7 @@ export const invoiceReference = (invoiceId: string): string =>
 
 const Row = ({ label, value }: { label: string; value: string }) => (
   <div className="flex items-baseline justify-between gap-4">
-    <span className="text-sm text-ink-secondary">{label}</span>
+    <span className="text-sm text-ink-2">{label}</span>
     <span className="text-sm tabular-nums">{value}</span>
   </div>
 );
@@ -115,7 +115,7 @@ export const VatInvoiceDetails = ({ facts }: { facts: VatInvoiceFacts }) => {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <p className="eyebrow">{showVatBreakdown ? "VAT invoice" : "Invoice"}</p>
+        <p className="text-xs font-semibold text-ink-2">{showVatBreakdown ? "VAT invoice" : "Invoice"}</p>
         <Row label="Invoice number" value={invoiceReference(facts.invoiceId)} />
         <Row label="Invoice date" value={formatDate(facts.issuedAt)} />
         {facts.paidAt ? (
@@ -126,15 +126,15 @@ export const VatInvoiceDetails = ({ facts }: { facts: VatInvoiceFacts }) => {
       </div>
 
       <div className="flex flex-col gap-1.5 border-t border-line pt-5">
-        <p className="eyebrow">From</p>
+        <p className="text-xs font-semibold text-ink-2">From</p>
         <p className="text-sm font-medium">{facts.supplier.companyName}</p>
         {facts.supplier.address && (
-          <p className="text-sm whitespace-pre-line text-ink-secondary">
+          <p className="text-sm whitespace-pre-line text-ink-2">
             {facts.supplier.address}
           </p>
         )}
         {facts.supplier.companyNumber && (
-          <p className="text-sm text-ink-secondary">
+          <p className="text-sm text-ink-2">
             Company number {facts.supplier.companyNumber}
           </p>
         )}
@@ -142,23 +142,23 @@ export const VatInvoiceDetails = ({ facts }: { facts: VatInvoiceFacts }) => {
             Printing it above "VAT (20%) £0.00" tells a customer's accountant
             there is input tax to reclaim when there is none. */}
         {showVatBreakdown && facts.supplier.vatNumber && (
-          <p className="text-sm text-ink-secondary">VAT number {facts.supplier.vatNumber}</p>
+          <p className="text-sm text-ink-2">VAT number {facts.supplier.vatNumber}</p>
         )}
       </div>
 
       {(facts.customerName || facts.siteAddress) && (
         <div className="flex flex-col gap-1.5 border-t border-line pt-5">
-          <p className="eyebrow">To</p>
+          <p className="text-xs font-semibold text-ink-2">To</p>
           {facts.customerName && <p className="text-sm font-medium">{facts.customerName}</p>}
           {facts.siteAddress && (
-            <p className="text-sm whitespace-pre-line text-ink-secondary">{facts.siteAddress}</p>
+            <p className="text-sm whitespace-pre-line text-ink-2">{facts.siteAddress}</p>
           )}
         </div>
       )}
 
       {facts.supply && (
         <div className="flex flex-col gap-1.5 border-t border-line pt-5">
-          <p className="eyebrow">{facts.supply.heading}</p>
+          <p className="text-xs font-semibold text-ink-2">{facts.supply.heading}</p>
           {/* Unpriced on purpose. A deposit invoice's amount is a payment on
               account against all of this, so a price beside each line would
               not sum to the figure below it. The supply is described here; the

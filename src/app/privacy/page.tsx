@@ -14,10 +14,10 @@ export default async function PrivacyPage() {
     <div className="flex flex-1 flex-col">
       <PageHeader backHref={backHref} title="Motko" />
       <main className="flex flex-1 justify-center p-6">
-        <article className="w-full max-w-2xl space-y-6 text-sm leading-relaxed text-foreground">
+        <article className="w-full max-w-2xl space-y-6 text-sm leading-relaxed text-ink">
           <div>
             <h1 className="text-2xl font-semibold">Privacy Policy</h1>
-            <p className="mt-1 text-text-secondary">Last updated 14 July 2026</p>
+            <p className="mt-1 text-ink-2">Last updated 14 July 2026</p>
           </div>
 
           <section className="space-y-2">
@@ -98,7 +98,7 @@ export default async function PrivacyPage() {
             <p>
               You can access, correct, or delete your data, and object to certain
               processing. To exercise any right, contact us at{" "}
-              <a className="text-primary underline" href="mailto:hello@motko.app">
+              <a className="text-green underline" href="mailto:hello@motko.app">
                 hello@motko.app
               </a>
               .
@@ -109,7 +109,7 @@ export default async function PrivacyPage() {
             <h2 className="text-lg font-semibold">Contact</h2>
             <p>
               Questions about this policy? Email{" "}
-              <a className="text-primary underline" href="mailto:hello@motko.app">
+              <a className="text-green underline" href="mailto:hello@motko.app">
                 hello@motko.app
               </a>
               .

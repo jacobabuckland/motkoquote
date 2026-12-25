@@ -330,8 +330,8 @@ export const CreateContractForm = ({
     if (result.delivered) {
       return (
         <div className="flex flex-col gap-1 text-sm">
-          <p className="text-success">Contract sent to {name} (email).</p>
-          <p className="text-text-secondary">
+          <p className="text-paid">Contract sent to {name} (email).</p>
+          <p className="text-ink-2">
             They&apos;ll review and sign it online. You&apos;ll get an email the second it&apos;s
             signed. Nothing else needs you until then.
           </p>
@@ -341,8 +341,8 @@ export const CreateContractForm = ({
     }
 
     return (
-      <div className="flex flex-col gap-2 rounded-card border border-error bg-error-bg p-3 text-sm">
-        <p className="text-error">
+      <div className="flex flex-col gap-2 rounded-card border border-red bg-red-soft p-3 text-sm">
+        <p className="text-red">
           {result.hadContactChannel
             ? `Contract created, but we couldn't get it to ${name}. Copy the link below and send it to them yourself.`
             : `Contract created, but there's no email address or mobile number on file for ${name}. Copy the link below and send it to them yourself.`}
@@ -382,7 +382,7 @@ export const CreateContractForm = ({
             </option>
           ))}
         </Select>
-        <span className="text-xs text-text-muted">
+        <span className="text-xs text-ink-3">
           {CONTRACT_TEMPLATES.find((t) => t.key === templateKey)?.description}
         </span>
       </div>
@@ -390,8 +390,8 @@ export const CreateContractForm = ({
       {templateKey !== "small_works" &&
         templateKey !== "maintenance_recurring" &&
         (quoteSetsDeposit ? (
-          <div className="flex flex-col gap-1 rounded-card border border-border p-3">
-            <span className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+          <div className="flex flex-col gap-1 rounded-card border border-line p-3">
+            <span className="text-xs font-medium   text-ink-2">
               Deposit
             </span>
             <span className="text-sm">
@@ -399,7 +399,7 @@ export const CreateContractForm = ({
                 ? `${formatGBP((quoteDepositPennies ?? 0) / 100)} — agreed on the quote`
                 : "None — agreed on the quote"}
             </span>
-            <span className="text-xs text-text-muted">
+            <span className="text-xs text-ink-3">
               This is what your customer accepted, so it is what the contract says and what
               gets invoiced when they sign. Change it on the quote.
             </span>
@@ -416,7 +416,7 @@ export const CreateContractForm = ({
           />
         ))}
 
-      <details className="rounded-card border border-border p-3" open>
+      <details className="rounded-card border border-line p-3" open>
         <summary className="cursor-pointer text-sm font-medium">Job details for the contract</summary>
         <div className="mt-3 flex flex-col gap-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -522,7 +522,7 @@ export const CreateContractForm = ({
               }
             />
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-text-secondary">Estimated duration</span>
+              <span className="text-xs font-medium text-ink-2">Estimated duration</span>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -530,13 +530,13 @@ export const CreateContractForm = ({
                   pattern="[0-9]*"
                   placeholder="e.g. 3"
                   aria-label="Estimated duration amount"
-                  className="h-11 w-full min-w-0 rounded-control border border-border bg-surface px-3 text-sm text-foreground"
+                  className="h-11 w-full min-w-0 rounded-control border border-line bg-canvas px-3 text-sm text-ink"
                   value={durationValue}
                   onChange={(e) => handleDurationChange(e.target.value, durationUnit)}
                 />
                 <select
                   aria-label="Estimated duration unit"
-                  className="h-11 rounded-control border border-border bg-surface px-2 text-sm text-foreground"
+                  className="h-11 rounded-control border border-line bg-canvas px-2 text-sm text-ink"
                   value={durationUnit}
                   onChange={(e) => handleDurationChange(durationValue, e.target.value as DurationUnit)}
                 >
@@ -545,7 +545,7 @@ export const CreateContractForm = ({
                 </select>
               </div>
               {durationHint && !durationValue && (
-                <span className="text-xs text-text-muted">{durationHint}</span>
+                <span className="text-xs text-ink-3">{durationHint}</span>
               )}
             </label>
             <Input
@@ -590,13 +590,13 @@ export const CreateContractForm = ({
               <option value="Yes">Yes</option>
             </Select>
             {jobInput.cancellation_start === "Yes" ? (
-              <span className="text-xs text-text-muted">
+              <span className="text-xs text-ink-3">
                 By UK law, customers have 14 days to cancel with no reason needed. Picking &quot;Yes&quot;
                 here lets you start work sooner — but if they do cancel during those 14 days, you can
                 only charge for the work you&apos;ve actually done, not the full contract price.
               </span>
             ) : (
-              <span className="text-xs text-text-muted">
+              <span className="text-xs text-ink-3">
                 By UK law, customers have 14 days to cancel with no reason needed. Leave this as
                 &quot;No&quot; unless the customer has asked you to start sooner.
               </span>
@@ -612,7 +612,7 @@ export const CreateContractForm = ({
       </details>
 
       {confirming ? (
-        <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-3 text-sm">
+        <div className="flex flex-col gap-2 rounded-card border border-line bg-canvas p-3 text-sm">
           <p>
             Send this contract to{" "}
             <strong>{customerName ?? "the customer"}</strong>
@@ -631,7 +631,7 @@ export const CreateContractForm = ({
               Cancel
             </Button>
           </div>
-          {sendError && <p className="text-error">{sendError}</p>}
+          {sendError && <p className="text-red">{sendError}</p>}
         </div>
       ) : (
         <Button type="submit" className="self-start">
