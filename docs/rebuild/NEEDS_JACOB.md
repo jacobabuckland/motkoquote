@@ -75,3 +75,6 @@ Say "register it" and I will do steps 1 to 3 as a PR labelled `needs-jacob`.
 The exit bar says scenario 1 takes at most 7 spoken questions. The eval counter counts every spoken assistant turn, including the opening invitation and the closing read-back, so a call that asks all six required groups cannot come in under 8. Options: (a) keep the counter and raise the bar to 8; (b) count only questions after the opening (floor 7). I recommend (b) and will report both until you pick. No code is changed either way until you say.
 
 - #5 resolved 19 Dec: Jacob chose to count questions after the opening. Eval runs from this date report that; earlier result files used the old count (subtract 1 per run to compare). Bar stays at 7.
+
+## Update 25 Dec: Stage 2 code that reads `proposed_actions` is on its own branch
+CI's `schema-drift-probe` (correctly) refused code that reads `proposed_actions` while production does not have the table, the schema-before-code rule. So #880 carries migrations 88 and 89 and only the pure Stage 2 code (guard, schedule, copy). The store, the cron planner and the approve/dismiss action are on `claude/stage2-proposals-after-migration`. After `supabase db push`, say "apply done" and I will merge that branch and continue with #4 (the cron route).
