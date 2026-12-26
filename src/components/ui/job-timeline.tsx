@@ -66,7 +66,7 @@ export const JobTimeline = ({ rows }: { rows: TimelineRow[] }) => (
             {row.requirement}
           </span>
         ) : row.date ? (
-          <span className="shrink-0 font-mono text-xs text-ink-2">
+          <span className="shrink-0 text-sm tabular-nums text-ink-2">
             {formatDate(row.date)}
           </span>
         ) : null}

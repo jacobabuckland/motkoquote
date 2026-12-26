@@ -68,7 +68,8 @@ import { InvoicesSection } from "./invoices-section";
 import type { PaymentStage } from "@/lib/payment-stages";
 import { WithdrawContractButton } from "./withdraw-contract-button";
 import { JobActionBar } from "@/components/ui/job-action-bar";
-import { jobBarPrimaryLabel, telHref } from "@/lib/job-action-bar";
+import { jobBarPrimaryLabel, smsHref, telHref } from "@/lib/job-action-bar";
+import { Money } from "@/components/ui/money";
 
 const jobStatusLabel: Record<string, string> = {
   sow_in_progress: "Gathering details",
@@ -1012,6 +1013,11 @@ export default async function JobPage({
     }
   }
 
+  const paidSoFar = (quote?.invoices ?? [])
+    .filter((i) => i.status === "paid" || i.paid_at !== null)
+    .reduce((sum, i) => sum + i.amount, 0);
+  const stillToPay = Math.max(0, (quote?.total ?? 0) - paidSoFar);
+
   return (
     <div className="flex flex-1 flex-col">
       {/* Track stepper inconsistency with deduplication */}
@@ -1024,9 +1030,9 @@ export default async function JobPage({
           inconsistencyKey={jobState.inconsistencyKey}
         />
       )}
-      <PageHeader backHref="/dashboard" backLabel="Dashboard" />
+      <PageHeader backHref="/jobs" backLabel="Jobs" />
 
-      <main className="flex flex-1 justify-center p-6">
+      <main className="flex flex-1 justify-center px-5 pb-6 pt-2">
         <div className="flex w-full max-w-xl flex-col gap-6">
           {/* The notification ask, at the moment it makes sense: a quote is out
               and there is now an answer worth being told about. Only after a
@@ -1037,17 +1043,50 @@ export default async function JobPage({
           {sent === "quote" && <PushPrompt />}
           {quote ? (
             <>
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex items-start justify-between gap-3">
-                    <h1 className="text-2xl font-semibold">{customerName}</h1>
-                    <span className="shrink-0 tabular-nums text-2xl font-semibold">
-                      {formatGBP(quote.total)}
-                    </span>
-                  </div>
-                  <p className="text-sm text-ink-2">{descriptor}</p>
+              <header className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
+                  <h1 className="display text-3xl leading-tight">{customerName}</h1>
+                  <p className="text-lg text-ink-2">{descriptor}</p>
+                  <Money amount={quote.total} size="total" className="mt-2" />
+                  {customer?.contact?.address && (
+                    <p className="text-base text-ink-2">{customer.contact.address}</p>
+                  )}
                 </div>
-              </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* An archived job says so once, in the panel below. */}
+                  {jobState && jobState.situation !== "quote_archived" && (
+                    <StatusChip status={jobState.overallStatus} />
+                  )}
+                  {telHref(customer?.contact?.phone) && (
+                    <a
+                      href={telHref(customer?.contact?.phone) ?? undefined}
+                      className="inline-flex min-h-12 items-center rounded-pill bg-surface px-5 text-base font-semibold text-ink"
+                    >
+                      Call
+                    </a>
+                  )}
+                  {smsHref(customer?.contact?.phone) && (
+                    <a
+                      href={smsHref(customer?.contact?.phone) ?? undefined}
+                      className="inline-flex min-h-12 items-center rounded-pill bg-surface px-5 text-base font-semibold text-ink"
+                    >
+                      Message
+                    </a>
+                  )}
+                </div>
+                {/* The figure: what the job is worth, what has arrived, and
+                    what is still to come. */}
+                <dl className="grid grid-cols-2 gap-3 rounded-xl bg-surface p-4">
+                  <div className="flex flex-col gap-1">
+                    <dt className="text-sm text-ink-2">Paid</dt>
+                    <dd><Money amount={paidSoFar} size="row" /></dd>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <dt className="text-sm text-ink-2">Still to pay</dt>
+                    <dd><Money amount={stillToPay} size="row" /></dd>
+                  </div>
+                </dl>
+              </header>
 
               {jobState && (
                 <>
@@ -1065,9 +1104,6 @@ export default async function JobPage({
                           avoid redundancy — the headline already says "You archived
                           this quote/job" which makes the chip's "Archived" label
                           repetitive. */}
-                      {jobState.situation !== "quote_archived" && (
-                        <StatusChip status={jobState.overallStatus} />
-                      )}
                       <p className="text-base font-semibold">{statusPanel.headline}</p>
                       {statusPanel.detail && (
                         <p className="text-sm">{statusPanel.detail}</p>
@@ -1075,9 +1111,6 @@ export default async function JobPage({
                     </div>
                   )}
 
-                  <Card>
-                    <JobTimeline rows={timelineRows} />
-                  </Card>
 
                   {/* What this job needs, as CONTROLS rather than as a third
                       announcement of its status.
@@ -1093,9 +1126,21 @@ export default async function JobPage({
                       copy-link live here and nowhere else on the page. */}
                   {/* Labelled, so a card of controls is not just loose buttons
                       under a timeline. The text-xs font-semibold text-ink-2 is the Label token. */}
-                  <Card id="job-actions" className="flex scroll-mt-24 flex-col gap-3">
-                    <h2 className="text-xs font-semibold text-ink-2">Actions</h2>
+                  <section
+                    id="job-actions"
+                    aria-labelledby="next-step-heading"
+                    className={`flex scroll-mt-24 flex-col gap-3 rounded-xl p-5 ${
+                      jobState.move === "contractor" ? "bg-hivis text-ink" : "bg-surface text-ink"
+                    }`}
+                  >
+                    <h2 id="next-step-heading" className="text-xl font-bold">
+                      {jobState.move === "contractor" ? "Your next step" : "Actions"}
+                    </h2>
                     {nextStepBody}
+                  </section>
+
+                  <Card>
+                    <JobTimeline rows={timelineRows} />
                   </Card>
 
                   {/* The copy-link fallback the green banner used to carry. It is
@@ -1130,6 +1175,8 @@ export default async function JobPage({
               </Badge>
             </div>
           )}
+
+          <h2 className="display mt-4 text-2xl">Work</h2>
 
           {/* What the call did not come away with, said ONCE and without
               claiming a cause the data cannot support. See
@@ -1297,6 +1344,8 @@ export default async function JobPage({
             </details>
           )}
 
+          <h2 className="display mt-4 text-2xl">Money</h2>
+
           {quote ? (
             <>
               {/* ONE CARD, EVERY STATUS. #750 moves the editor to its own
@@ -1418,15 +1467,6 @@ export default async function JobPage({
             </p>
           )}
 
-          {timeline.length > 0 && (
-            <Card className="flex flex-col gap-3">
-              <h2 className="text-xs font-medium   text-ink-2">
-                Activity
-              </h2>
-              <ActivityTimeline events={timeline} />
-            </Card>
-          )}
-
           {/* D12: the way back to what was billed. Every invoice, at every
               state — a settled job had no route to its own invoices at all. */}
           {quote && (
@@ -1452,19 +1492,36 @@ export default async function JobPage({
             />
           )}
 
-          {/* The way in to the run viewer. Deliberately plain and at the foot:
-              it is a diagnostic, not a feature, and it is the only route by
-              which a contractor who thinks a quote is wrong can show us the
-              call that produced it instead of describing it. */}
-          <InlineLink href={`/jobs/${job.id}/run`} className="self-start">
-            How this quote was built
-          </InlineLink>
+          <h2 className="display mt-4 text-2xl">Documents and activity</h2>
 
-          {archivedAt || quote?.status === "archived" ? (
-            <RestoreJobButton jobId={job.id} customerName={customerName} />
-          ) : (
-            <ArchiveJobButton jobId={job.id} customerName={customerName} />
+          {timeline.length > 0 && (
+            <Card className="flex flex-col gap-3">
+              <h2 className="text-xs font-medium   text-ink-2">
+                Activity
+              </h2>
+              <ActivityTimeline events={timeline} />
+            </Card>
           )}
+
+          <details className="rounded-xl bg-surface">
+            <summary className="flex min-h-14 cursor-pointer items-center px-5 text-base font-semibold text-ink">
+              More options
+            </summary>
+            <div className="flex flex-col items-start gap-3 px-5 pb-5">
+              {/* The way in to the run viewer. Deliberately plain: it is a
+                  diagnostic, the route by which a contractor who thinks a quote
+                  is wrong can show us the call that produced it. */}
+              <InlineLink href={`/jobs/${job.id}/run`} className="self-start">
+                How this quote was built
+              </InlineLink>
+
+              {archivedAt || quote?.status === "archived" ? (
+                <RestoreJobButton jobId={job.id} customerName={customerName} />
+              ) : (
+                <ArchiveJobButton jobId={job.id} customerName={customerName} />
+              )}
+            </div>
+          </details>
         </div>
       </main>
 

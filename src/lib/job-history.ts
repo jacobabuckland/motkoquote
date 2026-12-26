@@ -443,3 +443,80 @@ export const rowAmount = (job: HistoryJob): number => {
 };
 
 export const JOBS_PER_PAGE = 25;
+
+// ---------------------------------------------------------------------------
+// The views on the Jobs screen: Needs you / With customer / Signed / Done /
+// Archived. They sit on top of the same buckets and situations as before, so
+// there is still one source of pipeline truth (deriveJobState).
+//
+// Needs you and With customer split the live pipeline by whose move it is.
+// Signed is a different cut and may overlap them: a contract has been signed
+// and the job has not been paid yet, whoever's move it is.
+// ---------------------------------------------------------------------------
+
+export type JobsView = "needs-you" | "with-customer" | "signed" | "done" | "archived" | "all";
+
+export const JOBS_VIEWS: { key: JobsView; label: string }[] = [
+  { key: "needs-you", label: "Needs you" },
+  { key: "with-customer", label: "With customer" },
+  { key: "signed", label: "Signed" },
+  { key: "done", label: "Done" },
+  { key: "archived", label: "Archived" },
+];
+
+const NEEDS_YOU: Situation[] = [
+  "draft_quote",
+  "accepted_need_contract",
+  "contract_declined",
+  "signed_need_invoice",
+  "work_complete",
+  "invoice_overdue",
+];
+const WITH_CUSTOMER: Situation[] = ["quote_sent", "contract_sent", "invoice_unpaid"];
+const SIGNED: Situation[] = [
+  "signed_need_invoice",
+  "work_complete",
+  "invoice_unpaid",
+  "invoice_overdue",
+];
+
+// Older links keep working: ?filter=completed and ?filter=paid are Done,
+// ?filter=active is Needs you. Anything unknown opens on Needs you.
+const VIEW_ALIASES: Record<string, JobsView> = {
+  "needs-you": "needs-you",
+  "with-customer": "with-customer",
+  signed: "signed",
+  done: "done",
+  completed: "done",
+  paid: "done",
+  archived: "archived",
+  all: "all",
+  active: "needs-you",
+};
+
+export const parseJobsView = (raw: string | undefined): JobsView =>
+  (raw && VIEW_ALIASES[raw]) || "needs-you";
+
+export const filterByView = (jobs: HistoryJob[], view: JobsView): HistoryJob[] => {
+  switch (view) {
+    case "needs-you":
+      return jobs.filter(
+        (j) => j.bucket === "in_progress" && NEEDS_YOU.includes(j.situation),
+      );
+    case "with-customer":
+      return jobs.filter(
+        (j) => j.bucket === "in_progress" && WITH_CUSTOMER.includes(j.situation),
+      );
+    case "signed":
+      return jobs.filter((j) => j.bucket === "in_progress" && SIGNED.includes(j.situation));
+    case "done":
+      return jobs.filter((j) => j.bucket === "completed");
+    case "archived":
+      return jobs.filter((j) => j.bucket === "archived");
+    case "all":
+      return jobs;
+  }
+};
+
+/** The one move to name on a row in the Needs you view. */
+export { needsYouActionLabel } from "@/lib/needs-you-action";

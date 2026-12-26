@@ -37,45 +37,45 @@ export const PipelineRow = ({
   forcedStages,
 }: Props) => (
   <div
-    className={`relative flex min-h-[4.5rem] items-center justify-between gap-4 border-b border-line py-4 transition-colors duration-150 last:border-b-0 ${
+    className={`relative flex flex-col gap-1.5 border-b border-line py-4 transition-colors duration-150 last:border-b-0 ${
       href ? "active:bg-surface" : ""
     }`}
   >
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex items-baseline justify-between gap-4">
       {href ? (
         <Link
           href={href}
-          className="truncate text-lg font-bold text-ink after:absolute after:inset-0 after:content-['']"
+          className="min-w-0 truncate text-lg font-bold text-ink after:absolute after:inset-0 after:content-['']"
         >
           {customerName}
         </Link>
       ) : (
-        <span className="truncate text-lg font-bold text-ink">{customerName}</span>
+        <span className="min-w-0 truncate text-lg font-bold text-ink">{customerName}</span>
       )}
-      {(descriptor || dateLabel) && (
-        <span className="truncate text-sm text-ink-2">
-          {[descriptor, dateLabel].filter(Boolean).join(" · ")}
-        </span>
-      )}
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      {amount !== undefined && <Money amount={amount} className="shrink-0" />}
+    </div>
+    {(descriptor || dateLabel) && (
+      <span className="truncate text-base text-ink-2">
+        {[descriptor, dateLabel].filter(Boolean).join(" · ")}
+      </span>
+    )}
+    <div className="relative z-10 mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <span className="flex flex-wrap items-center gap-2">
         {yourMove && (
-          <span className="inline-flex items-center rounded-pill bg-hivis px-3 py-1 text-xs font-semibold text-ink">
+          <span className="inline-flex items-center rounded-pill bg-hivis px-3 py-1 text-sm font-semibold text-ink">
             Your move
           </span>
         )}
         {status && <StatusChip status={status} />}
         {forcedStages && forcedStages.length > 0 && (
           <span
-            className="inline-flex items-center rounded-pill bg-hivis-soft px-3 py-1 text-xs font-semibold text-ink"
+            className="inline-flex items-center rounded-pill bg-hivis-soft px-3 py-1 text-sm font-semibold text-ink"
             title={`Skipped stages: ${forcedStages.join(", ")}`}
           >
             Incomplete sequence
           </span>
         )}
       </span>
-    </div>
-    <div className="relative z-10 flex shrink-0 flex-col items-end gap-1">
-      {amount !== undefined && <Money amount={amount} />}
       {action}
     </div>
   </div>

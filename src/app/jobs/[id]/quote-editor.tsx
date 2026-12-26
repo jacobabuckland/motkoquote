@@ -919,7 +919,7 @@ export const QuoteEditor = ({
             {customerName.trim() || "Add customer below"}
           </p>
         </div>
-        <span className="shrink-0 text-2xl font-semibold tabular-nums">
+        <span className="display shrink-0 text-3xl tabular-nums">
           {formatGBP(totals.total)}
         </span>
       </div>
@@ -1064,12 +1064,12 @@ export const QuoteEditor = ({
                          "Not priced" is the app's own word for this state
                          already — see UNCONFIRMED_ESTIMATE_PREFIX and
                          UNSOURCED_PRICE_FLAG in compile-draft.ts. */
-                      <span className="rounded-pill bg-hivis-soft px-2 py-0.5 text-xs font-semibold text-ink">
+                      <span className={`rounded-pill px-3 py-1 text-sm font-semibold text-ink ${lineItemTotal(item) === 0 ? "bg-hivis" : "bg-hivis-soft"}`}>
                         {lineItemTotal(item) === 0 ? "Not priced" : "Est."}
                       </span>
                     )}
                   </span>
-                  <span className="font-mono text-xs text-ink-2">
+                  <span className="text-sm tabular-nums text-ink-2">
                     {item.quantity} {item.unit} @ {formatGBP(displayedUnitRate(item))}
                   </span>
                 </span>
@@ -1461,7 +1461,7 @@ export const QuoteEditor = ({
         </div>
       )}
 
-      <Card className="flex flex-col gap-3">
+      <Card id="send-to-customer" className="flex scroll-mt-4 flex-col gap-3">
         <h3 className="text-xs font-medium   text-ink-2">
           Send to customer
         </h3>
@@ -1557,7 +1557,7 @@ export const QuoteEditor = ({
           type="button"
           onClick={() => send()}
           disabled={sent || isSending || Boolean(sendBlockedReason)}
-          className={`self-start ${sent ? "bg-paid-soft text-green" : ""}`}
+          className={`w-full ${sent ? "bg-paid-soft text-green" : ""}`}
         >
           {sent && (
             <svg
@@ -1831,6 +1831,27 @@ export const QuoteEditor = ({
           <p className="text-sm text-red">{sendResult.error}</p>
         )}
       </Card>
+
+      {/* The total stays in view while you edit, next to the way to the send
+          step, and unsaved work is stated here too: nothing auto-saves, so it
+          has to be impossible to miss. */}
+      <div className="sticky bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-30 -mx-1 flex items-center justify-between gap-3 rounded-xl bg-ink px-5 py-3 text-white shadow-float">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-sm text-on-green-2">Total</span>
+          <span className="display text-2xl tabular-nums">{formatGBP(totals.total)}</span>
+          {dirty && unsavedCount > 0 && (
+            <span className="text-sm font-semibold text-hivis">
+              Not saved yet
+            </span>
+          )}
+        </div>
+        <a
+          href="#send-to-customer"
+          className="inline-flex h-12 shrink-0 items-center rounded-pill bg-hivis px-5 text-base font-semibold text-ink"
+        >
+          Review and send
+        </a>
+      </div>
     </section>
   );
 };

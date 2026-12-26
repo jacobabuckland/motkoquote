@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { InvoiceState } from "@/lib/job-stages";
+import type { InvoiceState, Situation } from "@/lib/job-stages";
 import {
+  filterByView,
+  parseJobsView,
+  type JobsView,
   normalizeHistoryJob,
   filterJobs,
   searchJobs,
@@ -446,5 +449,42 @@ describe("normalizeHistoryJob — fallback hierarchy (#301)", () => {
     const h = normalizeHistoryJob(jobWithInvalidDate, NOW);
 
     expect(h.customerName).toBe("Untitled job");
+  });
+});
+
+describe("the Jobs views", () => {
+  const job = (id: string, situation: Situation, bucket: HistoryJob["bucket"]): HistoryJob => ({
+    jobId: id, customerName: id, title: "", amount: 100, status: "Draft", bucket,
+    paidAt: null, invoiced: false, sortAt: "2026-01-01", situation,
+  });
+  const jobs = [
+    job("draft", "draft_quote", "in_progress"),
+    job("sent", "quote_sent", "in_progress"),
+    job("contract", "contract_sent", "in_progress"),
+    job("deposit", "signed_need_invoice", "in_progress"),
+    job("unpaid", "invoice_unpaid", "in_progress"),
+    job("overdue", "invoice_overdue", "in_progress"),
+    job("paid", "paid", "completed"),
+    job("away", "draft_quote", "archived"),
+    job("no", "quote_declined", "declined"),
+  ];
+  const ids = (view: JobsView) => filterByView(jobs, view).map((j) => j.jobId);
+
+  it("splits the live pipeline by whose move it is", () => {
+    expect(ids("needs-you")).toEqual(["draft", "deposit", "overdue"]);
+    expect(ids("with-customer")).toEqual(["sent", "contract", "unpaid"]);
+  });
+  it("Signed is signed and unpaid; Done is paid; Archived is archived", () => {
+    expect(ids("signed")).toEqual(["deposit", "unpaid", "overdue"]);
+    expect(ids("done")).toEqual(["paid"]);
+    expect(ids("archived")).toEqual(["away"]);
+  });
+  it("keeps the old links working and defaults to Needs you", () => {
+    expect(parseJobsView("completed")).toBe("done");
+    expect(parseJobsView("paid")).toBe("done");
+    expect(parseJobsView("archived")).toBe("archived");
+    expect(parseJobsView("active")).toBe("needs-you");
+    expect(parseJobsView(undefined)).toBe("needs-you");
+    expect(parseJobsView("nonsense")).toBe("needs-you");
   });
 });
