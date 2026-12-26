@@ -8,7 +8,34 @@ import { reissueEmailSubject, totalMoved } from "@/lib/reissue-notice";
 // Quiet maker's mark for the bottom of customer-facing emails (the invoice is
 // the one customer document with no branded web/PDF surface of its own).
 // Small, muted, centred, generous spacing above — a maker's mark, not an ad.
-const MADE_WITH_MOTKO_EMAIL_FOOTER = `<p style="margin-top:32px;text-align:center;font-size:12px;color:#9ca3af;">made with <a href="https://motko.app?utm_source=document&amp;utm_medium=footer&amp;utm_campaign=viral" style="color:#9ca3af;text-decoration:underline;">motko</a></p>`;
+const MADE_WITH_MOTKO_EMAIL_FOOTER = `<p style="margin-top:32px;text-align:center;font-size:14px;color:#6b7280;">made with <a href="https://motko.app?utm_source=document&amp;utm_medium=footer&amp;utm_campaign=viral" style="color:#6b7280;text-decoration:underline;">motko</a></p>`;
+
+
+// ONE layout for every customer-facing email. Literal colours and a system font
+// stack only: mail clients resolve no CSS variables and load no web fonts. The
+// trade's name leads; motko appears only in the quiet mark at the bottom.
+const EMAIL_FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`;
+const EMAIL_INK = "#0b0f0d";
+const EMAIL_MUTED = "#46504b";
+const EMAIL_GREEN = "#004225";
+
+const emailButton = (href: string, label: string): string =>
+  `<p style="margin:24px 0;"><a href="${escapeHtml(href)}" style="display:block;background:${EMAIL_GREEN};color:#ffffff;padding:16px 24px;border-radius:999px;text-decoration:none;font-weight:700;font-size:18px;text-align:center;">${label}</a></p>`;
+
+const emailLayout = (input: {
+  companyName: string;
+  content: string;
+  /** Large figure under the first sentence, already formatted. */
+  amount?: string;
+}): string => `
+<div style="margin:0;padding:24px 16px;background:#ffffff;font-family:${EMAIL_FONT};color:${EMAIL_INK};font-size:16px;line-height:1.5;">
+  <div style="max-width:480px;margin:0 auto;">
+    <p style="margin:0 0 24px;font-size:20px;font-weight:800;color:${EMAIL_GREEN};">${escapeHtml(input.companyName)}</p>
+    ${input.content}
+    ${input.amount ? `<p style="margin:16px 0 0;font-size:36px;font-weight:800;line-height:1.1;color:${EMAIL_INK};">${input.amount}</p>` : ""}
+    ${MADE_WITH_MOTKO_EMAIL_FOOTER}
+  </div>
+</div>`;
 
 /**
  * The one place an email is actually handed to Resend.
@@ -102,13 +129,12 @@ export const sendQuoteEmail = async (
     from: "quotes@motko.app",
     to: input.to,
     subject: `Your quote from ${sanitizeEmailSubject(input.companyName)}`,
-    html: `
-      <p>Hi ${escapeHtml(input.customerName)},</p>
-      <p>${escapeHtml(input.companyName)} has sent you a quote for ${formatMessageAmount(input.total, input.vatRegistered)}.</p>
-      <p style="margin:24px 0;">
-        <a href="${escapeHtml(input.quoteUrl)}" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">View and accept your quote</a>
-      </p>
-    `,
+    html: emailLayout({
+      companyName: input.companyName,
+      content: `<p style="margin:0 0 8px;">Hi ${escapeHtml(input.customerName)},</p>
+      <p style="margin:0;">${escapeHtml(input.companyName)} has sent you a quote for ${formatMessageAmount(input.total, input.vatRegistered)}.</p>
+      ${emailButton(input.quoteUrl, "View and accept your quote")}`,
+    }),
   });
 };
 
@@ -154,15 +180,14 @@ export const sendReissueEmail = async (
     from: "quotes@motko.app",
     to: input.to,
     subject: reissueEmailSubject(sanitizeEmailSubject(input.companyName)),
-    html: `
-      <p>Hi ${escapeHtml(input.customerName)},</p>
-      <p>${opening}</p>
-      <p><strong>Because the quote has changed, your earlier acceptance no longer stands.</strong> Please review the updated quote and accept it if you&rsquo;re happy with it.</p>
-      <p style="margin:24px 0;">
-        <a href="${escapeHtml(input.quoteUrl)}" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">View and accept your quote</a>
-      </p>
-      <p>If you were expecting the earlier figure, contact ${escapeHtml(input.companyName)} before accepting.</p>
-    `,
+    html: emailLayout({
+      companyName: input.companyName,
+      content: `<p style="margin:0 0 8px;">Hi ${escapeHtml(input.customerName)},</p>
+      <p style="margin:0 0 8px;">${opening}</p>
+      <p style="margin:0;"><strong>Because the quote has changed, your earlier acceptance no longer stands.</strong> Please review the updated quote and accept it if you&rsquo;re happy with it.</p>
+      ${emailButton(input.quoteUrl, "View and accept your quote")}
+      <p style="margin:0;">If you were expecting the earlier figure, contact ${escapeHtml(input.companyName)} before accepting.</p>`,
+    }),
   });
 };
 
@@ -186,21 +211,20 @@ export const sendInvoiceEmail = async (
 
   const resend = new Resend(apiKey);
   const label = input.invoiceType === "deposit" ? "a deposit invoice" : "an invoice";
+  const payAction = input.paymentUrl
+    ? emailButton(input.paymentUrl, "Pay now")
+    : `<p style="margin:16px 0 0;">They'll be in touch with a way to pay.</p>`;
 
   return deliver(resend, "sendInvoiceEmail", {
     from: "quotes@motko.app",
     to: input.to,
     subject: `${input.invoiceType === "deposit" ? "Deposit invoice" : "Invoice"} from ${sanitizeEmailSubject(input.companyName)}`,
-    html: `
-      <p>Hi ${escapeHtml(input.customerName)},</p>
-      <p>${escapeHtml(input.companyName)} has sent you ${label} for ${formatGBP(input.amount)}.</p>
-      ${
-        input.paymentUrl
-          ? `<p><a href="${escapeHtml(input.paymentUrl)}">Pay now</a></p>`
-          : `<p>They'll be in touch with a way to pay.</p>`
-      }
-      ${MADE_WITH_MOTKO_EMAIL_FOOTER}
-    `,
+    html: emailLayout({
+      companyName: input.companyName,
+      content: `<p style="margin:0 0 8px;">Hi ${escapeHtml(input.customerName)},</p>
+      <p style="margin:0;">${escapeHtml(input.companyName)} has sent you ${label} for ${formatGBP(input.amount)}.</p>
+      ${payAction}`,
+    }),
   });
 };
 
@@ -227,11 +251,12 @@ export const sendContractEmail = async (
     from: "quotes@motko.app",
     to: input.to,
     subject: `Contract to sign from ${sanitizeEmailSubject(input.companyName)}`,
-    html: `
-      <p>Hi ${escapeHtml(input.customerName)},</p>
-      <p>${escapeHtml(input.companyName)} has sent you a contract to review and sign.</p>
-      <p><a href="${escapeHtml(input.contractUrl)}">View and sign contract</a></p>
-    `,
+    html: emailLayout({
+      companyName: input.companyName,
+      content: `<p style="margin:0 0 8px;">Hi ${escapeHtml(input.customerName)},</p>
+      <p style="margin:0;">${escapeHtml(input.companyName)} has sent you a contract to review and sign.</p>
+      ${emailButton(input.contractUrl, "View and sign contract")}`,
+    }),
     attachments: input.pdfAttachment
       ? [{ filename: input.pdfAttachment.filename, content: input.pdfAttachment.content }]
       : undefined,
@@ -333,14 +358,19 @@ export const sendChaseEmail = async (
 
   const resend = new Resend(apiKey);
 
+  const chaseAction = input.paymentUrl
+    ? emailButton(input.paymentUrl, chaseEmailLinkLabel(input.payEnabled))
+    : "";
+
   return deliver(resend, "sendChaseEmail", {
     from: "quotes@motko.app",
     to: input.to,
     subject: `Payment reminder — ${sanitizeEmailSubject(input.companyName)}`,
-    html: `
-      <p>${escapeHtml(input.body).replace(/\n/g, "<br/>")}</p>
-      ${input.paymentUrl ? `<p><a href="${escapeHtml(input.paymentUrl)}">${chaseEmailLinkLabel(input.payEnabled)}</a></p>` : ""}
-    `,
+    html: emailLayout({
+      companyName: input.companyName,
+      content: `<p style="margin:0;">${escapeHtml(input.body).replace(/\n/g, "<br/>")}</p>
+      ${chaseAction}`,
+    }),
   });
 };
 
@@ -392,7 +422,7 @@ export const sendSupportEmail = async (
     html: `
       <p style="white-space:pre-wrap;">${escapeHtml(input.message)}</p>
       <hr style="margin:24px 0;border:none;border-top:1px solid #e5e7eb;" />
-      <p style="font-size:12px;color:#6b7280;">
+      <p style="font-size:14px;color:#6b7280;">
         From ${escapeHtml(input.companyName)} &lt;${escapeHtml(input.fromEmail)}&gt;<br/>
         Contractor: ${escapeHtml(input.contractorId ?? "none on record")}
       </p>

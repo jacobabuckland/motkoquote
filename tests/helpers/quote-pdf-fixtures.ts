@@ -314,7 +314,10 @@ export const normalizePdfBytes = (buffer: Buffer): string => {
   const raw = buffer
     .toString("latin1")
     .replace(/\(D:\d{14}[+\-Z][^)]*\)/g, "(D:FIXED)")
-    .replace(/\/ID \[<[0-9a-fA-F]+> <[0-9a-fA-F]+>\]/g, "/ID [<0> <0>]");
+    .replace(/\/ID \[<[0-9a-fA-F]+> <[0-9a-fA-F]+>\]/g, "/ID [<0> <0>]")
+    // An embedded font subset is tagged with six random capitals (ABCDEF+Name),
+    // fresh on every render. The face is the thing worth pinning, not the tag.
+    .replace(/\/[A-Z]{6}\+/g, "/AAAAAA+");
 
   // Lift the stream bodies out and compare them as a SET. This is the line that
   // fixes the flake: the bodies are identical, only their order moves.

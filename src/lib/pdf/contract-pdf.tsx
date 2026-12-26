@@ -18,9 +18,9 @@ const styles = StyleSheet.create({
   signatureBlock: { marginTop: 24, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
   signatureLine: { marginTop: 24, borderBottomWidth: 1, borderBottomColor: colors.border, width: 220 },
 
-  heading1: { fontSize: 14, fontFamily: "Helvetica-Bold", marginTop: 16, marginBottom: 8 },
-  heading2: { fontSize: 12, fontFamily: "Helvetica-Bold", marginTop: 14, marginBottom: 6 },
-  heading3: { fontSize: 14, fontFamily: "Helvetica-Bold", marginTop: 10, marginBottom: 4 },
+  heading1: { fontSize: 14, fontFamily: "Hanken-Bold", marginTop: 16, marginBottom: 8 },
+  heading2: { fontSize: 12, fontFamily: "Hanken-Bold", marginTop: 14, marginBottom: 6 },
+  heading3: { fontSize: 14, fontFamily: "Hanken-Bold", marginTop: 10, marginBottom: 4 },
   paragraph: { fontSize: 13, lineHeight: 1.5, color: colors.ink, marginBottom: 8 },
   blockquote: {
     fontSize: 13,
@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
   tableRow: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: colors.border },
   tableRowLast: { flexDirection: "row" },
   tableCell: { flex: 1, fontSize: 12.5, padding: 4, color: colors.ink },
-  tableHeaderCell: { flex: 1, fontSize: 12.5, padding: 4, fontFamily: "Helvetica-Bold", backgroundColor: colors.panel },
-  bold: { fontFamily: "Helvetica-Bold" },
+  tableHeaderCell: { flex: 1, fontSize: 12.5, padding: 4, fontFamily: "Hanken-Bold", backgroundColor: colors.panel },
+  bold: { fontFamily: "Hanken-Bold" },
   italic: { fontStyle: "italic" },
 });
 

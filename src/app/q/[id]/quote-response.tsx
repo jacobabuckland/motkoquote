@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { acceptQuote, declineQuote } from "./actions";
 import { Button } from "@/components/ui/button";
 import { UNPRICED_ACCEPT_BLOCKED } from "@/lib/unpriced-quote-copy";
+import { OutcomePanel, StickyAction } from "@/components/customer/sticky-action";
 
 type Props = {
   quoteId: string;
@@ -22,11 +23,11 @@ export const QuoteResponse = ({ quoteId, status, fullyPriced }: Props) => {
   const [isPending, startTransition] = useTransition();
 
   if (currentStatus === "accepted") {
-    return <p className="text-sm font-medium text-paid">You accepted this quote.</p>;
+    return <OutcomePanel tone="done" title="You accepted this quote." />;
   }
 
   if (currentStatus === "declined") {
-    return <p className="text-sm font-medium text-ink-2">You declined this quote.</p>;
+    return <OutcomePanel tone="quiet" title="You declined this quote." />;
   }
 
   // ANYTHING ELSE THAT IS NOT AWAITING A DECISION. `acceptQuote` and
@@ -42,10 +43,9 @@ export const QuoteResponse = ({ quoteId, status, fullyPriced }: Props) => {
   // later is closed here by default instead of silently acquiring live buttons.
   if (currentStatus !== "sent") {
     return (
-      <p className="text-sm font-medium text-ink-2">
-        This quote is no longer open for a response. Please contact us if you would still like
-        the work done.
-      </p>
+      <OutcomePanel tone="quiet" title="This quote is no longer open for a response.">
+        Please contact us if you would still like the work done.
+      </OutcomePanel>
     );
   }
 
@@ -75,26 +75,32 @@ export const QuoteResponse = ({ quoteId, status, fullyPriced }: Props) => {
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      {!fullyPriced && (
-        <p className="text-sm font-medium">{UNPRICED_ACCEPT_BLOCKED}</p>
+    <StickyAction>
+      {!fullyPriced && <p className="text-base font-semibold">{UNPRICED_ACCEPT_BLOCKED}</p>}
+      {error && (
+        <p role="alert" className="text-base font-semibold text-red-ink">
+          {error}
+        </p>
       )}
-      <div className="flex gap-3">
-        {fullyPriced && (
-          <Button type="button" disabled={isPending} onClick={() => respond("accept")}>
-            {isPending && pendingAction === "accept" ? "Accepting…" : "Accept quote"}
-          </Button>
-        )}
+      {fullyPriced && (
         <Button
           type="button"
-          variant="secondary"
           disabled={isPending}
-          onClick={() => respond("decline")}
+          onClick={() => respond("accept")}
+          className="w-full"
         >
-          {isPending && pendingAction === "decline" ? "Declining…" : "Decline quote"}
+          {isPending && pendingAction === "accept" ? "Accepting…" : "Accept quote"}
         </Button>
-      </div>
-      {error && <p className="text-sm text-red">{error}</p>}
-    </div>
+      )}
+      <Button
+        type="button"
+        variant="tertiary"
+        disabled={isPending}
+        onClick={() => respond("decline")}
+        className="w-full"
+      >
+        {isPending && pendingAction === "decline" ? "Declining…" : "Decline quote"}
+      </Button>
+    </StickyAction>
   );
 };

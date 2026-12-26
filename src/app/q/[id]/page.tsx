@@ -19,6 +19,7 @@ import { MadeWithMotko } from "@/components/ui/made-with-motko";
 import { Monogram } from "@/components/ui/monogram";
 import { BackToDashboard } from "@/components/ui/back-to-dashboard";
 import { formatGBP } from "@/lib/format";
+import { Money } from "@/components/ui/money";
 import {
   incompleteQuoteNote,
   PARTIAL_TOTAL_LABEL,
@@ -189,7 +190,7 @@ export default async function PublicQuotePage({
                 stored as set and still paints the monogram; this role declines
                 it and inherits the page's ink instead. */}
             <h1
-              className="mb-1 text-2xl font-semibold"
+              className="display mb-1 text-2xl"
               style={
                 brandColorReadableAsText(brandColor) ? { color: brandColor } : undefined
               }
@@ -202,12 +203,22 @@ export default async function PublicQuotePage({
           </div>
         </div>
 
+        {/* Who it is from, what it is for, and what it costs: the three things
+            a customer wants before anything else. The detail follows. */}
+        <div className="flex flex-col gap-1">
+          <span className="text-base text-ink-2">
+            {hasUnpriced ? PARTIAL_TOTAL_LABEL : "Total"}
+            {totals.vat > 0 ? " incl. VAT" : ""}
+          </span>
+          <Money amount={totals.total} size="large" />
+        </div>
+
         {/* Before the price, not after it. The customer meets what they are
             buying, then what it costs — which is also the order the quote PDF
             states it in ("What the work IS, before what it costs"). */}
         {scope && <QuoteScopeSection scope={scope} />}
 
-        <Card className="flex flex-col divide-y divide-line p-0 text-sm">
+        <div className="flex flex-col divide-y divide-line rounded-xl bg-surface text-base">
           {lineItems.map((item, index) => (
             <div key={index} className="flex justify-between gap-4 px-4 py-3">
               <div className="flex flex-col gap-1">
@@ -240,7 +251,7 @@ export default async function PublicQuotePage({
               </span>
             </div>
           ))}
-        </Card>
+        </div>
 
         <div className="flex flex-col gap-1 border-t border-line pt-3 text-sm">
           {totals.subtotal !== totals.total && (

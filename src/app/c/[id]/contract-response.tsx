@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { signContract, declineContract } from "./actions";
+import { StickyAction } from "@/components/customer/sticky-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,8 +30,8 @@ export const ContractResponse = ({ contractId, status, signerName, signedAt }: P
 
   if (currentStatus === "signed") {
     return (
-      <div className="rounded-card border border-paid bg-paid-soft p-3">
-        <p className="text-sm font-medium text-paid">
+      <div role="status" className="rounded-xl bg-paid-soft p-5">
+        <p className="text-xl font-bold text-paid">
           Contract signed by {currentSigner ?? "the customer"}
           {currentSignedAt ? ` on ${formatDate(currentSignedAt)}` : ""}.
         </p>
@@ -50,7 +51,7 @@ export const ContractResponse = ({ contractId, status, signerName, signedAt }: P
             this page whether the contractor's signature is dropped from the
             template or collected before send. Removing a claim needs no advice;
             making one would. */}
-        <p className="mt-1 text-sm text-ink-2">
+        <p className="mt-1 text-base text-ink-2">
           There&apos;s nothing more for you to sign.
         </p>
       </div>
@@ -59,7 +60,7 @@ export const ContractResponse = ({ contractId, status, signerName, signedAt }: P
 
   if (currentStatus === "declined") {
     return (
-      <p className="text-sm font-medium text-ink-2">
+      <p role="status" className="rounded-xl bg-surface p-5 text-base font-semibold text-ink">
         This contract was declined. Get in touch with the contractor if that wasn&apos;t intended.
       </p>
     );
@@ -124,25 +125,31 @@ export const ContractResponse = ({ contractId, status, signerName, signedAt }: P
         checked={agreed}
         onChange={(e) => setAgreed(e.target.checked)}
       />
-      <div className="flex gap-3">
-        <Button type="button" disabled={isPending || !canSign} onClick={sign}>
+      <StickyAction>
+        <Button
+          type="button"
+          disabled={isPending || !canSign}
+          onClick={sign}
+          className="w-full"
+        >
           {isPending && pendingAction === "sign" ? "Signing…" : "Sign contract"}
         </Button>
         <Button
           type="button"
-          variant="secondary"
+          variant="tertiary"
           disabled={isPending}
           onClick={decline}
+          className="w-full"
         >
           {isPending && pendingAction === "decline" ? "Declining…" : "Decline contract"}
         </Button>
-      </div>
+      </StickyAction>
       {!canSign && (
-        <p className="text-xs text-ink-3">
+        <p className="text-sm text-ink-3">
           Type your full name and tick the box above to enable signing.
         </p>
       )}
-      {error && <p className="text-sm text-red">{error}</p>}
+      {error && <p role="alert" className="text-base font-semibold text-red-ink">{error}</p>}
     </div>
   );
 };

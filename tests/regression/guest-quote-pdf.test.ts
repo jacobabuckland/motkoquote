@@ -1,5 +1,5 @@
-import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { renderedPdfText } from "../helpers/pdf-rendered-text";
 import { renderQuotePdfFromPayload } from "@/lib/pdf/render-quote";
 import { guestQuoteToPdfPayload } from "@/lib/guest/pdf";
 import type { GuestQuote } from "@/lib/guest/quote";
@@ -9,30 +9,7 @@ import type { LineItem } from "@/lib/schemas/job";
 // what actually lands on the page rather than about what the props said.
 // @react-pdf flate-compresses each content stream and writes glyphs as
 // single-byte hex runs inside TJ arrays, so both layers have to come off.
-const pdfText = (buffer: Buffer): string => {
-  const raw = buffer.toString("latin1");
-  const words: string[] = [];
-
-  for (const stream of raw.matchAll(/stream\r?\n([\s\S]*?)endstream/g)) {
-    let content: string;
-    try {
-      content = inflateSync(Buffer.from(stream[1] ?? "", "latin1")).toString("latin1");
-    } catch {
-      continue; // Not a deflated stream (embedded font data, images).
-    }
-
-    for (const hexRun of content.matchAll(/<([0-9A-Fa-f]+)>/g)) {
-      const hex = hexRun[1] ?? "";
-      let word = "";
-      for (let i = 0; i + 1 < hex.length; i += 2) {
-        word += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16));
-      }
-      words.push(word);
-    }
-  }
-
-  return words.join("");
-};
+const pdfText = renderedPdfText;
 
 const line: LineItem = {
   description: "Full rewire — three-bed semi",

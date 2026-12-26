@@ -29,8 +29,8 @@ export const CustomerLinkNotFound = ({
   document: string;
 }) => (
   <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 pb-6 pt-page-safe">
-    <div className="flex w-full max-w-sm flex-col items-start gap-3 rounded-card border border-line bg-canvas px-5 py-6">
-      <h1 className="text-base font-semibold text-ink">This link doesn&apos;t work</h1>
+    <div className="flex w-full max-w-sm flex-col items-start gap-3 rounded-xl bg-surface px-5 py-6">
+      <h1 className="text-xl font-bold text-ink">This link doesn&apos;t work</h1>
       {/* Two causes, both actionable by the customer, and neither of them
           "something went wrong" — this page exists precisely to be
           distinguishable from the error boundary next to it. */}

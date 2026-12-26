@@ -171,7 +171,7 @@ export default async function PublicContractPage({
                 stored as set and still paints the monogram; this role declines
                 it and inherits the page's ink instead. */}
             <h1
-              className="mb-1 text-2xl font-semibold"
+              className="display mb-1 text-2xl"
               style={
                 brandColorReadableAsText(brandColor) ? { color: brandColor } : undefined
               }

@@ -78,7 +78,7 @@ export const MicExplainer = ({
      find on every line (DEFECTS #9). The mic mark stays centred — it is a
      single object, not a paragraph. */
   <div className="flex w-full max-w-sm flex-col items-start gap-6">
-    <div className="flex h-16 w-16 shrink-0 items-center justify-center self-center rounded-full bg-green/15 text-green">
+    <div className="flex h-24 w-24 shrink-0 items-center justify-center self-center rounded-full bg-hivis text-ink">
       <MicIcon />
     </div>
     <p className="text-sm text-ink-2">{intro}</p>
@@ -127,7 +127,7 @@ export const MicFailureScreen = ({
 
   return (
     <Card className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red/10 text-red">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-soft text-red-ink">
         <MicIcon />
       </div>
       <div className="flex flex-col gap-1">

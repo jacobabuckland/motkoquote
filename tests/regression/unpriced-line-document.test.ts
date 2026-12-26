@@ -1,5 +1,5 @@
-import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { renderedPdfText } from "../helpers/pdf-rendered-text";
 import { renderQuotePdfFromPayload, quoteRowToPdfPayload } from "@/lib/pdf/render-quote";
 import { guestQuoteToPdfPayload } from "@/lib/guest/pdf";
 import { compileDraftToLineItems } from "@/lib/compile-draft";
@@ -7,27 +7,7 @@ import type { LineItem } from "@/lib/schemas/job";
 
 // Every assertion here is against the rendered document, decompressed. A line
 // item's props are not evidence of what a customer reads; the content stream is.
-const pdfText = (buffer: Buffer): string => {
-  const raw = buffer.toString("latin1");
-  const words: string[] = [];
-  for (const stream of raw.matchAll(/stream\r?\n([\s\S]*?)endstream/g)) {
-    let content: string;
-    try {
-      content = inflateSync(Buffer.from(stream[1] ?? "", "latin1")).toString("latin1");
-    } catch {
-      continue; // Font data or an image, not a content stream.
-    }
-    for (const hexRun of content.matchAll(/<([0-9A-Fa-f]+)>/g)) {
-      const hex = hexRun[1] ?? "";
-      let word = "";
-      for (let i = 0; i + 1 < hex.length; i += 2) {
-        word += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16));
-      }
-      words.push(word);
-    }
-  }
-  return words.join("");
-};
+const pdfText = renderedPdfText;
 
 // The compiler is the only thing that knows a rate lookup came back empty, so
 // the fixtures below come OUT of it rather than being hand-written — that keeps
