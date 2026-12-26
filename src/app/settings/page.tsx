@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { AppHeader } from "@/components/ui/app-header";
@@ -304,14 +306,31 @@ export default async function SettingsPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <AppHeader
-        companyName={contractor?.company_name ?? "Motko"}
-        onSignOut={signOut}
-      />
-      <main className="flex flex-1 justify-center p-6">
+      <AppHeader companyName={contractor?.company_name ?? "Motko"} />
+      <main className="flex flex-1 justify-center px-5 pb-8">
         <div className="w-full max-w-xl">
-          <h1 className="mb-6 text-2xl font-semibold">Settings</h1>
-          <div className="space-y-8">
+          <h1 className="display mb-4 text-3xl">Settings</h1>
+
+          {/* Your business, and the way out. Sign out lives here now that the
+              top bar is just your name and the way in to this screen. */}
+          <nav aria-label="Your account" className="mb-8 flex flex-col">
+            <Link
+              href="/setup"
+              className="flex min-h-14 items-center justify-between border-b border-line text-lg font-bold text-ink"
+            >
+              Your business, rates and contracts
+              <ChevronRight aria-hidden className="h-5 w-5 text-ink-2" />
+            </Link>
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="flex min-h-14 w-full items-center justify-between border-b border-line text-left text-lg font-bold text-ink"
+              >
+                Sign out
+              </button>
+            </form>
+          </nav>
+          <div className="flex flex-col">
             {/* One section, two steps of one thing. These used to render as
                 unlike objects — bank details inside a Disclosure, Stripe
                 Connect as a bare always-open section directly below — so the

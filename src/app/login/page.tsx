@@ -169,9 +169,9 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex flex-1 overflow-y-auto px-6 pb-6 pt-page-safe">
+    <main className="on-green flex flex-1 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-page-safe">
       <div className="m-auto w-full max-w-sm">
-        <h1 className="text-2xl font-semibold mb-1">Motko</h1>
+        <h1 className="display mb-2 text-4xl">Motko</h1>
         <p className="text-sm text-ink-2 mb-6">
           {mode === "password"
             ? "Sign in with your email and password."

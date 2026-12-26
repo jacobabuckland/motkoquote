@@ -188,7 +188,7 @@ export function Disclosure({
         onClick={handleToggle}
         aria-expanded={isOpen}
         aria-controls={contentId}
-        className="w-full flex items-center justify-between gap-3 text-left font-semibold text-lg mb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green active:scale-[0.98] transition-transform"
+        className="flex min-h-14 w-full items-center justify-between gap-3 border-b border-line text-left text-lg font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green active:bg-surface"
       >
         <span>{title}</span>
         {/* The affordance. Without it a collapsed section is indistinguishable
@@ -207,7 +207,7 @@ export function Disclosure({
           strokeLinejoin="round"
           aria-hidden="true"
           focusable="false"
-          className="disclosure-chevron h-4 w-4 shrink-0 text-ink-2"
+          className="disclosure-chevron h-5 w-5 shrink-0 text-ink-2"
           style={{
             transform: isOpen ? "rotate(90deg)" : "rotate(0deg)",
             transitionProperty: "transform",
@@ -231,7 +231,7 @@ export function Disclosure({
           opacity: isOpen ? 1 : 0,
         }}
       >
-        {enhancedChildren}
+        <div className="pb-6 pt-4">{enhancedChildren}</div>
       </div>
     </div>
   );

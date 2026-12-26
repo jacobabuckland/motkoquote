@@ -348,6 +348,25 @@
   animation: check-draw 300ms ease-out forwards;
 }
 
+/* Full-green screens: sign in, sign up, reset password, guest start. White type
+   on racing green, one hi-vis action. The forms keep their ordinary components;
+   this re-themes them inside the one scope, so no form has two codepaths. */
+.on-green { background: var(--green); color: #fff; }
+.on-green h1, .on-green label, .on-green .text-ink { color: #fff; }
+.on-green .text-ink-2, .on-green .text-ink-3 { color: var(--on-green-2); }
+.on-green input, .on-green select, .on-green textarea {
+  background: #fff; color: var(--ink); border-color: #fff;
+}
+.on-green input::placeholder { color: var(--ink-3); }
+.on-green a, .on-green .text-green { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.on-green button.text-ink { color: var(--ink); }
+.on-green button.bg-green:not(:disabled) { background: var(--hivis); color: var(--ink); }
+.on-green button.bg-green:not(:disabled):active { background: var(--hivis-soft); }
+.on-green .text-red, .on-green .text-red-ink, .on-green [role="alert"] {
+  background: var(--red-soft); color: var(--red-ink);
+  border-radius: var(--radius-md); padding: 0.75rem 1rem; display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-instant: 0.01ms;

@@ -1,43 +1,24 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card } from "@/components/ui/card";
 
-// Mirrors the dashboard layout (header → title row → stacked pipeline cards) so
-// content swaps in without a layout jump. Not a full-screen spinner.
+// Mirrors Home: the green money block, the Needs you panel, then the composer
+// line, so the content swaps in without a jump. The block carries the top inset
+// itself, as the real one does.
 export default function DashboardLoading() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b border-line">
-        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-6 pb-4 pt-bar-safe">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-4 w-40" />
+      <header className="rounded-b-xl bg-green px-5 pb-8 pt-[max(1.25rem,var(--safe-top))]">
+        <div className="mb-6 flex items-center gap-3">
+          <div className="h-10 w-10 rounded-full bg-white/20" />
+          <div className="h-5 w-36 rounded-pill bg-white/20" />
         </div>
+        <div className="h-4 w-40 rounded-pill bg-white/20" />
+        <div className="mt-3 h-14 w-64 rounded-lg bg-white/20" />
       </header>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 p-6">
-        <div className="flex items-center justify-between gap-3">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-11 w-28 rounded-control" />
-        </div>
-        <section className="flex flex-col gap-4">
-          <Skeleton className="h-6 w-32" />
-          {[0, 1].map((i) => (
-            <Card key={i} className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-4 w-16" />
-              </div>
-              <Skeleton className="h-4 w-full" />
-            </Card>
-          ))}
-        </section>
-        <section className="flex flex-col gap-4">
-          <Skeleton className="h-6 w-40" />
-          {[0, 1].map((i) => (
-            <Card key={i} className="flex items-center justify-between">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-4 w-20" />
-            </Card>
-          ))}
-        </section>
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-5 pt-6">
+        <Skeleton className="h-6 w-28" />
+        <Skeleton className="h-60 w-full rounded-xl" />
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-5 w-1/2" />
       </main>
     </div>
   );

@@ -17,7 +17,7 @@ type Props = {
    * `row` for amounts inside a list row or a body line (the default),
    * `hero` for the one big figure a screen is built around.
    */
-  size?: "row" | "hero" | "total" | "large";
+  size?: "row" | "hero" | "total" | "large" | "figure";
   className?: string;
   "data-testid"?: string;
 };
@@ -26,6 +26,7 @@ const sizeClasses: Record<NonNullable<Props["size"]>, string> = {
   row: "text-lg",
   total: "text-3xl",
   large: "text-4xl",
+  figure: "text-2xl",
   hero: "hero-money",
 };
 
