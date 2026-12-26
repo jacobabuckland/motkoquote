@@ -126,13 +126,12 @@ describe("it is still a way through to the fix", () => {
     expect(screen.getByRole("link").getAttribute("href")).toBe("#quote");
   });
 
-  it("reads its heading in amber-ink, not amber", () => {
-    // docs/design-rules.md: --amber is 4.18:1 on --amber-tint and fails AA for
-    // body text; --amber-ink is 5.91:1. The old card used the mark colour for
-    // text it expected to be read.
+  it("reads its heading in ink, not in a warning colour", () => {
+    // Amber is gone from the system: the card is a hi-vis-soft panel and its
+    // words are ink (18:1), never a coloured text.
     render(<IncompleteCaptureCard unaskedRequired={FIVE} capEnded={false} href="#quote" />);
     const heading = screen.getByText("5 details are missing from this quote");
-    expect(heading.className).toContain("text-amber-ink");
-    expect(heading.className).not.toContain("text-warning");
+    expect(heading.className).toContain("text-ink");
+    expect(heading.className).not.toContain("text-amber");
   });
 });

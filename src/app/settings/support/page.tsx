@@ -26,7 +26,7 @@ export default async function InAppSupportPage() {
       <main className="flex flex-1 justify-center p-6">
         <div className="w-full max-w-xl">
           <h1 className="mb-2 text-2xl font-semibold">Get in touch</h1>
-          <p className="mb-6 text-sm text-text-secondary">
+          <p className="mb-6 text-sm text-ink-2">
             Send us a message and we&apos;ll reply by email. You don&apos;t need to say who
             you are — your account details come through with it. If you&apos;d rather write
             directly, we&apos;re at{" "}

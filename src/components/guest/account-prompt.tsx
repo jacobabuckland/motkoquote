@@ -19,7 +19,7 @@ export const AccountPrompt = ({ action, detail }: Props) => (
   <Card className="flex w-full flex-col gap-3">
     <div className="flex flex-col gap-1">
       <h2 className="text-sm font-semibold">{action} needs an account</h2>
-      <p className="text-sm text-text-secondary">
+      <p className="text-sm text-ink-2">
         {detail ??
           "Quoting by voice is free and doesn't need one — this bit does, because it's tied to your business."}
       </p>
@@ -32,7 +32,7 @@ export const AccountPrompt = ({ action, detail }: Props) => (
         Sign in
       </Link>
     </div>
-    <p className="text-xs text-text-muted">
+    <p className="text-xs text-ink-3">
       Your quote stays on this device. Creating an account starts a fresh job.
     </p>
   </Card>

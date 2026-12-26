@@ -24,7 +24,7 @@ export default function ContractLoading() {
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-4 w-20" />
           </div>
-          <div className="mt-1 flex items-baseline justify-between border-t border-border pt-2">
+          <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-8 w-24" />
           </div>

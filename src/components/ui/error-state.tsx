@@ -16,9 +16,9 @@ export const ErrorState = ({
   onRetry?: () => void;
   action?: ReactNode;
 }) => (
-  <div className="flex flex-col items-start gap-1.5 rounded-card border border-line bg-card px-4 py-5">
-    <p className="text-sm font-semibold text-ink">{title}</p>
-    <p className="max-w-prose text-sm text-ink-secondary">{description}</p>
+  <div className="flex flex-col items-start gap-2 rounded-xl bg-surface px-5 py-6">
+    <p className="text-xl font-bold text-ink">{title}</p>
+    <p className="max-w-prose text-base text-ink-2">{description}</p>
     {onRetry && (
       <Button
         type="button"

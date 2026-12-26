@@ -13,24 +13,24 @@ import { FloatingNav } from "@/components/ui/floating-nav";
 afterEach(cleanup);
 
 describe("FloatingNav", () => {
-  it("offers Home, Jobs, Money and Settings and marks the current one", () => {
+  it("offers motko, Jobs and Money and marks the current one", () => {
     pathname = "/jobs";
     render(<FloatingNav />);
-    for (const name of ["Home", "Jobs", "Money", "Settings"]) {
+    for (const name of ["motko", "Jobs", "Money"]) {
       expect(screen.getByRole("link", { name })).toBeDefined();
     }
     expect(screen.getByRole("link", { name: "Jobs" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.getByRole("link", { name: "motko" }).getAttribute("aria-current")).toBeNull();
   });
-  it("puts a mic that opens the voice hub on Home", () => {
+  it("puts a mic in the bar on Jobs that opens the assistant listening", () => {
+    pathname = "/jobs";
+    render(<FloatingNav />);
+    expect(screen.getByRole("link", { name: "Speak to motko" }).getAttribute("href")).toBe("/dashboard?listen=1");
+  });
+  it("has no bar mic on the motko tab, where the composer has its own", () => {
     pathname = "/dashboard";
     render(<FloatingNav />);
-    expect(screen.getByRole("link", { name: "Speak to Motko" }).getAttribute("href")).toBe("/motko");
-  });
-  it("has no mic on Settings", () => {
-    pathname = "/settings";
-    render(<FloatingNav />);
-    expect(screen.queryByRole("link", { name: "Speak to Motko" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Speak to motko" })).toBeNull();
   });
   it("renders nothing on a job page", () => {
     pathname = "/jobs/3f2a";

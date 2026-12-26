@@ -169,10 +169,10 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex flex-1 overflow-y-auto px-6 pb-6 pt-page-safe">
+    <main className="on-green flex flex-1 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-page-safe">
       <div className="m-auto w-full max-w-sm">
-        <h1 className="text-2xl font-semibold mb-1">Motko</h1>
-        <p className="text-sm text-text-secondary mb-6">
+        <h1 className="display mb-2 text-4xl">Motko</h1>
+        <p className="text-sm text-ink-2 mb-6">
           {mode === "password"
             ? "Sign in with your email and password."
             : mode === "reset"
@@ -208,7 +208,7 @@ export default function LoginPage() {
                     ? "Continue with code"
                     : "Sign in with code"}
               </Button>
-              {error && <p className="text-sm text-error">{error}</p>}
+              {error && <p className="text-sm text-red">{error}</p>}
             </form>
           </div>
         ) : mode === "reset" ? (
@@ -230,7 +230,7 @@ export default function LoginPage() {
             <Button type="submit" disabled={status === "sending"}>
               {status === "sending" ? "Sending..." : "Send reset email"}
             </Button>
-            {error && <p className="text-sm text-error">{error}</p>}
+            {error && <p className="text-sm text-red">{error}</p>}
             <Button
               type="button"
               variant="tertiary"
@@ -272,7 +272,7 @@ export default function LoginPage() {
             <Button type="submit" disabled={status === "sending"}>
               {status === "sending" ? "Signing in..." : "Sign in"}
             </Button>
-            {error && <p className="text-sm text-error">{error}</p>}
+            {error && <p className="text-sm text-red">{error}</p>}
             {/* Two different things, previously styled identically as tertiary
                 buttons and reading as one pair of disabled controls (DEFECTS
                 #15). Signing in by email link is a REAL ALTERNATIVE ROUTE to
@@ -320,7 +320,7 @@ export default function LoginPage() {
             <Button type="submit" disabled={status === "sending"}>
               {status === "sending" ? "Sending..." : "Send sign-in link"}
             </Button>
-            {error && <p className="text-sm text-error">{error}</p>}
+            {error && <p className="text-sm text-red">{error}</p>}
             <Button
               type="button"
               variant="tertiary"
@@ -335,9 +335,9 @@ export default function LoginPage() {
           </form>
         )}
 
-        <p className="mt-6 text-sm text-text-secondary">
+        <p className="mt-6 text-sm text-ink-2">
           New to Motko?{" "}
-          <Link href="/signup" className="text-accent hover:text-accent-hover">
+          <Link href="/signup" className="text-green hover:text-green-press">
             Create an account
           </Link>
         </p>

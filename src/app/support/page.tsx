@@ -14,10 +14,10 @@ export default async function SupportPage() {
     <div className="flex flex-1 flex-col">
       <PageHeader backHref={backHref} title="Motko" />
       <main className="flex flex-1 justify-center p-6">
-        <article className="w-full max-w-2xl space-y-6 text-sm leading-relaxed text-foreground">
+        <article className="w-full max-w-2xl space-y-6 text-sm leading-relaxed text-ink">
           <div>
             <h1 className="text-2xl font-semibold">Support</h1>
-            <p className="mt-1 text-text-secondary">
+            <p className="mt-1 text-ink-2">
               We&apos;re here to help you get the most out of Motko.
             </p>
           </div>
@@ -26,7 +26,7 @@ export default async function SupportPage() {
             <h2 className="text-lg font-semibold">Get in touch</h2>
             <p>
               Email us at{" "}
-              <a className="text-primary underline" href="mailto:hello@motko.app">
+              <a className="text-green underline" href="mailto:hello@motko.app">
                 hello@motko.app
               </a>{" "}
               and we&apos;ll get back to you as soon as we can. Include your
@@ -51,7 +51,7 @@ export default async function SupportPage() {
               <li>
                 <strong>Want to delete your account?</strong> You can do this any
                 time from Settings. See our{" "}
-                <a className="text-primary underline" href="/privacy">
+                <a className="text-green underline" href="/privacy">
                   Privacy Policy
                 </a>{" "}
                 for what happens to your data.

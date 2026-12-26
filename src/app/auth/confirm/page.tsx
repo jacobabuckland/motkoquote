@@ -145,7 +145,7 @@ export default function ConfirmPage() {
   if (state.status === "working") {
     return (
       <main className="flex flex-1 overflow-y-auto px-6 pb-6 pt-page-safe">
-        <p className="m-auto text-sm text-text-secondary">Signing you in…</p>
+        <p className="m-auto text-sm text-ink-2">Signing you in…</p>
       </main>
     );
   }
@@ -156,12 +156,12 @@ export default function ConfirmPage() {
     <main className="flex flex-1 overflow-y-auto px-6 pb-6 pt-page-safe">
       <div className="m-auto flex flex-col items-center gap-2 text-center">
         <h1 className="text-2xl font-semibold">{heading}</h1>
-        <p className="text-sm text-text-secondary mb-2">{body}</p>
+        <p className="text-sm text-ink-2 mb-2">{body}</p>
         <Link href="/login" className={buttonClass("primary")}>
           Back to sign in
         </Link>
         {state.code && (
-          <p className="mt-4 text-xs text-text-secondary">Error code: {state.code}</p>
+          <p className="mt-4 text-xs text-ink-2">Error code: {state.code}</p>
         )}
       </div>
     </main>

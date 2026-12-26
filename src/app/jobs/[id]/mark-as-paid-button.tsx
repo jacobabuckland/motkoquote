@@ -158,7 +158,7 @@ export const MarkAsPaidButton = ({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="text-sm font-medium text-primary hover:text-primary-hover hover:underline"
+          className="text-sm font-medium text-green hover:text-green-press hover:underline"
         >
           Mark as paid
         </button>
@@ -177,12 +177,12 @@ export const MarkAsPaidButton = ({
           onClick={() => !pending && setOpen(false)}
         >
           <div
-            className="flex w-full max-w-md flex-col gap-4 rounded-t-2xl bg-surface p-5 pb-safe shadow-hover sm:rounded-2xl"
+            className="flex w-full max-w-md flex-col gap-4 rounded-t-2xl bg-canvas p-5 pb-safe sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col gap-1">
               <h2 className="text-lg font-semibold">How did they pay?</h2>
-              <p className="text-sm text-text-secondary">
+              <p className="text-sm text-ink-2">
                 Record a payment {customerName} made outside the app.
               </p>
             </div>
@@ -196,8 +196,8 @@ export const MarkAsPaidButton = ({
                   aria-pressed={method === m.value}
                   className={`flex h-11 items-center rounded-control border px-3 text-sm ${
                     method === m.value
-                      ? "border-primary bg-primary/5 font-medium text-foreground"
-                      : "border-border bg-surface text-text-secondary"
+                      ? "border-green bg-green/5 font-medium text-ink"
+                      : "border-line bg-canvas text-ink-2"
                   }`}
                 >
                   {m.label}
@@ -206,7 +206,7 @@ export const MarkAsPaidButton = ({
             </div>
 
             <label htmlFor="paid-on" className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-text-secondary">
+              <span className="text-xs font-medium text-ink-2">
                 When did they pay? (optional)
               </span>
               <input
@@ -216,12 +216,12 @@ export const MarkAsPaidButton = ({
                 min={minDate}
                 max={maxDate}
                 onChange={(e) => setPaidOn(e.target.value)}
-                className="h-11 rounded-control border border-border bg-surface px-3 text-sm text-foreground"
+                className="h-11 rounded-control border border-line bg-canvas px-3 text-sm text-ink"
               />
-              <span className="text-xs text-text-muted">Leave blank for today.</span>
+              <span className="text-xs text-ink-3">Leave blank for today.</span>
             </label>
 
-            <div className="rounded-card bg-surface-hover p-3 text-sm text-text-secondary">
+            <div className="rounded-card bg-surface p-3 text-sm text-ink-2">
               <p className="mb-1">{feeLine}</p>
               {/* A deposit is USUALLY partial, and when it is, it settles an
                   invoice and leaves the job open — the rule #739 put on the
@@ -252,7 +252,7 @@ export const MarkAsPaidButton = ({
               )}
             </div>
 
-            {error && <p className="text-sm text-error">{error}</p>}
+            {error && <p className="text-sm text-red">{error}</p>}
 
             <div className="flex flex-col gap-2">
               <Button type="button" variant="primary" disabled={pending || paid} onClick={confirm}>

@@ -78,10 +78,10 @@ export const MicExplainer = ({
      find on every line (DEFECTS #9). The mic mark stays centred — it is a
      single object, not a paragraph. */
   <div className="flex w-full max-w-sm flex-col items-start gap-6">
-    <div className="flex h-16 w-16 shrink-0 items-center justify-center self-center rounded-full bg-accent/15 text-accent">
+    <div className="flex h-24 w-24 shrink-0 items-center justify-center self-center rounded-full bg-hivis text-ink">
       <MicIcon />
     </div>
-    <p className="text-sm text-ink-secondary">{intro}</p>
+    <p className="text-sm text-ink-2">{intro}</p>
     <div className="flex w-full flex-col items-center gap-3">
       <Button
         type="button"
@@ -95,7 +95,7 @@ export const MicExplainer = ({
           type="button"
           onClick={onManual}
           disabled={manualPending}
-          className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary underline underline-offset-4 disabled:text-ink-muted"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-ink-2 underline underline-offset-4 disabled:text-ink-3"
         >
           {manualPending ? "Opening…" : manualLabel}
         </button>
@@ -127,12 +127,12 @@ export const MicFailureScreen = ({
 
   return (
     <Card className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-error/10 text-error">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-soft text-red-ink">
         <MicIcon />
       </div>
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold">{copy.title}</h2>
-        <p className="text-sm text-text-secondary">{copy.body}</p>
+        <p className="text-sm text-ink-2">{copy.body}</p>
       </div>
 
       <div className="flex w-full flex-col items-center gap-3">
@@ -143,7 +143,7 @@ export const MicFailureScreen = ({
                 Open Settings
               </Button>
             )}
-            <p className="text-xs text-text-muted">{settingsInstructions}</p>
+            <p className="text-xs text-ink-3">{settingsInstructions}</p>
           </>
         )}
         {copy.canRetry && (

@@ -40,7 +40,7 @@ export function ReassuranceStrip({ companyName }: ReassuranceStripProps) {
   };
 
   return (
-    <div className="rounded-card border border-line bg-ground p-4">
+    <div className="rounded-card border border-line bg-canvas p-4">
       <div className="flex gap-3 text-sm text-ink">
         <svg
           width="20"

@@ -224,7 +224,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
   ].filter((part): part is string => part !== null);
 
   return (
-    <div className="flex flex-col gap-6 rounded-card border border-border bg-surface p-6">
+    <div className="flex flex-col gap-6 rounded-card border border-line bg-canvas p-6">
       <h2 className="text-lg font-semibold">Money position</h2>
 
       {/* Coming in (not counted below) — the money owed to the trade, named so
@@ -234,11 +234,11 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
           same customer and the same figure on the card twice, once as a
           drill-down button and once as inert text. */}
       <section className="flex flex-col gap-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-secondary-text">
+        <h3 className="text-sm font-semibold   text-ink-2">
           Coming in (not counted below)
         </h3>
         {position.owedToYou.length === 0 ? (
-          <p className="text-sm text-secondary-text">All caught up — no outstanding invoices</p>
+          <p className="text-sm text-ink-2">All caught up — no outstanding invoices</p>
         ) : (
           <div className="flex flex-col gap-2">
             {position.owedToYou.map((customer) => (
@@ -247,12 +247,12 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                 onClick={() =>
                   handleCustomerClick(customer.customerId, customer.unpaidInvoiceIds)
                 }
-                className="flex items-baseline justify-between gap-4 text-sm text-left hover:bg-card-hover rounded px-2 py-1 -mx-2 transition-colors"
+                className="flex items-baseline justify-between gap-4 text-sm text-left hover:bg-surface rounded px-2 py-1 -mx-2 transition-colors"
               >
-                <span className="text-foreground">{customer.customerName}</span>
+                <span className="text-ink">{customer.customerName}</span>
                 <div className="flex items-baseline gap-3">
                   <Money amount={customer.totalOwed / 100} />
-                  <span className="text-xs text-secondary-text">
+                  <span className="text-xs text-ink-2">
                     {invoiceAgeLabel(customer.oldestInvoiceAgeDays)}
                   </span>
                 </div>
@@ -264,14 +264,14 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
 
       {/* Customer drill-down */}
       {drillDownCustomer && invoiceDetails && (
-        <section className="flex flex-col gap-3 border-t border-border pt-4">
+        <section className="flex flex-col gap-3 border-t border-line pt-4">
           <div className="flex items-baseline justify-between">
             <h3 className="text-sm font-semibold">
               {drillDownCustomer.customerName}
             </h3>
             <button
               onClick={handleCloseDrillDown}
-              className="text-sm text-secondary-text hover:text-foreground"
+              className="text-sm text-ink-2 hover:text-ink"
             >
               Close
             </button>
@@ -284,10 +284,10 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
               >
                 <div className="flex-1 flex flex-col gap-1">
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-sm text-foreground">Invoice</span>
+                    <span className="text-sm text-ink">Invoice</span>
                     <Money amount={invoice.amount / 100} />
                   </div>
-                  <div className="text-xs text-secondary-text">
+                  <div className="text-xs text-ink-2">
                     {invoice.jobName} • {new Date(invoice.createdAt).toLocaleDateString()} • {invoice.ageDays} days old
                   </div>
                 </div>
@@ -299,11 +299,11 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
 
       {/* You owe */}
       <section className="flex flex-col gap-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-secondary-text">
+        <h3 className="text-sm font-semibold   text-ink-2">
           You owe
         </h3>
         {position.youOwe.length === 0 ? (
-          <p className="text-sm text-secondary-text">All costs paid</p>
+          <p className="text-sm text-ink-2">All costs paid</p>
         ) : (
           <>
             {/* The figure, then the detail — the shape the other two sections
@@ -315,19 +315,19 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                 affordance are the same target. Chevron drawn once and rotated,
                 matching ui/disclosure.tsx; that component itself is not reused
                 here because its title is a large heading and every section in
-                this panel is small uppercase. */}
+                this panel is small . */}
             <button
               type="button"
               onClick={() => setYouOweOpen(!youOweOpen)}
               aria-expanded={youOweOpen}
               aria-controls="you-owe-counterparties"
-              className="flex items-baseline justify-between gap-4 text-sm text-left hover:bg-card-hover rounded px-2 py-1 -mx-2 transition-colors"
+              className="flex items-baseline justify-between gap-4 text-sm text-left hover:bg-surface rounded px-2 py-1 -mx-2 transition-colors"
             >
               <span className="flex items-baseline gap-2">
-                <span className="text-foreground font-semibold">
+                <span className="text-ink font-semibold">
                   <Money amount={totalOwedAcrossCounterparties(position.youOwe) / 100} />
                 </span>
-                <span className="text-xs text-secondary-text">
+                <span className="text-xs text-ink-2">
                   across {position.youOwe.length}{" "}
                   {position.youOwe.length === 1 ? "supplier" : "suppliers"}
                 </span>
@@ -341,7 +341,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                 strokeLinejoin="round"
                 aria-hidden="true"
                 focusable="false"
-                className="h-4 w-4 shrink-0 self-center text-secondary-text"
+                className="h-4 w-4 shrink-0 self-center text-ink-2"
                 style={{
                   transform: youOweOpen ? "rotate(90deg)" : "rotate(0deg)",
                   transitionProperty: "transform",
@@ -364,15 +364,15 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                   onClick={() =>
                     handleCounterpartyClick(counterparty.counterpartyId, counterparty.costIds)
                   }
-                  className="flex items-baseline justify-between gap-4 text-sm text-left hover:bg-card-hover rounded px-2 py-1 -mx-2 transition-colors"
+                  className="flex items-baseline justify-between gap-4 text-sm text-left hover:bg-surface rounded px-2 py-1 -mx-2 transition-colors"
                 >
-                  <span className="text-foreground">
+                  <span className="text-ink">
                     {counterparty.counterpartyName ?? "No counterparty specified"}
                   </span>
                   <div className="flex items-baseline gap-3">
                     <Money amount={counterparty.totalOwed / 100} />
                     {counterparty.jobCount > 1 && (
-                      <span className="text-xs text-secondary-text">
+                      <span className="text-xs text-ink-2">
                         across {counterparty.jobCount} jobs
                       </span>
                     )}
@@ -396,14 +396,14 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
 
       {/* Counterparty drill-down */}
       {drillDownCounterparty && costDetails && (
-        <section className="flex flex-col gap-3 border-t border-border pt-4">
+        <section className="flex flex-col gap-3 border-t border-line pt-4">
           <div className="flex items-baseline justify-between">
             <h3 className="text-sm font-semibold">
               {drillDownCounterparty.counterpartyName ?? "No counterparty specified"}
             </h3>
             <button
               onClick={handleCloseDrillDown}
-              className="text-sm text-secondary-text hover:text-foreground"
+              className="text-sm text-ink-2 hover:text-ink"
             >
               Close
             </button>
@@ -412,7 +412,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
             {costDetails.map((cost) => (
               <label
                 key={cost.id}
-                className="flex items-start gap-3 p-2 hover:bg-card-hover rounded cursor-pointer"
+                className="flex items-start gap-3 p-2 hover:bg-surface rounded cursor-pointer"
               >
                 <input
                   type="checkbox"
@@ -422,10 +422,10 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                 />
                 <div className="flex-1 flex flex-col gap-1">
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-sm text-foreground">{cost.description}</span>
+                    <span className="text-sm text-ink">{cost.description}</span>
                     <Money amount={cost.totalAmount / 100} />
                   </div>
-                  <div className="text-xs text-secondary-text">
+                  <div className="text-xs text-ink-2">
                     {cost.jobName} • {new Date(cost.incurredOn).toLocaleDateString()}
                   </div>
                 </div>
@@ -436,7 +436,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
             <button
               onClick={handleMarkPaid}
               disabled={isMarkingPaid}
-              className="bg-green text-white px-4 py-2 rounded hover:bg-green-hover disabled:bg-muted-fill disabled:text-muted-ink"
+              className="bg-green text-white px-4 py-2 rounded hover:bg-green-press disabled:bg-muted-fill disabled:text-muted-ink"
             >
               {isMarkingPaid
                 ? "Marking paid..."
@@ -450,16 +450,16 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
           It used to be every figure summed over ALL TIME under the heading "Safe
           to spend", which only ever grew and counted money spent months ago. */}
       <section className="flex flex-col gap-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-secondary-text">
+        <h3 className="text-sm font-semibold   text-ink-2">
           {period ? `MONEY IN AND OUT · ${period.label}` : "MONEY IN AND OUT (money actually received)"}
         </h3>
         <div className="flex flex-col gap-2 text-sm">
           <div className="flex items-baseline justify-between gap-4">
-            <span className="text-foreground">Collected</span>
+            <span className="text-ink">Collected</span>
             <Money amount={shownCollectedPounds} data-testid="collected" />
           </div>
           <div className="flex items-baseline justify-between gap-4">
-            <span className="text-foreground">Costs paid</span>
+            <span className="text-ink">Costs paid</span>
             <span data-testid="costs-paid" className="display text-[1.0625rem] font-bold">
               −{formatGBP(shownMoneyOutPounds)}
             </span>
@@ -467,7 +467,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
           {foldFeesIntoCosts ? (
             <>
               {costsIncludes.length > 0 && (
-                <p className="-mt-1 text-xs text-secondary-text">
+                <p className="-mt-1 text-xs text-ink-2">
                   Includes {costsIncludes.join(" and ")}.
                 </p>
               )}
@@ -475,7 +475,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                 // Said out loud, because the alternative is a costs figure that
                 // is quietly too low and nothing on the card to explain it. The
                 // fix is per person and lives in Settings, so name the people.
-                <p className="-mt-1 text-xs text-secondary-text">
+                <p className="-mt-1 text-xs text-ink-2">
                   {uncostedCrew.join(", ")} worked on these jobs with no day cost
                   saved, so their wages aren&apos;t counted. Add one in Settings →
                   Your team.
@@ -484,7 +484,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
             </>
           ) : (
             <div className="flex items-baseline justify-between gap-4">
-              <span className="text-foreground">motko fees</span>
+              <span className="text-ink">motko fees</span>
               <span data-testid="motko-fees" className="display text-[1.0625rem] font-bold">
                 −{formatGBP(shownMotkoFeesPounds)}
               </span>
@@ -493,7 +493,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
           {shownVatToSetAsidePounds !== null && (
             <>
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-foreground">VAT to set aside</span>
+                <span className="text-ink">VAT to set aside</span>
                 <span data-testid="vat-set-aside" className="display text-[1.0625rem] font-bold">
                   −{formatGBP(shownVatToSetAsidePounds)}
                 </span>
@@ -502,15 +502,15 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                   only estimated term on the chain. Sitting below the total —
                   where it used to be — reads as though the total itself is an
                   estimate, which is the misreading this card exists to remove. */}
-              <p className="text-xs text-secondary-text">
+              <p className="text-xs text-ink-2">
                 Estimate only, not tax advice. This assumes standard-rate VAT on a cash
                 accounting basis and does not account for flat-rate scheme, CIS reverse
                 charge, or partial exemption. Check with your accountant.
               </p>
             </>
           )}
-          <div className="flex items-baseline justify-between gap-4 border-t border-border pt-2">
-            <span className="font-medium text-foreground">
+          <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
+            <span className="font-medium text-ink">
               {period ? `Left from this ${periodNoun}` : "Money in, less what went out"}
             </span>
             <Money amount={shownTotalPounds} size="total" data-testid="safe-to-spend" />
@@ -519,7 +519,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
               OFF this list on 12 Sep — crew days are costed now, where a cost
               rate is saved — so the caveat names what is still outside: overheads,
               drawings, and anybody paid who was never added to the team. */}
-          <p className="text-xs text-secondary-text">
+          <p className="text-xs text-ink-2">
             Money through motko only — it doesn&apos;t know about the van, fuel, rent,
             anyone not on your team list, or what you draw out.
           </p>
@@ -528,7 +528,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
         {/* Projection */}
         <div className="flex flex-col gap-2 mt-2">
           <div className="flex items-baseline justify-between gap-4">
-            <span className="text-sm text-foreground">If everything owed lands</span>
+            <span className="text-sm text-ink">If everything owed lands</span>
             <Money amount={shownProjectionTotalPounds} data-testid="projection-total" />
           </div>
           <Disclosure id="projection-breakdown" title="How this is calculated" defaultOpen={false}>
@@ -543,31 +543,31 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                 here clips — this cannot be tuned, only removed. */}
             <div className="flex flex-col gap-2 text-sm">
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-foreground">
+                <span className="text-ink">
                   {period ? `Left from this ${periodNoun}` : "Money in, less what went out"}
                 </span>
                 <Money amount={shownTotalPounds} />
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-foreground">Owed (net)</span>
+                <span className="text-ink">Owed (net)</span>
                 <span data-testid="projection-owed" className="display text-[1.0625rem] font-bold">
                   {formatGBP(owedNetPounds)}
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-foreground">Unpaid costs (net)</span>
+                <span className="text-ink">Unpaid costs (net)</span>
                 <span data-testid="projection-unpaid-costs" className="display text-[1.0625rem] font-bold">
                   −{formatGBP(unpaidCostsNetPounds)}
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-foreground">Fees on owed</span>
+                <span className="text-ink">Fees on owed</span>
                 <span data-testid="projection-fees" className="display text-[1.0625rem] font-bold">
                   −{formatGBP(feesOnOwedPounds)}
                 </span>
               </div>
               {shownVatToSetAsidePounds === null && (
-                <p className="mt-2 text-xs text-secondary-text">
+                <p className="mt-2 text-xs text-ink-2">
                   Fee figures are estimated.
                 </p>
               )}
@@ -591,11 +591,11 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                 here clips — this cannot be tuned, only removed. */}
             <div className="flex flex-col gap-2 text-sm">
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-foreground">Collected (all time)</span>
+                <span className="text-ink">Collected (all time)</span>
                 <Money amount={collectedPounds} data-testid="all-time-collected" />
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-foreground">Costs paid (all time)</span>
+                <span className="text-ink">Costs paid (all time)</span>
                 <span
                   data-testid="all-time-costs-paid"
                   className="display text-[1.0625rem] font-bold"
@@ -604,7 +604,7 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-foreground">motko fees (all time)</span>
+                <span className="text-ink">motko fees (all time)</span>
                 <span
                   data-testid="all-time-motko-fees"
                   className="display text-[1.0625rem] font-bold"
@@ -615,24 +615,24 @@ export function MoneyPositionClient({ position }: MoneyPositionClientProps) {
               {vatToSetAsidePounds !== null && (
                 <>
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-foreground">VAT collected (all time)</span>
+                    <span className="text-ink">VAT collected (all time)</span>
                     <Money amount={vatCollectedPounds} />
                   </div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-foreground">VAT on costs (all time)</span>
+                    <span className="text-ink">VAT on costs (all time)</span>
                     <Money amount={vatOnCostsPounds} />
                   </div>
                 </>
               )}
-              <div className="flex items-baseline justify-between gap-4 border-t border-border pt-2">
-                <span className="font-medium text-foreground">Net through motko, all time</span>
+              <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
+                <span className="font-medium text-ink">Net through motko, all time</span>
                 <Money amount={safeToSpendTotalPounds} data-testid="all-time-total" />
               </div>
               {undatedCollectedPounds > 0 && (
                 // Said out loud rather than swallowed. Without it the all-time
                 // figure can exceed the sum of every period and nothing on the
                 // card explains why.
-                <p className="mt-1 text-xs text-secondary-text">
+                <p className="mt-1 text-xs text-ink-2">
                   Includes {formatGBP(undatedCollectedPounds)} with no recorded payment
                   date, which falls into no {periodNoun}.
                 </p>

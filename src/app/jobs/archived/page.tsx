@@ -78,9 +78,9 @@ export default async function ArchivedJobsPage() {
                         <Badge tone="neutral">Archived</Badge>
                       </div>
                       {jobType && (
-                        <p className="text-sm text-muted-foreground mb-1">{jobType}</p>
+                        <p className="text-sm text-ink-3 mb-1">{jobType}</p>
                       )}
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-ink-3">
                         Archived on {archivedDate}
                       </p>
                       {total > 0 && (

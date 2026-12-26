@@ -16,7 +16,8 @@ import { join, relative, resolve } from "node:path";
  * a trade out of the product entirely.
  *
  * TWO WAYS TO SATISFY THIS, and both count:
- *   • mount AppHeader or PageHeader, which carry the inset themselves
+ *   • mount AppHeader, PageHeader or HeroBlock (the green block that opens Home
+ *     and Money), which carry the inset themselves
  *     (tests/regression/top-bar-safe-area.test.tsx pins that), or
  *   • declare it directly — `pt-page-safe`, `pt-bar-safe`, `pt-safe`, or
  *     `var(--safe-top)`.
@@ -102,7 +103,7 @@ const transientRootsLayingOutFromTheTop = (): string[] =>
 
 const carriesTopInset = (relPath: string, base = APP_DIR): boolean => {
   const source = readFileSync(join(base, relPath), "utf8");
-  const mountsATopBar = /\b(AppHeader|PageHeader)\b/.test(source);
+  const mountsATopBar = /\b(AppHeader|PageHeader|HeroBlock)\b/.test(source);
   const declaresTheInset = /pt-page-safe|pt-bar-safe|pt-safe|--safe-top/.test(source);
   return mountsATopBar || declaresTheInset;
 };

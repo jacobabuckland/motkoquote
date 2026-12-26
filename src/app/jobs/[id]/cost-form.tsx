@@ -209,24 +209,24 @@ export function CostForm({
       </h3>
 
       {error && (
-        <div className="rounded-md border border-red bg-error-bg p-3 text-sm text-error">
+        <div className="rounded-md border border-red bg-red-soft p-3 text-sm text-red">
           {error}
         </div>
       )}
 
       {extracting && (
-        <div className="rounded-md border border-line-strong bg-info-bg p-3 text-sm text-info">
+        <div className="rounded-md border border-line bg-surface p-3 text-sm text-ink-2">
           Reading receipt...
         </div>
       )}
 
       {/* Photo thumbnail if photo is attached */}
       {photoUrl && (
-        <div className="rounded-md border border-line-strong bg-card-hover p-3">
+        <div className="rounded-md border border-line bg-surface p-3">
           <p className="mb-2 text-sm font-medium text-ink">Receipt photo attached</p>
           <div className="flex items-center gap-2">
             <span className="text-2xl">📷</span>
-            <span className="text-sm text-ink-secondary">Photo uploaded</span>
+            <span className="text-sm text-ink-2">Photo uploaded</span>
           </div>
         </div>
       )}
@@ -321,7 +321,7 @@ export function CostForm({
                   setCounterpartyName(name);
                   setShowCounterpartySuggestions(false);
                 }}
-                className="w-full px-3 py-2 text-left hover:bg-card-hover"
+                className="w-full px-3 py-2 text-left hover:bg-surface"
               >
                 {name}
               </button>

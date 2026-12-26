@@ -26,12 +26,12 @@ type AnchorProps = {
 // — but must be indistinguishable from one. Sign-in's "Forgot your password?"
 // is the case. One definition so the two cannot drift.
 export const inlineLinkClass =
-  "inline-flex min-h-11 items-center text-sm font-semibold text-green underline underline-offset-4 transition-colors duration-150 hover:text-green-hover active:text-green-hover";
+  "inline-flex min-h-12 items-center text-base font-semibold text-green underline underline-offset-4 transition-colors duration-150 hover:text-green-press active:text-green-press";
 
 // The in-prose variant keeps the colour and underline but flows as ordinary
 // text — no min-height, no inline-flex box.
 const proseLinkClass =
-  "font-semibold text-green underline underline-offset-4 transition-colors duration-150 hover:text-green-hover active:text-green-hover";
+  "font-semibold text-green underline underline-offset-4 transition-colors duration-150 hover:text-green-press active:text-green-press";
 
 export const InlineLink = ({
   href,

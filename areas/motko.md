@@ -7464,3 +7464,10 @@ Rationale: Jacob's instruction after review questions; the pill replaces the hea
 Ticket: NAV-1
 Reversible: yes
 Precedent: yes
+
+## 2026-12-25 — Complete redesign: old design rules retired, assistant-first structure
+Decision: Jacob retired `docs/design-direction.md`, `docs/design-rules.md`, `docs/design-inventory.*` and every design ruling in this file, `globals.css` comments and component comments. `docs/design-system.md` is the one record. Palette: white, near-black, racing green `#004225`, hi-vis `#D8FF2E` (means "talk to motko" or "this needs you" only). Amber is gone. Archivo for display and money, Hanken Grotesk for the rest. Three tabs: motko (`/dashboard`), Jobs, Money. This supersedes the earlier NAV-1 floating pill.
+Rationale: Jacob's brief of 25 Dec 2026. Earlier design rulings above this line are historical and no longer binding.
+Ticket: redesign/assistant-first
+Reversible: yes
+Precedent: yes

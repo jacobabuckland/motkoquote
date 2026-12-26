@@ -161,7 +161,7 @@ describe("Issue #252: LED-2 — Cost entry and job-level P&L view", () => {
   describe("Money component usage", () => {
     it("JobPnL component imports Money component", async () => {
       // Read the source file to verify Money component is imported
-      // This ensures all monetary amounts render via <Money> per design-direction.md
+      // This ensures all monetary amounts render via <Money> per docs/design-system.md
       const { readFileSync } = await import("node:fs");
       const source = readFileSync("src/app/jobs/[id]/job-pnl.tsx", "utf8");
 

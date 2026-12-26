@@ -104,8 +104,13 @@ describe("every colour utility used in src resolves to a real token", () => {
     }
   }
 
-  it("exports --color-muted-foreground, which twelve usages depend on", () => {
-    expect(exportedColours.has("muted-foreground")).toBe(true);
+  it("has one name per text role: the legacy aliases are gone", () => {
+    for (const legacy of ["text-primary", "text-secondary", "text-muted", "muted-foreground", "secondary-text", "ink-secondary", "ink-muted", "amber", "warning"]) {
+      expect(exportedColours.has(legacy), legacy).toBe(false);
+    }
+    for (const role of ["ink", "ink-2", "ink-3", "hivis", "hivis-soft", "canvas", "surface"]) {
+      expect(exportedColours.has(role), role).toBe(true);
+    }
   });
 
   it("leaves no colour utility pointing at an unexported theme key", () => {

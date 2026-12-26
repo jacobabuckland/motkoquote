@@ -9,6 +9,6 @@ export const BlockedAction = ({ label, reason }: { label: string; reason: string
     <button type="button" disabled className={buttonClass("primary", "self-start")}>
       {label}
     </button>
-    <span className="text-xs text-text-muted">{reason}</span>
+    <span className="text-xs text-ink-3">{reason}</span>
   </div>
 );

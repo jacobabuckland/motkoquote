@@ -43,7 +43,7 @@ export default function GuestStartPage() {
     headerAction: (
       <Link
         href="/login"
-        className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4"
+        className="inline-flex min-h-11 items-center text-sm font-medium text-green underline underline-offset-4"
       >
         Sign in
       </Link>
@@ -109,10 +109,10 @@ export default function GuestStartPage() {
 
   if (pendingDiscard) {
     return (
-      <main className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6 pt-page-safe">
+      <main className="on-green flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-page-safe">
         <Card className="m-auto flex w-full max-w-sm flex-col gap-3">
-          <h1 className="text-base font-semibold">You have a quote in progress</h1>
-          <p className="text-sm text-text-secondary">
+          <h1 className="display text-3xl">You have a quote in progress</h1>
+          <p className="text-sm text-ink-2">
             Only the most recent quote is kept on this device. Starting a new job
             replaces it.
           </p>

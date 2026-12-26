@@ -12,7 +12,7 @@ import { SUPPORT_INBOX } from "@/lib/email";
 export const SupportSection = () => (
   <Card>
     <h2 className="text-lg font-semibold">Need a hand?</h2>
-    <p className="mt-1 text-sm text-ink-secondary">
+    <p className="mt-1 text-sm text-ink-2">
       Send us a message and we&apos;ll reply by email, or write to us at {SUPPORT_INBOX}.
     </p>
     <Link

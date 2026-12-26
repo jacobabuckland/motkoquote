@@ -17,19 +17,35 @@ type Props = {
    * `row` for amounts inside a list row or a body line (the default),
    * `hero` for the one big figure a screen is built around.
    */
-  size?: "row" | "hero" | "total";
+  size?: "row" | "hero" | "total" | "large" | "figure";
   className?: string;
   "data-testid"?: string;
 };
 
 const sizeClasses: Record<NonNullable<Props["size"]>, string> = {
-  row: "text-[1.0625rem] font-bold",
-  total: "text-2xl font-bold",
-  hero: "text-4xl font-bold sm:text-5xl",
+  row: "text-lg",
+  total: "text-3xl",
+  large: "text-4xl",
+  figure: "text-2xl",
+  hero: "hero-money",
 };
 
-export const Money = ({ amount, size = "row", className = "", "data-testid": dataTestId }: Props) => (
-  <span className={`display ${sizeClasses[size]} ${className}`} data-testid={dataTestId}>
-    {formatGBP(amount)}
-  </span>
-);
+// The hero figure shrinks to fit rather than wrap or clip: £128,450.00 must sit
+// on one line at 320px. 0.64em is the widest an Archivo 800 wdth-112 character
+// runs, and 40px of the viewport is the two gutters.
+const heroFit = (text: string): React.CSSProperties => ({
+  fontSize: `min(clamp(44px, 15vw, 68px), calc((100vw - 40px) / ${(text.length * 0.64).toFixed(2)}))`,
+});
+
+export const Money = ({ amount, size = "row", className = "", "data-testid": dataTestId }: Props) => {
+  const text = formatGBP(amount);
+  return (
+    <span
+      className={`display whitespace-nowrap ${sizeClasses[size]} ${className}`}
+      style={size === "hero" ? heroFit(text) : undefined}
+      data-testid={dataTestId}
+    >
+      {text}
+    </span>
+  );
+};

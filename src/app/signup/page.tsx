@@ -124,10 +124,10 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="flex flex-1 overflow-y-auto px-6 pb-6 pt-page-safe">
+    <main className="on-green flex flex-1 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-page-safe">
       <div className="m-auto w-full max-w-sm">
-        <h1 className="text-2xl font-semibold mb-1">Create your account</h1>
-        <p className="text-sm text-text-secondary mb-6">
+        <h1 className="display mb-2 text-4xl">Create your account</h1>
+        <p className="text-sm text-ink-2 mb-6">
           Set up Motko for your business in a couple of minutes.
         </p>
 
@@ -141,7 +141,7 @@ export default function SignupPage() {
               While you wait,{" "}
               <Link
                 href="/get-the-app"
-                className="text-accent hover:text-accent-hover"
+                className="text-green hover:text-green-press"
               >
                 get the app
               </Link>
@@ -210,13 +210,13 @@ export default function SignupPage() {
             <Button type="submit" disabled={status === "submitting"}>
               {status === "submitting" ? "Creating account..." : "Create account"}
             </Button>
-            {error && <p className="text-sm text-error">{error}</p>}
+            {error && <p className="text-sm text-red">{error}</p>}
           </form>
         )}
 
-        <p className="mt-6 text-sm text-text-secondary">
+        <p className="mt-6 text-sm text-ink-2">
           Already have an account?{" "}
-          <Link href="/login" className="text-accent hover:text-accent-hover">
+          <Link href="/login" className="text-green hover:text-green-press">
             Sign in
           </Link>
         </p>

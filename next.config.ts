@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   // See src/lib/deployment-id.ts for what this costs and what it does not fix.
   // Undefined off Vercel, which leaves `next dev` exactly as it was.
   deploymentId: resolveDeploymentId(process.env),
+
+  // The PDF fonts are read from disk at render time by a computed path, which
+  // file tracing cannot see. Name them, so a serverless build ships them.
+  outputFileTracingIncludes: {
+    "/**/*": ["./src/lib/pdf/fonts/**/*"],
+  },
 };
 
 // OBS-5. The wrapper's job here is source maps: without it a production stack

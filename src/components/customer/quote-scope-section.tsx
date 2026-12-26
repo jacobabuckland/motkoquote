@@ -28,7 +28,7 @@ const ScopeList = ({ title, items }: { title: string; items: string[] }) => {
   if (items.length === 0) return null;
   return (
     <div className="flex flex-col gap-1">
-      <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+      <h3 className="text-xs font-medium   text-ink-2">
         {title}
       </h3>
       <ul className="flex list-disc flex-col gap-0.5 pl-5 text-sm">
@@ -45,7 +45,7 @@ export const QuoteScopeSection = ({ scope }: { scope: QuoteScope }) => (
     <h2 className="text-sm font-semibold">What&apos;s included</h2>
 
     {scope.overviewNarrative && (
-      <p className="text-sm text-text-secondary">{scope.overviewNarrative}</p>
+      <p className="text-sm text-ink-2">{scope.overviewNarrative}</p>
     )}
 
     {/* Work every room shares, said once and BEFORE the rooms it qualifies —
@@ -55,7 +55,7 @@ export const QuoteScopeSection = ({ scope }: { scope: QuoteScope }) => (
     <ScopeList title="Throughout" items={scope.wholeJobItems} />
 
     {scope.rooms.length > 0 && (
-      <Card className="flex flex-col divide-y divide-border p-0 text-sm">
+      <Card className="flex flex-col divide-y divide-line p-0 text-sm">
         {scope.rooms.map((room, i) => (
           <div key={i} className="flex flex-col gap-1 px-4 py-3">
             <span className="font-medium">
@@ -63,7 +63,7 @@ export const QuoteScopeSection = ({ scope }: { scope: QuoteScope }) => (
               {room.dimensions ? ` (${room.dimensions})` : ""}
             </span>
             {room.workItems.length > 0 && (
-              <ul className="flex flex-col gap-0.5 text-text-secondary">
+              <ul className="flex flex-col gap-0.5 text-ink-2">
                 {room.workItems.map((item, wi) => (
                   <li key={wi}>{item}</li>
                 ))}
@@ -78,7 +78,7 @@ export const QuoteScopeSection = ({ scope }: { scope: QuoteScope }) => (
 
     {scope.existingConditions && (
       <div className="flex flex-col gap-1">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+        <h3 className="text-xs font-medium   text-ink-2">
           Existing conditions
         </h3>
         <p className="text-sm">{scope.existingConditions}</p>
@@ -87,7 +87,7 @@ export const QuoteScopeSection = ({ scope }: { scope: QuoteScope }) => (
 
     {scope.accessIssues && (
       <div className="flex flex-col gap-1">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+        <h3 className="text-xs font-medium   text-ink-2">
           Access
         </h3>
         <p className="text-sm">{scope.accessIssues}</p>
@@ -117,7 +117,7 @@ export const QuoteScopeSection = ({ scope }: { scope: QuoteScope }) => (
 
     {scope.timeline && (
       <div className="flex flex-col gap-1">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+        <h3 className="text-xs font-medium   text-ink-2">
           Timing
         </h3>
         <p className="text-sm">{scope.timeline}</p>

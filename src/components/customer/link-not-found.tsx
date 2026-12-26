@@ -29,16 +29,16 @@ export const CustomerLinkNotFound = ({
   document: string;
 }) => (
   <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 pb-6 pt-page-safe">
-    <div className="flex w-full max-w-sm flex-col items-start gap-3 rounded-card border border-line bg-card px-5 py-6">
-      <h1 className="text-base font-semibold text-ink">This link doesn&apos;t work</h1>
+    <div className="flex w-full max-w-sm flex-col items-start gap-3 rounded-xl bg-surface px-5 py-6">
+      <h1 className="text-xl font-bold text-ink">This link doesn&apos;t work</h1>
       {/* Two causes, both actionable by the customer, and neither of them
           "something went wrong" — this page exists precisely to be
           distinguishable from the error boundary next to it. */}
-      <p className="text-sm text-ink-secondary">
+      <p className="text-sm text-ink-2">
         The {document} it points to is no longer available, or the link was
         cut short on its way to you — messaging apps sometimes clip a long one.
       </p>
-      <p className="text-sm text-ink-secondary">
+      <p className="text-sm text-ink-2">
         Check you copied the whole link, and if it still doesn&apos;t work, ask the
         tradesperson who sent it for a fresh one.
       </p>

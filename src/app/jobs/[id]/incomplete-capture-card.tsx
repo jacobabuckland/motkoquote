@@ -65,8 +65,7 @@ const quoteStillFreeToChange = (situation: Situation | null): boolean =>
  *    card — but when both hold they are one event, and the cap is a subordinate
  *    line inside the gaps card rather than a second alarm beside it.
  *
- * Amber is right and stays: the contractor owes an action (docs/design-rules.md
- * — "amber means your move"). The ink is not: the old card read `text-warning`,
+ * Hi-vis marks a card that needs the contractor (docs/design-system.md). The ink is not: the old card read `text-ink`,
  * which is `--amber` at 4.18:1 on `--amber-tint` and fails AA for body text.
  * Headings here use `--amber-ink` (5.91:1), per the same file.
  */
@@ -97,9 +96,9 @@ export function IncompleteCaptureCard({
     // prompt to read, not a warning of a gap.
     if (!capEnded) return null;
     return (
-      <div className="flex flex-col gap-1 rounded-card border border-warning bg-warning-bg p-4">
-        <span className="text-sm font-medium text-amber-ink">The call reached its limit</span>
-        <span className="text-sm text-text-secondary">
+      <div className="flex flex-col gap-1 rounded-card border border-line-control bg-hivis-soft p-4">
+        <span className="text-sm font-medium text-ink">The call reached its limit</span>
+        <span className="text-sm text-ink-2">
           It ended on a limit rather than winding up naturally — worth reading the quote
           through before you send.
         </span>
@@ -110,21 +109,21 @@ export function IncompleteCaptureCard({
   return (
     <a
       href={href}
-      className="flex flex-col gap-2 rounded-card border border-warning bg-warning-bg p-4"
+      className="flex flex-col gap-2 rounded-card border border-line-control bg-hivis-soft p-4"
     >
-      <span className="text-sm font-medium text-amber-ink">
+      <span className="text-sm font-medium text-ink">
         {one ? "1 detail is missing from this quote" : `${missing.length} details are missing from this quote`}
       </span>
-      <ul className="flex list-disc flex-col gap-0.5 pl-5 text-sm text-text-secondary">
+      <ul className="flex list-disc flex-col gap-0.5 pl-5 text-sm text-ink-2">
         {missing.map((label, i) => (
           <li key={i}>{label}</li>
         ))}
       </ul>
-      <span className="text-sm text-text-secondary">
+      <span className="text-sm text-ink-2">
         Tap to review the quote and fill {one ? "it" : "them"} in.
       </span>
       {capEnded && (
-        <span className="text-sm text-text-secondary">
+        <span className="text-sm text-ink-2">
           The call ended on its time or question limit, so it may not have got to
           everything.
         </span>

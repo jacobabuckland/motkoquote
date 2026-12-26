@@ -82,7 +82,7 @@ export const SendReminderButton = ({
       {error && (
         <div
           role="alert"
-          className="rounded-card border border-red bg-red-tint p-4 text-sm font-semibold text-red"
+          className="rounded-card border border-red bg-red-soft p-4 text-sm font-semibold text-red"
         >
           {error}
         </div>
@@ -99,7 +99,7 @@ export const SendReminderButton = ({
           and a trade who spends the last wave without knowing has lost the
           automated sequence for good. */}
       {!sent && (
-        <p className="text-sm text-ink-secondary">
+        <p className="text-sm text-ink-2">
           {wavesRemaining === 0
             ? `This is the last reminder we'll send ${customerName}. After it, chasing is up to you.`
             : `Sends the next reminder now instead of waiting. ${wavesRemaining} more will be left after it.`}

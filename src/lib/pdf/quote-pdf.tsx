@@ -19,10 +19,10 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  tableHeaderText: { fontSize: 12, fontFamily: "Helvetica-Bold", color: colors.subtle, textTransform: "uppercase" },
+  tableHeaderText: { fontSize: 12, fontFamily: "Hanken-Bold", color: colors.subtle, textTransform: "uppercase" },
   categoryLabel: {
     fontSize: 12,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Hanken-Bold",
     color: colors.subtle,
     textTransform: "uppercase",
     marginTop: 10,
@@ -49,11 +49,11 @@ export const styles = StyleSheet.create({
   assumptionNote: { fontSize: 12, color: colors.subtle, marginTop: 2 },
   // An unpriced line's amount cells. Deliberately not styled like a figure:
   // a customer skimming the money column must not read it as one.
-  unpricedCell: { fontSize: 12, fontFamily: "Helvetica-Bold", color: colors.ink },
-  unpricedNote: { fontSize: 12, fontFamily: "Helvetica-Bold", color: colors.ink, marginTop: 2 },
+  unpricedCell: { fontSize: 12, fontFamily: "Hanken-Bold", color: colors.ink },
+  unpricedNote: { fontSize: 12, fontFamily: "Hanken-Bold", color: colors.ink, marginTop: 2 },
   incompleteNote: {
     fontSize: 12,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Hanken-Bold",
     color: colors.ink,
     marginTop: 6,
     textAlign: "right",
@@ -62,10 +62,10 @@ export const styles = StyleSheet.create({
   scopeBlock: { marginBottom: 12 },
   scopeText: { fontSize: 12.5, lineHeight: 1.5, marginBottom: 4 },
   scopeRoom: { marginBottom: 6 },
-  scopeRoomName: { fontSize: 13, fontFamily: "Helvetica-Bold", marginBottom: 2 },
+  scopeRoomName: { fontSize: 13, fontFamily: "Hanken-Bold", marginBottom: 2 },
   scopeSubheading: {
     fontSize: 12,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Hanken-Bold",
     color: colors.subtle,
     textTransform: "uppercase",
     letterSpacing: 0.5,
@@ -99,8 +99,8 @@ export const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.ink,
   },
-  grandLabel: { fontSize: 16, fontFamily: "Helvetica-Bold" },
-  grandValue: { fontSize: 16, fontFamily: "Helvetica-Bold" },
+  grandLabel: { fontSize: 16, fontFamily: "Hanken-Bold" },
+  grandValue: { fontSize: 24, fontFamily: "Archivo-Display" },
 });
 
 // One bulleted sub-list. Renders nothing at all when empty, so an absent
@@ -317,7 +317,9 @@ export const QuotePdf = ({
           </View>
         )}
 
-        <View style={styles.tableHeader}>
+        {/* fixed: the column heads repeat at the top of every page, so page 3 of
+            a long quote still says which column is the price. */}
+        <View style={styles.tableHeader} fixed>
           <Text style={[styles.tableHeaderText, styles.descCol]}>Description</Text>
           <Text style={[styles.tableHeaderText, styles.qtyCol]}>Qty</Text>
           <Text style={[styles.tableHeaderText, styles.priceCol]}>Unit price</Text>
@@ -382,6 +384,9 @@ export const QuotePdf = ({
           </View>
         ))}
 
+        {/* The total and the maker's mark never part from each other, and never
+            strand alone on a last page. */}
+        <View wrap={false}>
         <View style={styles.totals}>
           {subtotal !== total && (
             <View style={styles.totalsRow}>
@@ -415,6 +420,7 @@ export const QuotePdf = ({
         </View>
 
         <MadeWithMotko />
+        </View>
 
         <PdfFooter note={footerTerms} />
         <Text

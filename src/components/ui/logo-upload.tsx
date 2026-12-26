@@ -114,8 +114,8 @@ export const LogoUpload = ({ value, onChange }: Props) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs font-medium text-text-secondary">Logo</span>
-      <span className="text-xs font-normal text-text-muted">
+      <span className="text-xs font-medium text-ink-2">Logo</span>
+      <span className="text-xs font-normal text-ink-3">
         Shown on your quotes, contracts and PDFs. PNG, JPG or WebP, up to 2MB.
       </span>
 
@@ -137,10 +137,10 @@ export const LogoUpload = ({ value, onChange }: Props) => {
           <img
             src={value}
             alt="Business logo"
-            className="h-16 w-16 rounded-control border border-border bg-surface object-contain p-1"
+            className="h-16 w-16 rounded-control border border-line bg-canvas object-contain p-1"
           />
         ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-control border border-dashed border-border bg-surface text-xs text-text-muted">
+          <div className="flex h-16 w-16 items-center justify-center rounded-control border border-dashed border-line bg-canvas text-xs text-ink-3">
             No logo
           </div>
         )}
@@ -169,12 +169,12 @@ export const LogoUpload = ({ value, onChange }: Props) => {
 
       {error && (
         <div className="flex flex-col gap-0.5">
-          <p className="text-xs text-error">{error}</p>
+          <p className="text-xs text-red">{error}</p>
           {/* Small print, because it is the storage layer talking rather than
               us. A trade cannot act on "new row violates row-level security
               policy" — but they can read it down the phone, and it is the
               difference between a report and a diagnosis. */}
-          {detail && <p className="text-xs text-text-muted">{detail}</p>}
+          {detail && <p className="text-xs text-ink-3">{detail}</p>}
         </div>
       )}
     </div>

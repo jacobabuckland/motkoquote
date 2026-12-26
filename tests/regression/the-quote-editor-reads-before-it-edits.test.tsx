@@ -162,7 +162,7 @@ describe("Markup is a label change and nothing more", () => {
     // valid multiplier, and a £260 ceiling skim becomes £5,200 with the
     // explanation arriving only after the damage. Found in a browser walk.
     //
-    // docs/design-rules.md carries this under Open with the remedy named:
+    // docs/design-system.md carries this under Open with the remedy named:
     // helper text `1.2 = 20% on top`. This is that, and it is still label and
     // helper only — the assertion above that 1.5 stays 1.5 in the box is the
     // load-bearing one and is untouched.

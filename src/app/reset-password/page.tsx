@@ -67,10 +67,10 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className="flex flex-1 overflow-y-auto px-6 pb-6 pt-page-safe">
+    <main className="on-green flex flex-1 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-page-safe">
       <div className="m-auto w-full max-w-sm">
-        <h1 className="text-2xl font-semibold mb-1">Set a new password</h1>
-        <p className="text-sm text-text-secondary mb-6">
+        <h1 className="display mb-2 text-4xl">Set a new password</h1>
+        <p className="text-sm text-ink-2 mb-6">
           Choose a new password for your Motko account.
         </p>
 
@@ -102,7 +102,7 @@ export default function ResetPasswordPage() {
                 ? "Saved ✓"
                 : "Save new password"}
           </Button>
-          {error && <p className="text-sm text-error">{error}</p>}
+          {error && <p className="text-sm text-red">{error}</p>}
         </form>
       </div>
     </main>

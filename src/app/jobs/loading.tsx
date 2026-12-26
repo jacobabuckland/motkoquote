@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 export default function JobsLoading() {
   return (
     <div aria-hidden="true" className="flex flex-1 flex-col">
-      <header className="border-b border-border">
+      <header className="border-b border-line">
         <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-6 pb-4 pt-bar-safe">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-4 w-20" />
@@ -33,7 +33,7 @@ export default function JobsLoading() {
         </div>
 
         {/* Totals band */}
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 rounded-card border border-border bg-surface-hover p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 rounded-card border border-line bg-surface p-4">
           <div className="flex flex-col gap-1">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-6 w-12" />

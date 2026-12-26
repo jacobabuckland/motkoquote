@@ -26,7 +26,7 @@ describe("Issue #351: Referral copy overstates what the referee gets", () => {
     const bodyText = screen.getByText((content, element) => {
       return (
         element?.tagName === "P" &&
-        element.className.includes("text-text-secondary") &&
+        element.className.includes("text-ink-2") &&
         element.className.includes("mb-3")
       );
     });
@@ -60,7 +60,7 @@ describe("Issue #351: Referral copy overstates what the referee gets", () => {
     const bodyText = screen.getByText((content, element) => {
       return (
         element?.tagName === "P" &&
-        element.className.includes("text-text-secondary") &&
+        element.className.includes("text-ink-2") &&
         element.className.includes("mb-3")
       );
     });

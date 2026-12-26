@@ -28,7 +28,7 @@ export const CopyLinkButton = ({
           toast("Couldn't copy — try again.");
         }
       }}
-      className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:text-primary-hover"
+      className="inline-flex min-h-11 items-center text-sm font-medium text-green hover:text-green-press"
     >
       {label}
     </button>

@@ -68,7 +68,7 @@ export default async function SowViewerPage({ params }: Props) {
         ) : (
           <Card className="flex flex-col gap-2">
             <h2 className="text-sm font-medium">No statement of work for this job yet</h2>
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               A statement of work is written from the voice intake. Once this job has one, it will
               appear here.
             </p>

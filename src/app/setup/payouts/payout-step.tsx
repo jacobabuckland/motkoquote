@@ -61,7 +61,7 @@ export const PayoutStep = ({ started }: Props) => {
             rejects that, and the payout schedule is Stripe's to state, not
             ours. The honest advantage is that the customer can pay from the
             invoice, and that Motko can then chase it. */}
-        <p className="text-sm text-text-secondary">
+        <p className="text-sm text-ink-2">
           Set this up and your customers can pay straight from the invoice you
           send them, into your own bank account. Stripe verifies who you are and
           passes the money through — identity checks happen on Stripe&rsquo;s
@@ -90,7 +90,7 @@ export const PayoutStep = ({ started }: Props) => {
                 ? "Finish setting up payments"
                 : "Set up payments"}
           </Button>
-          {error && <p className="text-sm text-error">{error}</p>}
+          {error && <p className="text-sm text-red">{error}</p>}
         </div>
       </Card>
 
@@ -101,7 +101,7 @@ export const PayoutStep = ({ started }: Props) => {
         {/* Says what skipping costs, because a skip offered without one reads
             as "this doesn't matter". It does: until Connect is set up, an
             invoice has no way to be paid through Motko. */}
-        <p className="text-xs text-text-secondary">
+        <p className="text-xs text-ink-2">
           You can set this up any time in Settings. Until you do, you can still
           send quotes, contracts and invoices — you&rsquo;ll just need to arrange
           payment with the customer yourself.

@@ -38,7 +38,7 @@ export default function AppError({
       <div className="w-full max-w-sm">
         <ErrorState
           title="That didn't load"
-          description="Something went wrong loading this screen. Check your connection and try again."
+          description="Something went wrong loading this screen. Nothing has been sent or changed. Check your connection and try again."
           onRetry={reset}
           action={
             // Next's own hash of the error, which is in the server log against
@@ -46,8 +46,8 @@ export default function AppError({
             // unjoinable to anything; this is the one string that makes a
             // screenshot searchable.
             error.digest ? (
-              <p className="mt-1.5 text-xs text-ink-muted">
-                If it keeps happening, quote <span className="font-mono">{error.digest}</span>.
+              <p className="mt-1.5 text-sm text-ink-3">
+                If it keeps happening, quote <span className="tabular-nums">{error.digest}</span>.
               </p>
             ) : undefined
           }

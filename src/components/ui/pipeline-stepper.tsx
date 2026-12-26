@@ -14,19 +14,19 @@ import { formatDate } from "@/lib/format";
 //              to indicate the stage was skipped but marked complete for
 //              monotonicity
 const dotClasses: Record<Stage["state"], string> = {
-  complete: "border-primary bg-primary text-white",
-  current: "border-primary bg-primary/10 text-primary ring-2 ring-primary/20",
-  future: "border-border bg-surface text-text-muted",
-  declined: "border-error bg-error text-white",
-  forced: "border-warning bg-warning/10 text-warning",
+  complete: "border-green bg-green text-white",
+  current: "border-green bg-green/10 text-green ring-2 ring-green/20",
+  future: "border-line bg-canvas text-ink-3",
+  declined: "border-red bg-red text-white",
+  forced: "border-line-control bg-hivis-soft text-ink",
 };
 
 const labelClasses: Record<Stage["state"], string> = {
-  complete: "text-foreground",
-  current: "font-semibold text-primary",
-  future: "text-text-muted",
-  declined: "font-semibold text-error",
-  forced: "text-warning",
+  complete: "text-ink",
+  current: "font-semibold text-green",
+  future: "text-ink-3",
+  declined: "font-semibold text-red",
+  forced: "text-ink",
 };
 
 export const PipelineStepper = ({ stages }: { stages: Stage[] }) => (
@@ -45,7 +45,7 @@ export const PipelineStepper = ({ stages }: { stages: Stage[] }) => (
           ) : stage.state === "declined" ? (
             "✕"
           ) : stage.state === "current" ? (
-            <span className="h-2 w-2 rounded-full bg-primary" />
+            <span className="h-2 w-2 rounded-full bg-green" />
           ) : stage.state === "forced" ? (
             "–"
           ) : (
@@ -55,13 +55,13 @@ export const PipelineStepper = ({ stages }: { stages: Stage[] }) => (
         <div className="flex flex-col sm:items-center">
           <span className={`text-sm ${labelClasses[stage.state]}`}>{stage.label}</span>
           {stage.state === "complete" && stage.date && (
-            <span className="text-xs text-text-muted">{formatDate(stage.date)}</span>
+            <span className="text-xs text-ink-3">{formatDate(stage.date)}</span>
           )}
           {stage.state === "current" && (
-            <span className="text-xs text-primary">In progress</span>
+            <span className="text-xs text-green">In progress</span>
           )}
           {stage.state === "forced" && (
-            <span className="text-xs text-warning">Skipped</span>
+            <span className="text-xs text-ink">Skipped</span>
           )}
         </div>
       </li>

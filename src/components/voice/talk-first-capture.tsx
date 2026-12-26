@@ -244,9 +244,9 @@ export const TalkFirstCapture = ({ adapter }: { adapter: TalkFirstAdapter }) => 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-5 py-6">
       <header className="flex flex-col gap-1">
-        <p className="eyebrow">New quote</p>
+        <p className="text-xs font-semibold text-ink-2">New quote</p>
         <h1 className="display text-2xl font-bold">Talk me through the job</h1>
-        <p className="text-sm text-ink-secondary">
+        <p className="text-sm text-ink-2">
           Say it all in one go. I&apos;ll ask for anything you miss on screen.
         </p>
       </header>
@@ -258,7 +258,7 @@ export const TalkFirstCapture = ({ adapter }: { adapter: TalkFirstAdapter }) => 
               <p className="display text-4xl font-bold tabular-nums" aria-live="off">
                 {clock(seconds)}
               </p>
-              <p className="text-sm text-ink-secondary" role="status">
+              <p className="text-sm text-ink-2" role="status">
                 Recording… tap Done when you&apos;ve said it all.
               </p>
               <Button type="button" variant="primary" onClick={finishRecording}>
@@ -267,7 +267,7 @@ export const TalkFirstCapture = ({ adapter }: { adapter: TalkFirstAdapter }) => 
             </>
           ) : (
             <>
-              <p className="text-sm text-ink-secondary">
+              <p className="text-sm text-ink-2">
                 Up to {Math.floor(TALK_FIRST_MAX_SECONDS / 60)}½ minutes.
               </p>
               <Button type="button" variant="primary" onClick={() => void startRecording()}>
@@ -280,7 +280,7 @@ export const TalkFirstCapture = ({ adapter }: { adapter: TalkFirstAdapter }) => 
 
       {phase === "working" && (
         <Card className="flex flex-col items-center gap-3 py-8">
-          <p role="status" className="text-sm text-ink-secondary">
+          <p role="status" className="text-sm text-ink-2">
             {status}
           </p>
         </Card>
@@ -307,7 +307,7 @@ export const TalkFirstCapture = ({ adapter }: { adapter: TalkFirstAdapter }) => 
       {(phase === "review" || phase === "drafting") && sow && (
         <>
           <Card className="flex flex-col gap-2" data-testid="captured">
-            <h2 className="eyebrow">What I caught</h2>
+            <h2 className="text-xs font-semibold text-ink-2">What I caught</h2>
             {capturedLines(sow).length > 0 ? (
               <ul className="flex flex-col gap-1 text-sm">
                 {capturedLines(sow).map((line) => (
@@ -315,9 +315,9 @@ export const TalkFirstCapture = ({ adapter }: { adapter: TalkFirstAdapter }) => 
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-ink-secondary">Nothing clear yet. Answer below.</p>
+              <p className="text-sm text-ink-2">Nothing clear yet. Answer below.</p>
             )}
-            <details className="text-sm text-ink-secondary">
+            <details className="text-sm text-ink-2">
               <summary className="min-h-11 cursor-pointer py-2">What I heard</summary>
               <p>{transcript}</p>
             </details>
@@ -325,7 +325,7 @@ export const TalkFirstCapture = ({ adapter }: { adapter: TalkFirstAdapter }) => 
 
           {gaps.length > 0 ? (
             <section aria-label="Still to answer" className="flex flex-col gap-3">
-              <h2 className="eyebrow">
+              <h2 className="text-xs font-semibold text-ink-2">
                 {gaps.length === 1 ? "One thing left" : `${gaps.length} things left`}
               </h2>
               {gaps.map((gap) => (
@@ -338,7 +338,7 @@ export const TalkFirstCapture = ({ adapter }: { adapter: TalkFirstAdapter }) => 
               ))}
             </section>
           ) : (
-            <p className="text-sm text-ink-secondary" role="status">
+            <p className="text-sm text-ink-2" role="status">
               That&apos;s everything I need.
             </p>
           )}
@@ -524,7 +524,7 @@ const GapCard = ({
 
       {gap === "material_prices" && (
         <>
-          <p className="text-sm text-ink-secondary">
+          <p className="text-sm text-ink-2">
             I won&apos;t guess what materials cost. You&apos;ll price those lines when you check the quote.
           </p>
           <Button type="button" variant="secondary" disabled={busy} onClick={() => onAnswer({ gap })}>

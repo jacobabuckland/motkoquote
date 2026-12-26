@@ -321,27 +321,5 @@ describe("Issue #133: Promote the outstanding total to a dashboard hero", () => 
       vi.unstubAllGlobals();
     });
 
-    it("uses text-4xl class on the amount", async () => {
-      const matchMedia = vi.fn().mockImplementation(() => ({
-        matches: true,
-        media: "",
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }));
-      vi.stubGlobal("matchMedia", matchMedia);
-
-      const { DashboardHero } = await import("@/components/ui/dashboard-hero");
-
-      render(<DashboardHero outstandingTotal={5000} />);
-
-      const amountElement = screen.getByText(/£5,000.00/).closest("div");
-      expect(amountElement?.className).toMatch(/text-4xl/);
-
-      vi.unstubAllGlobals();
-    });
   });
 });

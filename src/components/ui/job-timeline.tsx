@@ -9,8 +9,8 @@ import { formatDate } from "@/lib/format";
   a label, and the one fact that matters on the right — the date it happened,
   or, on the step still open, what it is waiting for.
 
-  THE CURRENT STEP IS AMBER AND THE COMPLETED ONES ARE GREEN. That is the
-  product's colour rule and not a local choice: green is done, amber is your
+  THE CURRENT STEP IS HI-VIS AND THE COMPLETED ONES ARE GREEN. That is the
+  product's colour rule and not a local choice: green is done, hi-vis is your
   move. The old stepper painted the current step in a pale green that read as
   "complete-ish", which is precisely the question a contractor opens this
   screen to answer.
@@ -18,18 +18,18 @@ import { formatDate } from "@/lib/format";
 
 const markerClasses: Record<TimelineRow["state"], string> = {
   complete: "border-green bg-green text-white",
-  current: "border-amber bg-amber text-white",
-  future: "border-line-strong bg-card",
+  current: "border-line-control bg-hivis text-white",
+  future: "border-line bg-canvas",
   declined: "border-red bg-red text-white",
   // Marked complete for monotonicity rather than actually reached — shown as
   // reached but hollow, so it cannot be mistaken for either.
-  forced: "border-green bg-card text-green",
+  forced: "border-green bg-canvas text-green",
 };
 
 const labelClasses: Record<TimelineRow["state"], string> = {
   complete: "text-ink",
-  current: "font-semibold text-amber-ink",
-  future: "text-ink-secondary",
+  current: "font-semibold text-ink",
+  future: "text-ink-2",
   declined: "font-semibold text-red",
   forced: "text-ink",
 };
@@ -48,7 +48,7 @@ const Marker = ({ state }: { state: TimelineRow["state"] }) => (
     ) : state === "current" ? (
       // A white centre, so the current step reads as a target rather than as
       // another completed tick.
-      <span className="h-[7px] w-[7px] rounded-pill bg-card" />
+      <span className="h-[7px] w-[7px] rounded-pill bg-canvas" />
     ) : null}
   </span>
 );
@@ -62,11 +62,11 @@ export const JobTimeline = ({ rows }: { rows: TimelineRow[] }) => (
           {row.label}
         </span>
         {row.requirement ? (
-          <span className="shrink-0 text-sm font-semibold text-amber-ink">
+          <span className="shrink-0 text-sm font-semibold text-ink">
             {row.requirement}
           </span>
         ) : row.date ? (
-          <span className="shrink-0 font-mono text-xs text-ink-secondary">
+          <span className="shrink-0 text-sm tabular-nums text-ink-2">
             {formatDate(row.date)}
           </span>
         ) : null}

@@ -15,17 +15,17 @@ import {
 } from "./shared";
 
 const styles = StyleSheet.create({
-  jobTitle: { fontSize: 15, fontFamily: "Helvetica-Bold", marginBottom: 2, textTransform: "capitalize" },
+  jobTitle: { fontSize: 15, fontFamily: "Hanken-Bold", marginBottom: 2, textTransform: "capitalize" },
   overviewText: { fontSize: 13, lineHeight: 1.5, marginBottom: 4 },
   room: { marginBottom: 8 },
-  roomName: { fontSize: 13.5, fontFamily: "Helvetica-Bold", marginBottom: 2 },
+  roomName: { fontSize: 13.5, fontFamily: "Hanken-Bold", marginBottom: 2 },
   roomSentence: { fontSize: 13, lineHeight: 1.5 },
   columns: { flexDirection: "row" },
   column: { flex: 1, marginRight: 20 },
   columnLast: { marginRight: 0 },
   columnHeading: {
     fontSize: 12,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Hanken-Bold",
     color: colors.subtle,
     textTransform: "uppercase",
     letterSpacing: 0.5,
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   assumptionText: { flex: 1, fontSize: 13, lineHeight: 1.4 },
   treatmentTag: {
     fontSize: 12,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Hanken-Bold",
     color: colors.subtle,
     textTransform: "uppercase",
     marginLeft: 6,

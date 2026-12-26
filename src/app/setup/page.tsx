@@ -121,13 +121,13 @@ export default async function SetupPage() {
       {contractor ? (
         <AppHeader companyName={contractor.company_name} onSignOut={signOut} />
       ) : (
-        <header className="flex items-center justify-between border-b border-border px-6 py-4">
+        <header className="flex items-center justify-between border-b border-line px-6 py-4">
           <span className="text-sm font-semibold">Motko</span>
           {user && (
             <form action={signOut}>
               <button
                 type="submit"
-                className="text-sm text-text-secondary hover:text-foreground"
+                className="text-sm text-ink-2 hover:text-ink"
               >
                 Sign out
               </button>
@@ -138,7 +138,7 @@ export default async function SetupPage() {
       <main className="flex flex-1 justify-center p-6">
         <div className="w-full max-w-xl">
           <h1 className="mb-1 text-2xl font-semibold">Set up your business</h1>
-          <p className="mb-4 text-sm text-text-secondary">
+          <p className="mb-4 text-sm text-ink-2">
             Takes a few minutes. These details fill in the quotes and contracts
             you send, and you can update any of them later in Settings.
           </p>

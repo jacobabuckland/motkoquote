@@ -69,7 +69,7 @@ quote flags its assumptions explicitly.
   grotesque whose width axis serves body (`wdth 100`) and display/money (`wdth 112`), loaded
   via `next/font/google`. Single source of truth in `src/app/globals.css`, consumed via CSS
   custom properties + Tailwind `@theme` aliases. Full rationale in
-  [`docs/design-direction.md`](./design-direction.md).
+  [`docs/design-system.md`](./design-system.md).
 
 ### Data model (13 migrations)
 `contractors → team_members / merchant_accounts / customers / jobs → quotes → invoices →

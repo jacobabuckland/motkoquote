@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 type Tone = "neutral" | "success" | "warning" | "error";
 
 const toneClasses: Record<Tone, string> = {
-  neutral: "bg-surface-hover text-secondary-text",
-  success: "bg-success-bg text-success",
-  warning: "bg-warning-bg text-warning",
-  error: "bg-error-bg text-error",
+  neutral: "bg-surface text-ink-2",
+  success: "bg-paid-soft text-paid",
+  warning: "bg-hivis-soft text-ink",
+  error: "bg-red-soft text-red",
 };
 
 export const Badge = ({

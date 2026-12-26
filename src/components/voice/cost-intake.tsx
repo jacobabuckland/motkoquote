@@ -613,12 +613,12 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
             <Card className="mb-6 p-4">
               <div className="space-y-3 text-sm">
                 <div>
-                  <div className="font-medium text-text-secondary">Amount</div>
+                  <div className="font-medium text-ink-2">Amount</div>
                   <div className="text-lg">
                     £{(draftedCost.amountPence / 100).toFixed(2)}
                   </div>
                   {draftedCost.amountWords && (
-                    <div className="text-sm text-text-secondary">
+                    <div className="text-sm text-ink-2">
                       {draftedCost.amountWords}
                     </div>
                   )}
@@ -635,7 +635,7 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
                 */}
                 {draftedCost.amountNet !== null && draftedCost.vatAmount !== null && (
                   <div>
-                    <div className="font-medium text-text-secondary">VAT</div>
+                    <div className="font-medium text-ink-2">VAT</div>
                     {/*
                       NET, VAT AND THE TOTAL — all three, always.
 
@@ -653,7 +653,7 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
                       £{((draftedCost.amountNet + draftedCost.vatAmount) / 100).toFixed(2)} total
                     </div>
                     {draftedCost.vatTreatment !== "standard" && (
-                      <div className="text-sm text-text-secondary">
+                      <div className="text-sm text-ink-2">
                         {draftedCost.vatTreatment === "zero"
                           ? "Zero-rated"
                           : draftedCost.vatTreatment === "exempt"
@@ -667,7 +667,7 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
                 )}
 
                 <div>
-                  <div className="font-medium text-text-secondary">Paid</div>
+                  <div className="font-medium text-ink-2">Paid</div>
                   {/*
                     Null is its own answer and must read as one. "Not said"
                     saves as unpaid — showing it as "No" would claim the
@@ -684,7 +684,7 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
 
                 {draftedCost.counterpartyName && (
                   <div>
-                    <div className="font-medium text-text-secondary">
+                    <div className="font-medium text-ink-2">
                       Counterparty
                     </div>
                     <div>{draftedCost.counterpartyName}</div>
@@ -692,7 +692,7 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
                 )}
 
                 <div>
-                  <div className="font-medium text-text-secondary">
+                  <div className="font-medium text-ink-2">
                     Category
                   </div>
                   <div className="capitalize">
@@ -701,19 +701,19 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
                 </div>
 
                 <div>
-                  <div className="font-medium text-text-secondary">Job</div>
+                  <div className="font-medium text-ink-2">Job</div>
                   <div>{draftedCost.jobDisplay}</div>
                 </div>
 
                 <div>
-                  <div className="font-medium text-text-secondary">
+                  <div className="font-medium text-ink-2">
                     Description
                   </div>
                   <div>{draftedCost.description}</div>
                 </div>
 
                 <div>
-                  <div className="font-medium text-text-secondary">Date</div>
+                  <div className="font-medium text-ink-2">Date</div>
                   <div>{draftedCost.incurredOn}</div>
                 </div>
               </div>
@@ -798,7 +798,7 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
         <div
           ref={transcriptContainerRef}
           data-testid="voice-transcript"
-          className="w-full max-w-sm rounded-lg border border-border bg-surface p-3 text-sm"
+          className="w-full max-w-sm rounded-lg border border-line bg-canvas p-3 text-sm"
           style={{ maxHeight: "200px", overflowY: "auto" }}
           onScroll={(e) => {
             const el = e.currentTarget;
@@ -817,16 +817,16 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
         <div className="flex w-full max-w-sm flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-2 text-center">
             <h1 className="text-2xl font-semibold">Add cost</h1>
-            <p className="text-sm text-text-secondary" aria-live="polite">
+            <p className="text-sm text-ink-2" aria-live="polite">
               {rotatingText ?? statusLabel[callState]}
             </p>
           </div>
 
           {callState === "error" && error && (
             <Card className="w-full p-4">
-              <p className="mb-3 text-sm text-error">{error}</p>
+              <p className="mb-3 text-sm text-red">{error}</p>
               {adapter.failureBody && (
-                <p className="mb-3 text-sm text-text-secondary">
+                <p className="mb-3 text-sm text-ink-2">
                   {adapter.failureBody}
                 </p>
               )}
@@ -845,7 +845,7 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
           <div className="relative flex h-32 w-32 items-center justify-center">
             {callState === "listening" && (
               <div
-                className="absolute inset-0 rounded-full bg-accent opacity-30 transition-transform"
+                className="absolute inset-0 rounded-full bg-green opacity-30 transition-transform"
                 style={{
                   transform: `scale(${1 + micLevel * 2})`,
                 }}
@@ -855,7 +855,7 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
               className={`relative flex h-20 w-20 items-center justify-center rounded-full text-sm font-medium ${
                 muted
                   ? "bg-muted-fill text-muted-ink"
-                  : "bg-accent text-accent-foreground"
+                  : "bg-green text-white"
               }`}
             >
               {callState === "connecting"

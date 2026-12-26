@@ -41,3 +41,9 @@ export const telHref = (phone: string | null | undefined): string | null => {
   const digits = cleaned.replace(/\D/g, "");
   return digits.length >= 7 ? `tel:${cleaned}` : null;
 };
+
+// An sms: href, built the same way as telHref.
+export const smsHref = (phone: string | null | undefined): string | null => {
+  const tel = telHref(phone);
+  return tel ? tel.replace(/^tel:/, "sms:") : null;
+};

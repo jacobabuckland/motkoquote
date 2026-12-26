@@ -1,283 +1,129 @@
 @import "tailwindcss";
 
 /*
-  Design tokens — single source of truth.
+  Design tokens. The single source of truth; the rules are in
+  docs/design-system.md.
 
-  The visual language is the trade's own paperwork and kit, elevated: job
-  sheets, duplicate invoice books, van signwriting, the stamped-and-dated
-  authority of documents that mean money. Cool paper ground, ink-green text,
-  British Racing Green for brand and positive states, and ONE job for amber:
-  "your move".
-
-  Two rules the whole system hangs off:
-
-  1. STATE IS COLOUR. Paid/positive is green, your-move is amber, waiting on a
-     customer is neutral, declined is red. There are no decorative colours and
-     no grey status badges — if something is coloured, it means something.
-
-  2. MONEY IS DISPLAY TYPE. Every monetary amount renders in the display face
-     with tabular numerals (see the <Money> component). Money is never set in
-     body type.
-
-  Values here are RESOLVED LITERALS, and every text tier is an opaque hex
-  rather than an alpha — so contrast is deterministic on both the paper ground
-  and a white card, not dependent on what it happens to sit on.
+  Hi-vis means "talk to motko" or "this needs you", always as a fill with ink on
+  top. Never hi-vis text or thin hi-vis lines on white.
 */
 :root {
-  /* ── Core palette ──────────────────────────────────────────────────── */
-  --ink: #1a2b23; /* primary text — near-black, green-cast. Never pure #000. */
-  --ink-secondary: #4b5851; /* ink @78% over ground — 6.90:1 ground / 7.46:1 card */
-  --ink-muted: #657069; /* ink @66% — 4.77:1 / 5.15:1. THE FLOOR: anything
-                            lighter fails WCAG AA for normal text. */
+  --canvas: #ffffff;
+  --surface: #f1f4f2;
+  --surface-press: #e3e8e5;
 
-  --ground: #f7f6f2; /* app canvas — cool paper, deliberately NOT warm cream */
-  --card: #ffffff; /* surfaces sit on the ground in white */
-  --card-hover: #f2f1ec; /* pressed/hover fill for surfaces */
+  --ink: #0b0f0d; /* 19.3:1 on white */
+  --ink-2: #46504b; /* 8.4:1 on white, 7.6:1 on surface */
+  --ink-3: #5f6a64; /* 5.6:1 on white, 5.1:1 on surface. The floor for text. */
 
-  --green: #004225; /* British Racing Green — brand, primary action, paid */
-  --green-hover: #00351e; /* darker press/hover */
-  --green-tint: #e3e8e2; /* green @8% over ground — selected chips, paid fills */
+  --green: #004225; /* brand. White on it is 11.6:1. Do not re-value. */
+  --green-press: #003019;
+  --on-green-2: #b9cfc4; /* supporting text on green, 7.1:1 */
 
-  /* ── Animation ── */
-  --dur-base: 300ms;
-  --ease-spring: cubic-bezier(0.68, -0.55, 0.27, 1.55);
+  --hivis: #d8ff2e; /* ink on it 16.8:1, on green 10.1:1 */
+  --hivis-soft: #f0ffb3;
 
-  /* ── Success moments ── */
-  --color-success-burst: #15803d;
-  --shadow-success-glow: 0 0 20px rgba(21, 128, 61, 0.3);
+  --paid: #00653a;
+  --paid-soft: #ddf5e7; /* 6.3:1 with --paid */
 
-  /* The live-mic halo. Derived from --green rather than restating it as an
-     rgba literal, so it cannot drift from the brand the way the inline
-     `shadow-[0_0_28px_rgba(0,66,37,0.45)]` it replaces already had. Not part
-     of the #119 elevation scale — that scale is depth, this is a state. */
-  --shadow-mic-glow: 0 0 28px color-mix(in srgb, var(--green) 45%, transparent);
+  --red: #c81e1e;
+  --red-ink: #a31616;
+  --red-soft: #fde8e8; /* 6.7:1 with --red-ink */
 
-  --amber: #b45309; /* ONE job: "your move". Never decoration. */
-  --amber-tint: #f2e9df; /* amber @8% over ground */
-  --amber-ink: #92400e; /* TEXT on --amber-tint. --amber itself is 4.18:1 there
-                            — it clears AA on the ground (4.64) and on a card
-                            (5.02) but NOT on its own tint, which is the one
-                            place a "your move" panel actually puts words. This
-                            is the darker sibling on the same ramp (5.91 on
-                            tint, 6.56 on ground, 7.09 on card) and it was
-                            already in the tree as `border-amber-800`. Use
-                            --amber for marks — dots, keylines, icons — and
-                            --amber-ink for anything you have to read. */
+  --line: #dce2de;
+  --line-control: #7b8680; /* input borders, 3.8:1 on white */
 
-  --red: #b91c1c; /* declined, overdue, errors. Hue-separated from amber. */
-  --red-tint: #f6e7e4;
-  --red-hover: #991b1b; /* press/hover on a destructive fill, mirroring
-                            --green-hover. White on --red is 6.47:1 and on this
-                            8.31:1, so the press state gets safer, not weaker. */
-
-  /* ── Pending / inert ──────────────────────────────────────────────────
-     A control that is working or unavailable loses its label COLOUR, never its
-     CONTRAST. `disabled:opacity-50` over `bg-green text-white` washes both
-     halves toward the ground and lands at 2.90:1 — measured, and the reason
-     the sign-in button is unreadable mid-submit. This pair is 7.54:1 and it
-     reads as deliberately inert rather than faded. */
+  /* A control that is working or unavailable loses its label colour, never its
+     contrast. This pair is 7.54:1; opacity over green is not. */
   --muted-fill: #c3cec6;
   --muted-ink: #2c3832;
 
-  --line: #e4e2db; /* hairline INSIDE a card (1.30:1 on white) */
-  --line-strong: #d6d3ca; /* card border ON the ground (1.38:1) — a single
-                              hairline value cannot serve both surfaces. */
+  /* Shape */
+  --radius-sm: 10px;
+  --radius-md: 14px; /* inputs */
+  --radius-lg: 20px; /* cards */
+  --radius-xl: 28px; /* hero blocks and sheets */
+  --radius-full: 9999px; /* buttons, chips */
 
-  /* ── Shape ──────────────────────────────────────────────────────────── */
-  --radius-sm: 8px; /* inputs, buttons, chips */
-  --radius-md: 11px; /* cards, list rows */
-  --radius-lg: 14px; /* sheets, large panels */
-  --radius-full: 9999px; /* avatars, dots */
+  /* Depth: only on things that float. */
+  --shadow-float: 0 8px 24px rgba(11, 15, 13, 0.16), 0 2px 6px rgba(11, 15, 13, 0.1);
+  --shadow-composer: 0 -6px 20px rgba(11, 15, 13, 0.08);
 
-  /* ── Elevation ──────────────────────────────────────────────────────
-     Green-tinted so shadows read as depth on the paper ground rather than as
-     grey haze. Values are fixed by the #119 contract — do not retune. */
-  --shadow-hairline: 0 1px 1px rgba(0, 66, 37, 0.05), 0 1px 2px rgba(0, 66, 37, 0.04);
-  --shadow-resting: 0 1px 2px rgba(0, 66, 37, 0.06), 0 2px 6px rgba(0, 66, 37, 0.06);
-  --shadow-raised: 0 2px 4px rgba(0, 66, 37, 0.07), 0 6px 12px rgba(0, 66, 37, 0.08);
-  --shadow-hover: 0 4px 8px rgba(0, 66, 37, 0.08), 0 10px 24px rgba(0, 66, 37, 0.10);
-  --shadow-overlay: 0 8px 16px rgba(0, 66, 37, 0.10), 0 24px 48px rgba(0, 66, 37, 0.14);
-
-  /* ── Motion ─────────────────────────────────────────────────────────
-     The scale is fixed by the #119 contract. `--dur-settle` is added on top
-     for the one orchestrated moment in the product (the ledger figure), which
-     the brief caps at 300ms — `--dur-slow` at 360ms overruns it. */
+  /* Motion: 150 to 300ms, no bounce. */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-instant: 80ms;
-  --dur-fast: 140ms;
+  --dur-fast: 150ms;
   --dur-base: 220ms;
-  --dur-slow: 360ms;
-  --dur-settle: 280ms;
-
-  /* ── Legacy semantic aliases ────────────────────────────────────────────
-     Every screen outside this session's scope consumes these names. Mapping
-     them onto the roles above re-skins the whole product from one place,
-     without touching 20 unreviewed screens. Note `info` now resolves to a
-     NEUTRAL, which is what retires the blue "Sent/Viewed" badges: waiting on
-     a customer is not a state the contractor should be pulled towards. */
-  --background: var(--ground);
-  --surface: var(--card);
-  --surface-hover: var(--card-hover);
-  --surface-secondary: var(--card-hover);
-  --border: var(--line-strong);
-  --text-primary: var(--ink);
-  --text-secondary: var(--ink-secondary);
-  --text-muted: var(--ink-muted);
-  --accent: var(--green);
-  --accent-hover: var(--green-hover);
-  --accent-foreground: #ffffff;
-
-  --success: var(--green);
-  --success-bg: var(--green-tint);
-  --warning: var(--amber);
-  --warning-bg: var(--amber-tint);
-  --error: var(--red);
-  --error-bg: var(--red-tint);
-  --info: var(--ink-secondary);
-  --info-bg: var(--card-hover);
-
-  --radius-control: var(--radius-sm);
-  --radius-card: var(--radius-md);
-  --radius-pill: var(--radius-full);
-  --shadow-1: var(--shadow-resting);
-  --shadow-2: var(--shadow-hover);
+  --dur-slow: 300ms;
 }
 
 @theme inline {
-  /* ── Roles → Tailwind utilities ─────────────────────────────────────── */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-press: var(--surface-press);
   --color-ink: var(--ink);
-  --color-ink-secondary: var(--ink-secondary);
-  --color-ink-muted: var(--ink-muted);
-  --color-ground: var(--ground);
-  --color-card: var(--card);
-  --color-card-hover: var(--card-hover);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
   --color-green: var(--green);
-  --color-green-hover: var(--green-hover);
-  --color-green-tint: var(--green-tint);
-  --color-amber: var(--amber);
-  --color-amber-tint: var(--amber-tint);
-  --color-amber-ink: var(--amber-ink);
+  --color-green-press: var(--green-press);
+  --color-on-green-2: var(--on-green-2);
+  --color-hivis: var(--hivis);
+  --color-hivis-soft: var(--hivis-soft);
+  --color-paid: var(--paid);
+  --color-paid-soft: var(--paid-soft);
   --color-red: var(--red);
-  --color-red-tint: var(--red-tint);
-  --color-red-hover: var(--red-hover);
+  --color-red-ink: var(--red-ink);
+  --color-red-soft: var(--red-soft);
+  --color-line: var(--line);
+  --color-line-control: var(--line-control);
   --color-muted-fill: var(--muted-fill);
   --color-muted-ink: var(--muted-ink);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-
-  /* ── Legacy utilities (kept so out-of-scope screens re-skin for free) ── */
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-hover: var(--surface-hover);
-  --color-surface-secondary: var(--surface-secondary);
-  --color-border: var(--border);
-  --color-foreground: var(--text-primary);
-  --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
-  --color-text-muted: var(--text-muted);
-  /* Same tier as --color-text-muted, under the name 12 usages already reach
-     for. Without it `text-muted-foreground` emitted no rule at all, so the P&L
-     figures and the cost list rendered in full-strength ink and the card lost
-     its hierarchy. Aliased rather than given its own value: two muted greys
-     that drift apart is the defect this token layer keeps having. */
-  --color-muted-foreground: var(--text-muted);
-  --color-primary: var(--green);
-  --color-primary-hover: var(--green-hover);
-  --color-primary-light: var(--green-tint);
-  --color-secondary-text: var(--text-secondary);
-  --color-star: var(--ink);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-success: var(--success);
-  --color-success-bg: var(--success-bg);
-  --color-warning: var(--warning);
-  --color-warning-bg: var(--warning-bg);
-  --color-error: var(--error);
-  --color-error-bg: var(--error-bg);
-  --color-info: var(--info);
-  --color-info-bg: var(--info-bg);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-card: var(--radius-lg);
+  --radius-control: var(--radius-md);
   --radius-pill: var(--radius-full);
-  --radius-control: var(--radius-control);
-  --radius-card: var(--radius-card);
 
-  --shadow-hairline: var(--shadow-hairline);
-  --shadow-resting: var(--shadow-resting);
-  --shadow-raised: var(--shadow-raised);
-  --shadow-hover: var(--shadow-hover);
-  --shadow-overlay: var(--shadow-overlay);
-  --shadow-mic-glow: var(--shadow-mic-glow);
-  --shadow-card: var(--shadow-1);
-  --shadow-elevated: var(--shadow-2);
+  --shadow-float: var(--shadow-float);
+  --shadow-composer: var(--shadow-composer);
 
-  /* ── Type ────────────────────────────────────────────────────────────
-     ONE family, two roles. Archivo is a variable grotesque with a width axis:
-     body sets at wdth 100, the display/money role at wdth 112 (see the
-     .display utility below). Signwriting DNA, near-tabular figures by default,
-     one font file for the whole product. */
-  --font-sans: var(--font-archivo), -apple-system, "Helvetica Neue", Arial,
+  /* Hanken Grotesk for text, Archivo (wdth 112, 800) for display and money. */
+  --font-sans: var(--font-hanken), -apple-system, "Helvetica Neue", Arial,
     sans-serif;
   --font-display: var(--font-archivo), -apple-system, "Helvetica Neue", Arial,
     sans-serif;
 
-  /* Scale. Retuned in place — the utility NAMES are unchanged, so every
-     out-of-scope screen inherits the new rhythm without an edit. The old
-     16/18/19.2/20px pile-up is gone: there is now one step per decision. */
-  /* 13px — eyebrows, meta, hints. Was 12.5px, which sat under the 13px floor
-     for the label tier (body stays at 14.5px; nothing on screen below 12px).
-     Raised at the token rather than at 172 call sites: the utility name is
-     unchanged, so every eyebrow, chip and caption in the product lifts at
-     once and nothing out of scope needs an edit. Line-height is deliberately
-     left at 1.05rem — 16.8px on 13px is a 1.29 ratio, which is right for
-     tracked-out small caps, and moving it would shift layout for no gain. */
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.05rem;
-  --text-sm: 0.90625rem; /* 14.5px — body + UI default */
-  --text-sm--line-height: 1.35rem;
-  --text-base: 1rem; /* 16px — emphasis body */
-  --text-base--line-height: 1.5rem;
-  --text-lg: 1.1875rem; /* 19px — card titles, section headings */
-  --text-lg--line-height: 1.6rem;
-  --text-xl: 1.375rem; /* 22px */
+  /* Scale. Nothing is below 14px. */
+  --text-xs: 0.875rem; /* 14 / 20 label */
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 1rem; /* 16 / 24 body */
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.125rem; /* 18 / 26 body large */
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.25rem; /* 20 / 28 */
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.375rem; /* 22 / 28 heading */
   --text-xl--line-height: 1.75rem;
-  --text-2xl: 1.625rem; /* 26px — page titles */
+  --text-2xl: 1.625rem; /* 26 / 32 */
   --text-2xl--line-height: 2rem;
-  --text-3xl: 2rem; /* 32px */
-  --text-3xl--line-height: 2.3rem;
-  --text-4xl: 2.5rem; /* 40px — payment page amount due */
-  --text-4xl--line-height: 2.65rem;
-  --text-5xl: 2.9375rem; /* 47px — the ledger figure. Nothing is larger. */
-  --text-5xl--line-height: 3rem;
+  --text-3xl: 2rem; /* 32 / 36 title */
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.5rem; /* 40 / 44 */
+  --text-4xl--line-height: 2.75rem;
+  --text-5xl: 3rem; /* 48 / 52 */
+  --text-5xl--line-height: 3.25rem;
 
   --ease-standard: var(--ease-standard);
   --ease-out: var(--ease-out);
-  --ease-spring: var(--ease-spring);
 }
 
 @layer base {
-  /*
-    Native app feel. These rules apply on the web too — they're harmless there
-    and make the wrapped iOS WKWebView shell behave like a real app:
-    - `background` on html paints the canvas colour on first frame, so there's
-      no white/transparent flash between the launch splash and the app content.
-    - `touch-action: manipulation` removes the legacy 300ms tap delay and kills
-      iOS double-tap-to-zoom (pinch-zoom is already off via the viewport meta).
-    - `-webkit-tap-highlight-color: transparent` drops the grey flash on tap so
-      buttons feel instantly pressed (their own active: state does the feedback).
-    - `overscroll-behavior: none` stops rubber-band/pull-to-refresh bounce.
-    - `overflow-x: clip` prevents accidental horizontal scroll WITHOUT making
-      <html>/<body> a scroll container. Using `hidden` here traps vertical
-      scrolling on iOS Safari when <html> is height-constrained (`h-full`) — the
-      marketing page becomes unscrollable on the web. `clip` avoids that.
-  */
   html {
-    background: var(--ground);
+    background: var(--canvas);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     touch-action: manipulation;
@@ -290,138 +136,18 @@
     overflow-x: clip;
   }
 
-  /*
-    Chrome (buttons, labels, nav, headings) isn't selectable and shows no iOS
-    callout menu — but only inside the native shell, so web visitors keep normal
-    text selection. NativeAppInit adds `.native-app` to <html> in the WKWebView.
-    Editable/copyable content stays selectable via the override below.
-  */
-  /* The top safe-area inset, as ONE token both top bars read.
-     ---------------------------------------------------------------------
-     On the web this is the real notch inset: `viewportFit: "cover"` in the
-     root layout means the document starts at the physical top of the screen,
-     so a bar without it renders under the iOS status bar. That is not
-     hypothetical — the guest "Sign in" link sat behind the battery indicator
-     and could not be tapped (tests/regression/top-bar-safe-area.test.tsx).
-
-     Inside the Capacitor shell it is ZERO, because the shell has already
-     inset the web view: `ios.contentInset: "always"` in capacitor.config.ts
-     applies the safe area as a scroll content inset, and `viewportFit:
-     "cover"` means env(safe-area-inset-top) STILL reports the full notch
-     inside that already-inset view. Both were applied, so every top bar sat
-     one whole inset too low.
-
-     Measured on an iPhone 16 Pro (1206x2622, scale 3.0), 26 Aug 2026: the
-     native #004225 container was visible from y=0 to y=186 (62 CSS px, that
-     device's safe-area inset exactly), and the header then added another
-     186px of its own padding below it. 124 CSS px above the company name
-     where 62 is correct — doubled to the pixel.
-
-     A comment on PageHeader used to assert this could not happen, on the
-     reasoning that the shell's inset makes env() resolve to 0. It does not:
-     that is precisely what viewportFit "cover" prevents. The claim read as a
-     settled question, which is why the headers survived several audits.
-
-     Fixed here rather than in capacitor.config.ts because that file is
-     frozen behind an App Store submission and `contentInset: "never"` — the
-     cleaner fix, and the documented pairing for a cover-fit viewport — needs
-     a new binary. This one deploys to existing installs, since the shell
-     points at the live origin. When a binary next ships, prefer the config
-     change and delete this token.
-
-     ⚠️ StatusBarBackdrop does NOT read env() directly. This paragraph said
-     it did, and it does not: status-bar-backdrop.tsx reads
-     h-[var(--safe-top)], so inside the shell the backdrop is ZERO pixels
-     tall. Corrected 28 Aug 2026 — the code had moved and the comment had
-     not, which in this exact area is how the doubled inset survived several
-     audits (see the PageHeader note above).
-
-     The paragraph also stated a behavioural claim that is still open, and
-     status-bar-backdrop.tsx states the OPPOSITE one. They cannot both be
-     right, and which is decides whether a real defect exists:
-
-       here, previously:  content scrolls up THROUGH the shell's inset (a
-                          content inset is a scroll inset, not a frame
-                          offset), so the backdrop is the only thing keeping
-                          page content from rendering behind the clock — and
-                          at zero height it keeps nothing.
-
-       status-bar-backdrop.tsx:  content scrolls to the top of the WEB VIEW,
-                          not the top of the screen; the native container
-                          owns the first 62 CSS px, so `fixed; top: 0` is
-                          already screen y=62 and web content can never reach
-                          the clock. There was nothing there to protect.
-
-     The second is what the code assumes.
-
-     ✅ SETTLED ON A DEVICE, 30 Aug 2026. Jacob ran the check below in the
-     iOS app: a dashboard pipeline card scrolled to the top of the screen does
-     NOT pass under the clock. So status-bar-backdrop.tsx is right — content
-     scrolls to the top of the WEB VIEW, the native container owns the first
-     ~62 CSS px, and there was never anything for the backdrop to protect
-     inside the shell. The "previously" claim above is wrong and is kept only
-     so nobody reinstates it.
-
-     What follows from that, for whoever is here next:
-
-       • The backdrop being ZERO pixels tall in the shell is correct, not a
-         bug. Do not "fix" it back to env() — that is what painted over
-         AppHeader's company-name link and PageHeader's "← Back", and it is
-         how the app lost its back and home buttons once already.
-       • The Bugs board item "Contract screen header does not carry the
-         --safe-top inset" was investigated against this and closed: no top
-         bar in the tree is missing the inset, and the reported overlap does
-         not reproduce.
-       • On the web the backdrop still earns its keep — there --safe-top is
-         env(safe-area-inset-top), not 0.
-
-     The measurement that drove the change to --safe-top proved something
-     narrower and remains true: the backdrop at full height was PAINTING OVER
-     the bars (AppHeader's company-name link at screen y≈74-118, PageHeader's
-     "← Back" at y≈78-98, inside the backdrop's y=62-124).
-
-     The check, kept for the next person who doubts this: in the app, scroll a
-     dashboard pipeline card up to the top of the screen and see whether its
-     text passes under the clock. This mechanism has been "fixed" twice on a
-     confident premise that was wrong — run it before changing either file. */
+  /* The top safe-area inset, as ONE token every top bar reads. The shell does
+     not inset the web view (capacitor.config.ts contentInset "never"), so
+     env() is the real notch on the web and in the shell. */
   :root {
     --safe-top: env(safe-area-inset-top);
   }
-
-  /* 9 Sep 2026 — the `.native-app { --safe-top: 0px }` override is GONE, and
-     the paragraphs above are kept only as the record of why it existed.
-     Everything they say about the doubled inset was true OF A BUILD THAT
-     INSETS. No such build has ever reached a user.
-
-     `ios.contentInset: "always"` and that override landed in the same commit
-     on 30 Aug. A native config only takes effect in a new binary, and none was
-     produced: the 8 Sep Podfile work recorded that `cap sync` skipped
-     `pod install` and `xcodebuild`, so the App Store binary still predates
-     both. The web half deployed instantly; the native half never shipped.
-
-     So from 30 Aug the token was zero inside a shell that does not inset, and
-     every top bar fell back to its bare 1rem — which does not clear a 54pt
-     status bar. The guest "Sign in" link went back under the battery
-     indicator, which is the ORIGINAL defect this token was introduced to fix.
-
-     The confirmation the note above asks for, from a device photo on 9 Sep:
-     the 26 Aug measurement recorded the native #004225 container visible from
-     y=0 to y=186 while the shell was insetting. On a fresh App Store install
-     that strip is CREAM — the page background runs to the physical top. The
-     web view is not inset, so env() is the whole truth and must be applied.
-
-     capacitor.config.ts moves to `contentInset: "never"` in the same change.
-     The two are one state, not two settings: "never" plus a cover-fit viewport
-     means the shell never insets and env() always reports the real notch, on
-     every binary past and future. Leaving "always" in the tree while the web
-     applies env() would re-arm the doubling the moment somebody builds. */
 
   .native-app body {
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
   }
-
   .native-app input,
   .native-app textarea,
   .native-app [contenteditable],
@@ -432,19 +158,18 @@
   }
 
   body {
-    background: var(--ground);
+    background: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 0.90625rem;
-    line-height: 1.45;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
-  /* Headings: tightened letter-spacing, sentence case, never all-caps. */
   h1,
   h2,
   h3,
   h4 {
-    letter-spacing: -0.018em;
+    letter-spacing: -0.015em;
   }
 
   a {
@@ -454,60 +179,78 @@
   input,
   textarea,
   select {
-    background: var(--card);
-    border-color: var(--line-strong);
+    background: var(--canvas);
+    border-color: var(--line-control);
     color: var(--ink);
   }
-
   input::placeholder,
   textarea::placeholder {
-    color: var(--ink-muted);
+    color: var(--ink-3);
   }
-
   input:focus,
   textarea:focus,
   select:focus {
     outline: none;
     border-color: var(--green);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 18%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 25%, transparent);
   }
 
-  /* Visible keyboard focus on every interactive element. `summary` and
-     `[role]` are included because the old selector list missed native
-     disclosures entirely — they were focusable with nothing to see. */
+  /* Visible keyboard focus on every interactive element. */
   a:focus-visible,
   button:focus-visible,
   summary:focus-visible,
   [tabindex]:focus-visible,
   [role="button"]:focus-visible {
-    outline: 2px solid var(--green);
+    outline: 3px solid var(--green);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
 }
 
-/*
-  The display role. Archivo's width axis is what makes money read as signage
-  rather than as UI text: `wdth 112` widens the figures just enough to hold at
-  47px without overflowing a 390px canvas at four digits plus pence.
-  `tabular-nums` keeps columns of money aligned down a list.
-*/
+/* Display and money: Archivo 800, width 112, tabular figures. */
 .display {
   font-family: var(--font-display);
+  font-weight: 800;
   font-variation-settings: "wdth" 112;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
-/*
-  The live-mic level meter. Bars are sized in CSS off ONE inline custom
-  property so the per-frame cost is a single property write rather than five
-  style objects, and so the reduced-motion fallback can be a stylesheet
-  override rather than a second render path in the component.
+/* The single biggest figure on a screen. */
+.hero-money {
+  font-size: clamp(44px, 15vw, 68px);
+  line-height: 1;
+}
 
-  Heights are a floor plus a weighted share of the level, so the meter always
-  shows five bars — an all-zero meter looks broken rather than quiet.
-*/
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.border {
+  border-color: var(--line);
+}
+
+/* iOS safe-area insets. */
+.px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+/* A full-page screen with no top bar above it (sign-in, guest). */
+.pt-page-safe {
+  padding-top: max(1.5rem, var(--safe-top));
+}
+/* A loading skeleton standing in for a top bar. */
+.pt-bar-safe {
+  padding-top: max(1rem, var(--safe-top));
+}
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* The live-mic level meter, sized off one inline custom property. */
 .level-meter {
   --level: 0;
   display: flex;
@@ -516,139 +259,19 @@
   gap: 3px;
   height: 100%;
 }
-
 .level-meter-bar {
   width: 4px;
   border-radius: var(--radius-full);
-  background: var(--accent-foreground);
+  background: var(--ink);
   height: calc(16% + 66% * var(--level) * var(--bar-weight, 1));
   transition: height var(--dur-fast) var(--ease-out);
 }
 
-/* Money and dates always align in lists. */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/*
-  THE "YOUR MOVE" KEYLINE. A 3px amber bar down the leading edge of a row or
-  card, and the only mark in the product that means "this one is waiting on
-  you". Amber appears nowhere else.
-
-  Painted as a pseudo-element rather than a left border on purpose: a
-  `border-l-amber` utility loses to the element's own `border-color` shorthand,
-  because Tailwind emits the shorthand after the longhand. This can't lose that
-  fight. Inset by -1px on three edges so it sits over the element's own
-  hairline rather than beside it.
-*/
-.keyline-move {
-  position: relative;
-}
-
-.keyline-move::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  bottom: -1px;
-  left: -1px;
-  width: 3px;
-  background: var(--amber);
-  border-top-left-radius: var(--radius-md);
-  border-bottom-left-radius: var(--radius-md);
-}
-
-/*
-  The structural eyebrow: small, tracked-out, sentence-case-defying caps that
-  label a region. Set in ink-secondary (6.90:1) NOT a lighter grey — these do
-  real structural work and the old 12px muted grey sat below AA.
-*/
-.eyebrow {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-}
-
-/*
-  Terminal-state stamp. The stamped-and-dated authority of a document that
-  means money: ruled box, tracked caps, display face. Deliberately NOT rotated
-  — the rotation was tried and read as a sticker rather than a stamp.
-*/
-.stamp {
-  font-family: var(--font-display);
-  font-variation-settings: "wdth" 112;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  border: 1.5px solid currentColor;
-  border-radius: 5px;
-  padding: 2px 7px;
-  display: inline-block;
-  line-height: 1.15;
-}
-
-/*
-  iOS safe-area insets. The viewport is set to `viewportFit: "cover"` (see the
-  root layout), which exposes the env() values. In the Capacitor shell,
-  `contentInset: "always"` already insets the WKWebView content vertically, so
-  these mainly guard fixed overlays (toasts) and the landscape notch edges.
-  Each carries a floor via max(), so they never collapse to 0 off-notch —
-  which is why the offline banner previously needed its own inline style.
-*/
-.px-safe {
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-}
-.pt-safe {
-  padding-top: max(0.5rem, env(safe-area-inset-top));
-}
-/*
-  For a full-page screen with NO top bar above it — the auth screens, which
-  render a bare <main> and never mount AppHeader or PageHeader.
-
-  Reads --safe-top, not env(), for the reason set out at the token: env() still
-  reports the full notch inside the already-inset Capacitor web view, so using
-  it here would reintroduce the doubled inset fixed on 26 Aug. The token is 0
-  inside the shell and the real inset on the web, which is exactly the split
-  this needs.
-
-  The floor is the page gutter (1.5rem) rather than pt-safe's 0.5rem, because
-  this replaces a page's own top padding instead of sitting on top of a bar's.
-*/
-.pt-page-safe {
-  padding-top: max(1.5rem, var(--safe-top));
-}
-/*
-  For a LOADING SKELETON standing in for a top bar.
-
-  AppHeader and PageHeader carry the inset as an arbitrary value
-  (`pt-[max(1rem,var(--safe-top))]`), pinned verbatim by
-  tests/regression/top-bar-safe-area.test.tsx, so they are deliberately left
-  alone here. Their skeletons are not pinned and there are thirteen of them —
-  all of which shipped with a bare `py-4` and therefore rendered the stand-in
-  bar under the clock on every navigation. That is worse than a static page
-  doing it once: it is the first frame of every journey in the app.
-
-  One definition rather than thirteen copies of the arbitrary value, because
-  thirteen copies is how the bars and their skeletons drift apart.
-
-  Reads --safe-top, never env() directly — see the token for why.
-*/
-.pt-bar-safe {
-  padding-top: max(1rem, var(--safe-top));
-}
-
-.pb-safe {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-}
-
-/* Toast + newly-added rows: fade in with a small rise, no bounce. */
+/* A new row or toast settles in with a small rise. */
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -656,11 +279,22 @@
   }
 }
 
-/*
-  The one orchestrated moment in the product: the ledger figure settling on
-  load. A rise-and-fade, not a count-up — the amount you are owed should not
-  spin like a fruit machine. 280ms, once, on mount.
-*/
+/* Sheets rise from the bottom edge. */
+@keyframes sheet-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.sheet-rise {
+  animation: sheet-rise var(--dur-slow) var(--ease-out) both;
+}
+
+/* The ledger figure settling on load. */
 @keyframes ledger-settle {
   from {
     opacity: 0;
@@ -671,22 +305,16 @@
     transform: translateY(0);
   }
 }
-
 .animate-ledger {
-  animation: ledger-settle var(--dur-settle) var(--ease-out) both;
+  animation: ledger-settle var(--dur-slow) var(--ease-out) both;
 }
 
-.border {
-  border-color: var(--line-strong);
-}
-
-/* Terminal success on an action button — the send landed. */
+/* Terminal success on an action button: the send landed. */
 .button-success {
   background-color: var(--green) !important;
   transition: background-color var(--dur-base) var(--ease-standard);
 }
 
-/* Spinner animation */
 @keyframes spin {
   from {
     transform: rotate(0deg);
@@ -695,12 +323,17 @@
     transform: rotate(360deg);
   }
 }
-
 .animate-spin {
   animation: spin 1s linear infinite;
 }
 
-/* Check-draw animation — draws a checkmark stroke over ~300ms for success states */
+/* The listening shape: scale follows the real mic level (--level, 0 to 1). */
+.listening-orb {
+  --level: 0;
+  transform: scale(calc(0.78 + 0.5 * var(--level)));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
 @keyframes check-draw {
   from {
     stroke-dashoffset: 100;
@@ -711,28 +344,27 @@
     opacity: 1;
   }
 }
-
-/* Apply check-draw animation to SVG paths in sent state. Under reduced motion,
-   render the check in its final state without animation (per spec § 5). */
 .check-draw-animation {
   animation: check-draw 300ms ease-out forwards;
 }
 
-/* The floating bar and mic settle into place on arrival. Reduced motion is
-   handled by the global rule in the block below (animation-duration 0.01ms). */
-@keyframes floating-rise {
-  from {
-    transform: translateY(1.25rem);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+/* Full-green screens: sign in, sign up, reset password, guest start. White type
+   on racing green, one hi-vis action. The forms keep their ordinary components;
+   this re-themes them inside the one scope, so no form has two codepaths. */
+.on-green { background: var(--green); color: #fff; }
+.on-green h1, .on-green label, .on-green .text-ink { color: #fff; }
+.on-green .text-ink-2, .on-green .text-ink-3 { color: var(--on-green-2); }
+.on-green input, .on-green select, .on-green textarea {
+  background: #fff; color: var(--ink); border-color: #fff;
 }
-
-.floating-rise {
-  animation: floating-rise 420ms var(--ease-spring) both;
+.on-green input::placeholder { color: var(--ink-3); }
+.on-green a, .on-green .text-green { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.on-green button.text-ink { color: var(--ink); }
+.on-green button.bg-green:not(:disabled) { background: var(--hivis); color: var(--ink); }
+.on-green button.bg-green:not(:disabled):active { background: var(--hivis-soft); }
+.on-green .text-red, .on-green .text-red-ink, .on-green [role="alert"] {
+  background: var(--red-soft); color: var(--red-ink);
+  border-radius: var(--radius-md); padding: 0.75rem 1rem; display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -741,7 +373,6 @@
     --dur-fast: 0.01ms;
     --dur-base: 0.01ms;
     --dur-slow: 0.01ms;
-    --dur-settle: 0.01ms;
   }
 
   *,
@@ -758,40 +389,14 @@
     opacity: 1;
   }
 
-  /*
-    The mic level meter falls back to a static filled state, per the brief.
-    `!important` is load-bearing and not decoration: the component sets --level
-    inline from real amplitude, and an inline custom property beats a
-    stylesheet one without it — the bars would go on moving for exactly the
-    people who asked them not to.
-
-    Kept inside THIS block rather than in one of its own. Adding a second
-    `@media (prefers-reduced-motion: reduce)` broke tests/acceptance/119 and
-    140, which locate "the" reduced-motion block with a regex that takes the
-    first match — a second block earlier in the file silently becomes the one
-    they read.
-  */
+  /* The mic level meter falls back to a static filled state. !important is
+     load-bearing: the component sets --level inline, which beats a stylesheet
+     custom property without it. Keep this inside the one reduced-motion block:
+     acceptance tests 119 and 140 read the first match. */
   .level-meter {
     --level: 0.55 !important;
   }
-}
-
-/* Check mark drawing animation for completion moments. */
-@keyframes check-draw {
-  from {
-    stroke-dashoffset: 100%;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* Success ring scale animation with spring easing. */
-@keyframes success-ring {
-  from {
-    transform: scale(0.6);
-  }
-  to {
-    transform: scale(1);
+  .listening-orb {
+    transform: none;
   }
 }

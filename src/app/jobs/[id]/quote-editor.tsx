@@ -455,18 +455,18 @@ export const QuoteEditor = ({
     return (
       <div className="flex flex-col gap-0.5">
         {support.kind === "found" ? (
-          <p className="self-start text-xs text-ink-secondary">
+          <p className="self-start text-xs text-ink-2">
             You said: &ldquo;{support.span}&rdquo;
           </p>
         ) : support.kind === "unsupported" ? (
-          <p className="self-start text-xs font-medium text-error">
+          <p className="self-start text-xs font-medium text-red">
             This isn&apos;t in the call — check it before you send.
           </p>
         ) : null}
         <button
           type="button"
           onClick={() => clearVoiceHint(field)}
-          className="flex items-center gap-1 self-start text-xs text-warning"
+          className="flex items-center gap-1 self-start text-xs text-ink"
         >
           {support.kind === "found"
             ? "Check it matches. Tap to confirm."
@@ -915,22 +915,22 @@ export const QuoteEditor = ({
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <h2 className="truncate text-lg font-semibold">{jobTitle}</h2>
-          <p className="truncate text-sm text-text-secondary">
+          <p className="truncate text-sm text-ink-2">
             {customerName.trim() || "Add customer below"}
           </p>
         </div>
-        <span className="shrink-0 text-2xl font-semibold tabular-nums">
+        <span className="display shrink-0 text-3xl tabular-nums">
           {formatGBP(totals.total)}
         </span>
       </div>
 
       {draftFailed && (
-        <Card className="flex flex-col gap-3 border-error bg-error-bg">
+        <Card className="flex flex-col gap-3 border-red bg-red-soft">
           <div className="flex flex-col gap-1">
-            <h3 className="text-sm font-semibold text-error">
+            <h3 className="text-sm font-semibold text-red">
               Something went wrong pricing this job
             </h3>
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-ink-2">
               We captured the job but couldn&apos;t turn it into priced line items.
               Try again, or build the quote by hand below.
             </p>
@@ -949,7 +949,7 @@ export const QuoteEditor = ({
             </Button>
           </div>
           {retryError && (
-            <p className="text-sm text-error">
+            <p className="text-sm text-red">
               Still couldn&apos;t price it. You can build the quote by hand below.
             </p>
           )}
@@ -961,7 +961,7 @@ export const QuoteEditor = ({
       <Card className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-col">
-            <span className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+            <span className="text-xs font-medium   text-ink-2">
               Priced as
             </span>
             <span className="text-sm font-medium">
@@ -1017,7 +1017,7 @@ export const QuoteEditor = ({
           </div>
         )}
         {switchError && (
-          <p className="text-sm text-error">{switchError}</p>
+          <p className="text-sm text-red">{switchError}</p>
         )}
       </Card>
 
@@ -1037,7 +1037,7 @@ export const QuoteEditor = ({
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpenRow(open ? null : index)}
-                className="-m-1 flex min-h-11 items-start justify-between gap-3 rounded-control p-1 text-left hover:bg-card-hover"
+                className="-m-1 flex min-h-11 items-start justify-between gap-3 rounded-control p-1 text-left hover:bg-surface"
               >
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex flex-wrap items-center gap-2">
@@ -1064,12 +1064,12 @@ export const QuoteEditor = ({
                          "Not priced" is the app's own word for this state
                          already — see UNCONFIRMED_ESTIMATE_PREFIX and
                          UNSOURCED_PRICE_FLAG in compile-draft.ts. */
-                      <span className="rounded-pill bg-amber-tint px-2 py-0.5 text-xs font-semibold text-amber-ink">
+                      <span className={`rounded-pill px-3 py-1 text-sm font-semibold text-ink ${lineItemTotal(item) === 0 ? "bg-hivis" : "bg-hivis-soft"}`}>
                         {lineItemTotal(item) === 0 ? "Not priced" : "Est."}
                       </span>
                     )}
                   </span>
-                  <span className="font-mono text-xs text-ink-secondary">
+                  <span className="text-sm tabular-nums text-ink-2">
                     {item.quantity} {item.unit} @ {formatGBP(displayedUnitRate(item))}
                   </span>
                 </span>
@@ -1085,23 +1085,23 @@ export const QuoteEditor = ({
                   aria-label={`Line item ${index + 1} description`}
                   value={item.description}
                   onChange={(e) => updateItem(index, { description: e.target.value })}
-                  className="flex-1 rounded-control border border-transparent bg-transparent px-2 py-1 text-sm font-medium hover:border-border"
+                  className="flex-1 rounded-control border border-transparent bg-transparent px-2 py-1 text-sm font-medium hover:border-line"
                 />
                 <button
                   type="button"
                   onClick={() => removeItem(index)}
-                  className="inline-flex min-h-11 shrink-0 items-center px-1 text-xs font-medium text-text-muted hover:text-error"
+                  className="inline-flex min-h-11 shrink-0 items-center px-1 text-xs font-medium text-ink-3 hover:text-red"
                 >
                   Remove
                 </button>
               </div>
               {flags.length > 0 && (
-                <details className="rounded-control border border-warning bg-warning/5 px-2 py-1.5">
-                  <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-warning">
+                <details className="rounded-control border border-line-control bg-hivis-soft px-2 py-1.5">
+                  <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-ink">
                     <span aria-hidden>⚠</span>
                     Check before sending ({flags.length})
                   </summary>
-                  <ul className="mt-1.5 flex flex-col gap-1 text-xs text-text-secondary">
+                  <ul className="mt-1.5 flex flex-col gap-1 text-xs text-ink-2">
                     {flags.map((note, fi) => (
                       <li key={fi}>{note}</li>
                     ))}
@@ -1120,7 +1120,7 @@ export const QuoteEditor = ({
                   asks. Voice-drafted lines already carry a category and are
                   untouched. */}
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <label className="flex flex-col gap-1 text-xs font-medium text-text-secondary">
+                <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
                   Kind
                   <select
                     aria-label={`Line item ${index + 1} kind`}
@@ -1130,7 +1130,7 @@ export const QuoteEditor = ({
                         category: e.target.value as LineItem["category"],
                       })
                     }
-                    className="min-h-11 rounded-control border border-border bg-card px-2 py-1 text-sm text-ink"
+                    className="min-h-11 rounded-control border border-line bg-canvas px-2 py-1 text-sm text-ink"
                   >
                     <option value="labour">Labour</option>
                     <option value="materials">Materials</option>
@@ -1191,20 +1191,20 @@ export const QuoteEditor = ({
                   changed it reports what the entered value actually does.
                   Label and helper only — the persisted field, its value and
                   every reader (quote-math, quote-learning) are untouched. */}
-              <p className="text-sm text-ink-secondary">
+              <p className="text-sm text-ink-2">
                 {item.multiplier === 1
                   ? "1.2 = 20% on top of cost"
                   : `${item.multiplier} = ${Math.round((item.multiplier - 1) * 100)}% on top of cost`}
               </p>
-              <div className="flex items-baseline justify-between border-t border-border pt-2 text-sm">
-                <span className="text-text-secondary">Line total</span>
+              <div className="flex items-baseline justify-between border-t border-line pt-2 text-sm">
+                <span className="text-ink-2">Line total</span>
                 <span className="tabular-nums font-medium">
                   {formatGBP(lineItemTotal(item))}
                 </span>
               </div>
               {item.people && item.people.length > 0 && (
-                <div className="flex flex-col gap-2 border-t border-border pt-2">
-                  <span className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+                <div className="flex flex-col gap-2 border-t border-line pt-2">
+                  <span className="text-xs font-medium   text-ink-2">
                     Crew
                   </span>
                   {item.people.map((person, pi) => (
@@ -1235,7 +1235,7 @@ export const QuoteEditor = ({
                 </div>
               )}
               {item.includes_tasks && item.includes_tasks.length > 0 && (
-                <ul className="flex flex-col gap-0.5 text-xs text-text-secondary">
+                <ul className="flex flex-col gap-0.5 text-xs text-ink-2">
                   {item.includes_tasks.map((task, ti) => (
                     <li key={ti}>• {task}</li>
                   ))}
@@ -1255,7 +1255,7 @@ export const QuoteEditor = ({
         })}
         {lineItems.some((item) => item.assumed && lineItemTotal(item) > 0) && (
           /* Said once, under the group, instead of once per row. */
-          <p className="text-sm text-ink-secondary">
+          <p className="text-sm text-ink-2">
             {/* Was "confirm against supplier price", which is only true of
                 materials. Labour lines are marked Est. too now, when the call
                 never captured how long the job takes, and there is no supplier
@@ -1269,7 +1269,7 @@ export const QuoteEditor = ({
              line carrying no figure to check. This one names the consequence
              instead, which is the part a contractor cannot see: the line is on
              the quote, and it is charging nothing. */
-          <p className="text-sm text-ink-secondary">
+          <p className="text-sm text-ink-2">
             Items marked Not priced have no price yet — they&apos;re on the quote at
             £0.00 until you enter one.
           </p>
@@ -1316,9 +1316,9 @@ export const QuoteEditor = ({
         + Add line item
       </Button>
 
-      <div className="flex flex-col gap-1 border-t border-border pt-3 text-sm">
+      <div className="flex flex-col gap-1 border-t border-line pt-3 text-sm">
         <div className="flex justify-between">
-          <span className="text-text-secondary">Subtotal</span>
+          <span className="text-ink-2">Subtotal</span>
           <span className="tabular-nums">{formatGBP(totals.subtotal)}</span>
         </div>
         {/* THE ROW FOLLOWS THE MONEY, not the setting — the same gate /q/[id],
@@ -1331,7 +1331,7 @@ export const QuoteEditor = ({
             unexplained £533.38 between the subtotal and the total. */}
         {totals.vat > 0 && (
           <div className="flex justify-between">
-            <span className="text-text-secondary">VAT (20%)</span>
+            <span className="text-ink-2">VAT (20%)</span>
             <span className="tabular-nums">{formatGBP(totals.vat)}</span>
           </div>
         )}
@@ -1363,17 +1363,17 @@ export const QuoteEditor = ({
           />
           {depositParse.ok ? (
             depositParse.pennies ? (
-              <p className="mt-1.5 text-sm text-ink-secondary">
+              <p className="mt-1.5 text-sm text-ink-2">
                 {formatGBP(depositParse.pennies / 100)} due when they accept,{" "}
                 {formatGBP(totals.total - depositParse.pennies / 100)} on completion.
               </p>
             ) : (
-              <p className="mt-1.5 text-sm text-ink-secondary">
+              <p className="mt-1.5 text-sm text-ink-2">
                 No deposit — the full amount is invoiced on completion.
               </p>
             )
           ) : (
-            <p className="mt-1.5 text-sm text-error">{depositParse.error}</p>
+            <p className="mt-1.5 text-sm text-red">{depositParse.error}</p>
           )}
         </div>
       </div>
@@ -1381,7 +1381,7 @@ export const QuoteEditor = ({
       {willWithdrawAcceptance && (
         <div
           role="status"
-          className="rounded-md border border-amber bg-amber-tint p-3 text-sm text-amber-ink"
+          className="rounded-md border border-line-control bg-hivis-soft p-3 text-sm text-ink"
         >
           <p>{EDIT_AFTER_ACCEPT_WARNING}</p>
           {depositShareNotice && <p className="mt-2">{depositShareNotice}</p>}
@@ -1393,7 +1393,7 @@ export const QuoteEditor = ({
       {willDiverge && !willWithdrawAcceptance && (
         <div
           role="status"
-          className="rounded-md border border-amber bg-amber-tint p-3 text-sm text-amber-ink"
+          className="rounded-md border border-line-control bg-hivis-soft p-3 text-sm text-ink"
         >
           <p>{EDIT_AFTER_SEND_WARNING}</p>
         </div>
@@ -1406,8 +1406,8 @@ export const QuoteEditor = ({
             pending state impossible to miss, not to remove the button. Amber,
             because unsaved work is the contractor's move. */}
         {dirty && unsavedCount > 0 && !isPending && (
-          <p className="flex items-center gap-2 text-sm text-amber-ink">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-pill bg-amber" />
+          <p className="flex items-center gap-2 text-sm text-ink">
+            <span aria-hidden className="h-2 w-2 shrink-0 rounded-pill bg-hivis" />
             {unsavedCount} unsaved {unsavedCount === 1 ? "change" : "changes"}
           </p>
         )}
@@ -1421,24 +1421,24 @@ export const QuoteEditor = ({
                 : "Save changes"}
         </Button>
         {saveError && (
-          <p className="text-sm text-error">{saveError}</p>
+          <p className="text-sm text-red">{saveError}</p>
         )}
       </div>
 
       {/* Contractor flags — compact, collapsible, below the quote. Never on the
           customer document; a prompt to check before sending. */}
       {activeFlags.length > 0 && (
-        <div className="flex flex-col rounded-card border border-warning bg-warning/5">
+        <div className="flex flex-col rounded-card border border-line-control bg-hivis-soft">
           <button
             type="button"
             onClick={() => setFlagsExpanded((v) => !v)}
             aria-expanded={flagsExpanded}
             className="flex min-h-11 items-center justify-between gap-2 px-4 text-left"
           >
-            <span className="text-xs font-medium uppercase tracking-wide text-warning">
+            <span className="text-xs font-medium   text-ink">
               Before you send ({activeFlags.length})
             </span>
-            <span className="text-xs font-medium text-text-muted">
+            <span className="text-xs font-medium text-ink-3">
               {flagsExpanded ? "Hide" : "Show"}
             </span>
           </button>
@@ -1450,7 +1450,7 @@ export const QuoteEditor = ({
                   <button
                     type="button"
                     onClick={() => setDismissedFlags((prev) => [...prev, flag])}
-                    className="shrink-0 text-xs font-medium text-text-muted hover:text-text-primary"
+                    className="shrink-0 text-xs font-medium text-ink-3 hover:text-ink"
                   >
                     Dismiss
                   </button>
@@ -1461,8 +1461,8 @@ export const QuoteEditor = ({
         </div>
       )}
 
-      <Card className="flex flex-col gap-3">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+      <Card id="send-to-customer" className="flex scroll-mt-4 flex-col gap-3">
+        <h3 className="text-xs font-medium   text-ink-2">
           Send to customer
         </h3>
         <div className="flex flex-col gap-1">
@@ -1528,8 +1528,8 @@ export const QuoteEditor = ({
           {renderVoiceHint("address")}
         </div>
 
-        <div className="flex flex-col gap-1 border-t border-border pt-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+        <div className="flex flex-col gap-1 border-t border-line pt-2">
+          <span className="text-xs font-medium   text-ink-2">
             Send by
           </span>
           <Checkbox
@@ -1557,7 +1557,7 @@ export const QuoteEditor = ({
           type="button"
           onClick={() => send()}
           disabled={sent || isSending || Boolean(sendBlockedReason)}
-          className={`self-start ${sent ? "bg-green-tint text-green" : ""}`}
+          className={`w-full ${sent ? "bg-paid-soft text-green" : ""}`}
         >
           {sent && (
             <svg
@@ -1581,11 +1581,11 @@ export const QuoteEditor = ({
           {sendButtonLabel({ sent, isSending, resend: quoteStatus === "sent" })}
         </Button>
         {confirmingFixedSwitch && (
-          <div className="flex flex-col gap-2 rounded-card border border-warning bg-warning/5 p-4">
+          <div className="flex flex-col gap-2 rounded-card border border-line-control bg-hivis-soft p-4">
             <p className="text-sm font-medium">
               Replace the itemised lines with one fixed price?
             </p>
-            <p className="text-xs text-text-secondary">
+            <p className="text-xs text-ink-2">
               {`The ${
                 lineItems.length === 1 ? "line" : `${lineItems.length} lines`
               } totalling ${formatGBP(
@@ -1615,9 +1615,9 @@ export const QuoteEditor = ({
           </div>
         )}
         {confirmingZeroTotal && (
-          <div className="flex flex-col gap-2 rounded-card border border-warning bg-warning/5 p-4">
+          <div className="flex flex-col gap-2 rounded-card border border-line-control bg-hivis-soft p-4">
             <p className="text-sm font-medium">This quote totals £0.00. Send it anyway?</p>
-            <p className="text-xs text-text-secondary">
+            <p className="text-xs text-ink-2">
               That&apos;s fine for a goodwill visit or work under warranty — the customer
               will see a quote for nothing to pay.
             </p>
@@ -1641,13 +1641,13 @@ export const QuoteEditor = ({
           </div>
         )}
         {confirmingNarrative && (
-          <div className="flex flex-col gap-2 rounded-card border border-warning bg-warning/5 p-4">
+          <div className="flex flex-col gap-2 rounded-card border border-line-control bg-hivis-soft p-4">
             <p className="text-sm font-medium">
               This quote gives two different prices. Send it anyway?
             </p>
             {confirmingNarrative.stated != null &&
             confirmingNarrative.subtotal != null ? (
-              <p className="text-xs text-text-secondary">
+              <p className="text-xs text-ink-2">
                 The Scope of work says{" "}
                 <strong>{formatGBP(confirmingNarrative.stated)}</strong>, and the
                 priced lines come to{" "}
@@ -1656,7 +1656,7 @@ export const QuoteEditor = ({
                 figure is the one they&apos;ll be asked to pay.
               </p>
             ) : (
-              <p className="text-xs text-text-secondary">
+              <p className="text-xs text-ink-2">
                 The price recorded for this job doesn&apos;t match the one the
                 quote charges. The customer sees both, and the priced figure is
                 the one they&apos;ll be asked to pay.
@@ -1682,18 +1682,18 @@ export const QuoteEditor = ({
           </div>
         )}
         {confirmingOverCeiling && (
-          <div className="flex flex-col gap-2 rounded-card border border-warning bg-warning/5 p-4">
+          <div className="flex flex-col gap-2 rounded-card border border-line-control bg-hivis-soft p-4">
             <p className="text-sm font-medium">
               This quote is over £10,000. Send it anyway?
             </p>
             {confirmingOverCeiling.total != null ? (
-              <p className="text-xs text-text-secondary">
+              <p className="text-xs text-ink-2">
                 At <strong>{formatGBP(confirmingOverCeiling.total)}</strong>, this
                 job will use the staged payment path — the customer pays in
                 instalments as work progresses, which is how larger jobs are handled.
               </p>
             ) : (
-              <p className="text-xs text-text-secondary">
+              <p className="text-xs text-ink-2">
                 This job will use the staged payment path — the customer pays in
                 instalments as work progresses, which is how larger jobs are handled.
               </p>
@@ -1731,9 +1731,9 @@ export const QuoteEditor = ({
             resolved, not acknowledged — so both buttons here change the quote
             and neither bypasses the guard. */}
         {resolvingMismatch && (
-          <div className="flex flex-col gap-3 rounded-card border border-warning bg-warning/5 p-4">
+          <div className="flex flex-col gap-3 rounded-card border border-line-control bg-hivis-soft p-4">
             <p className="text-sm font-medium">Which price is right?</p>
-            <p className="text-xs text-text-secondary">
+            <p className="text-xs text-ink-2">
               The fixed price on this job is {formatGBP(resolvingMismatch.stated)}, but the
               priced lines come to {formatGBP(resolvingMismatch.priced)}. Pick one before
               sending — the customer sees a single figure either way.
@@ -1775,7 +1775,7 @@ export const QuoteEditor = ({
         )}
 
         {reconciliationError && (
-          <div className="flex flex-col gap-3 rounded-card border border-warning bg-warning/5 p-4">
+          <div className="flex flex-col gap-3 rounded-card border border-line-control bg-hivis-soft p-4">
             <p className="text-sm font-medium">
               This quote needs review before sending
             </p>
@@ -1783,7 +1783,7 @@ export const QuoteEditor = ({
                 that re-adds the prefix it split on — which doubled the first
                 paragraph's heading and put the validator's own key on screen.
                 See splitReconciliationFailures. */}
-            <div className="flex flex-col gap-2 text-xs text-text-secondary">
+            <div className="flex flex-col gap-2 text-xs text-ink-2">
               {splitReconciliationFailures(reconciliationError).map((failure, i) => (
                 <p key={`failure-${i}`}>
                   <span className="font-medium">{failure.label}</span>
@@ -1815,10 +1815,10 @@ export const QuoteEditor = ({
           </div>
         )}
         {!isSending && sendBlockedReason && (
-          <p className="text-xs text-text-muted">{sendBlockedReason}</p>
+          <p className="text-xs text-ink-3">{sendBlockedReason}</p>
         )}
         {sendSlow && isSending && (
-          <p className="text-sm text-warning">
+          <p className="text-sm text-ink">
             This is taking longer than expected — your quote may already have been sent.{" "}
             <a href={`/jobs/${jobId}`} className="underline">
               Check the job page
@@ -1828,9 +1828,30 @@ export const QuoteEditor = ({
         )}
 
         {sendResult && (
-          <p className="text-sm text-error">{sendResult.error}</p>
+          <p className="text-sm text-red">{sendResult.error}</p>
         )}
       </Card>
+
+      {/* The total stays in view while you edit, next to the way to the send
+          step, and unsaved work is stated here too: nothing auto-saves, so it
+          has to be impossible to miss. */}
+      <div className="sticky bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-30 -mx-1 flex items-center justify-between gap-3 rounded-xl bg-ink px-5 py-3 text-white shadow-float">
+        <div className="flex min-w-0 flex-col">
+          <span className="text-sm text-on-green-2">Total</span>
+          <span className="display text-2xl tabular-nums">{formatGBP(totals.total)}</span>
+          {dirty && unsavedCount > 0 && (
+            <span className="text-sm font-semibold text-hivis">
+              Not saved yet
+            </span>
+          )}
+        </div>
+        <a
+          href="#send-to-customer"
+          className="inline-flex h-12 shrink-0 items-center rounded-pill bg-hivis px-5 text-base font-semibold text-ink"
+        >
+          Review and send
+        </a>
+      </div>
     </section>
   );
 };

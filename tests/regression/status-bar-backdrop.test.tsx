@@ -8,7 +8,7 @@
 //
 // The top bars were never the problem. AppHeader and PageHeader both carry
 // pt-[max(…,env(safe-area-inset-top))], bound by top-bar-safe-area.test.tsx.
-// But AppHeader is `border-b bg-ground` — not sticky, not fixed — so once a
+// But AppHeader is `border-b bg-canvas` — not sticky, not fixed — so once a
 // long page scrolls it leaves, and body content passes under the status bar
 // with no backdrop behind it.
 //
@@ -39,7 +39,7 @@ describe("the status-bar strip has an opaque backdrop", () => {
     //
     // --safe-top rather than env(safe-area-inset-top) since 26 Aug 2026. Read
     // directly, env() reports the full notch inside a web view the Capacitor
-    // shell has ALREADY inset, so this painted 62px of opaque bg-ground over
+    // shell has ALREADY inset, so this painted 62px of opaque bg-canvas over
     // the top bars once their own padding correctly collapsed to zero there —
     // taking the company-name home link and the "← Back" link with it.
     expect(backdrop().className).toContain("h-[var(--safe-top)]");
@@ -63,7 +63,7 @@ describe("the status-bar strip has an opaque backdrop", () => {
   });
 
   it("is opaque, or there is nothing behind the content", () => {
-    expect(backdrop().className).toContain("bg-ground");
+    expect(backdrop().className).toContain("bg-canvas");
   });
 
   it("is inert, so it cannot swallow taps in the top strip of every screen", () => {

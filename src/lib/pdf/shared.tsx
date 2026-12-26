@@ -1,4 +1,5 @@
-import { Image, Link, StyleSheet, Text, View } from "@react-pdf/renderer";
+import path from "node:path";
+import { Font, Image, Link, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { extractInitials } from "@/lib/extract-initials";
 import { brandColorReadableAsText, getContrastingTextColor } from "@/lib/color-contrast";
 
@@ -12,17 +13,38 @@ import { brandColorReadableAsText, getContrastingTextColor } from "@/lib/color-c
   tokens named beside them, and tests/regression/the-documents-use-the-app's-
   palette.test.ts reads globals.css and fails if either side drifts.
 */
+// The documents use the app's two faces, as local files (the renderer cannot
+// reach next/font). Archivo ExtraBold is the display face for the total and the
+// document title; Hanken Grotesk carries everything else. Read from the source
+// tree by a literal path so the server bundle traces them.
+const FONT_DIR = path.join(process.cwd(), "src", "lib", "pdf", "fonts");
+// The italic slot is the upright face: there is no italic cut shipped, and a
+// missing one makes the renderer throw rather than fall back.
+const ITALIC_SLOT = "italic" as const;
+const REGULAR = path.join(FONT_DIR, "HankenGrotesk-Regular.ttf");
+Font.register({
+  family: "Hanken",
+  fonts: [
+    { src: REGULAR },
+    { src: REGULAR, fontStyle: ITALIC_SLOT },
+  ],
+});
+Font.register({ family: "Hanken-Semi", src: path.join(FONT_DIR, "HankenGrotesk-SemiBold.ttf") });
+Font.register({ family: "Hanken-Bold", src: path.join(FONT_DIR, "HankenGrotesk-Bold.ttf") });
+Font.register({ family: "Archivo-Display", src: path.join(FONT_DIR, "Archivo-ExtraBold.ttf") });
+// No hyphenation: a word is never broken across lines in a quote.
+Font.registerHyphenationCallback((word) => [word]);
+
 export const colors = {
-  ink: "#1a2b23", // --ink
-  subtle: "#4b5851", // --ink-secondary — 7.46:1 on paper
-  border: "#d6d3ca", // --line-strong, the heavier of the two: a hairline that
-  // survives a laser printer and a phone screenshot
-  panel: "#f7f6f2", // --ground
+  ink: "#0b0f0d", // --ink
+  subtle: "#46504b", // --ink-2
+  border: "#dce2de", // --line
+  panel: "#f1f4f2", // --surface
   green: "#004225", // --green, for the letterhead rule and the totals rule
 };
 
 export const sharedStyles = StyleSheet.create({
-  page: { padding: 40, paddingBottom: 72, fontSize: 13, fontFamily: "Helvetica", color: colors.ink },
+  page: { padding: 40, paddingBottom: 72, fontSize: 13, fontFamily: "Hanken", color: colors.ink },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -32,9 +54,9 @@ export const sharedStyles = StyleSheet.create({
   // Fixed ~40pt height with auto width keeps the logo's aspect ratio for both
   // square and wide marks; objectFit "contain" guards against any overflow.
   logo: { height: 40, marginBottom: 6, objectFit: "contain" },
-  companyName: { fontSize: 20, fontFamily: "Helvetica-Bold" },
+  companyName: { fontSize: 20, fontFamily: "Archivo-Display" },
   companyMeta: { fontSize: 12, color: colors.subtle, marginTop: 2 },
-  docTitle: { fontSize: 22, fontFamily: "Helvetica-Bold", textAlign: "right", letterSpacing: 0.5 },
+  docTitle: { fontSize: 24, fontFamily: "Archivo-Display", textAlign: "right" },
   docMeta: { fontSize: 12, color: colors.subtle, textAlign: "right", marginTop: 2 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: 16 },
   // A 3pt brand-coloured rule under the header — a stronger, more
@@ -45,13 +67,13 @@ export const sharedStyles = StyleSheet.create({
   partyBlock: { flex: 1, marginRight: 16 },
   partyLabel: {
     fontSize: 12,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Hanken-Bold",
     color: colors.subtle,
     textTransform: "uppercase",
     letterSpacing: 0.75,
     marginBottom: 3,
   },
-  partyName: { fontSize: 13.5, fontFamily: "Helvetica-Bold", marginBottom: 1 },
+  partyName: { fontSize: 13.5, fontFamily: "Hanken-Bold", marginBottom: 1 },
   partyLine: { fontSize: 12, color: colors.subtle, lineHeight: 1.4 },
   metaRow: {
     flexDirection: "row",
@@ -67,7 +89,7 @@ export const sharedStyles = StyleSheet.create({
   metaItem: { flex: 1, minWidth: 0, paddingRight: 8 },
   metaLabel: {
     fontSize: 12,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Hanken-Bold",
     color: colors.subtle,
     textTransform: "uppercase",
     letterSpacing: 0.5,
@@ -76,7 +98,7 @@ export const sharedStyles = StyleSheet.create({
   metaValue: { fontSize: 12.5 },
   sectionTitle: {
     fontSize: 13,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Hanken-Bold",
     color: colors.ink,
     textTransform: "uppercase",
     letterSpacing: 1,
@@ -215,7 +237,7 @@ export const PdfHeader = ({
             <Text
               style={{
                 fontSize: 16,
-                fontFamily: "Helvetica-Bold",
+                fontFamily: "Hanken-Bold",
                 color: textColor,
               }}
             >

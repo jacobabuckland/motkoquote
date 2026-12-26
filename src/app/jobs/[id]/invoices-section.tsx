@@ -68,7 +68,7 @@ export const InvoicesSection = ({
 
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+      <h2 className="text-xs font-medium   text-ink-2">
         Invoices
       </h2>
       <ul className="flex flex-col gap-3">
@@ -78,13 +78,13 @@ export const InvoicesSection = ({
           return (
             <li
               key={invoice.id}
-              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border pb-3 last:border-b-0 last:pb-0"
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 last:border-b-0 last:pb-0"
             >
               <div className="flex flex-col gap-1">
                 <span className="text-sm font-medium">
                   {TYPE_LABEL[invoice.invoice_type] ?? "Invoice"} · {formatGBP(invoice.amount)}
                 </span>
-                <span className="text-xs text-text-secondary">{state}</span>
+                <span className="text-xs text-ink-2">{state}</span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 {/* The same URL the customer holds. `external` because it is

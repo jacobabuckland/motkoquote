@@ -19,7 +19,7 @@ export const ReferralSection = ({ referralCode, appUrl }: Props) => {
   return (
     <section>
       <h2 className="mb-1 text-lg font-semibold">Refer a trade</h2>
-      <p className="mb-3 text-sm text-text-secondary">
+      <p className="mb-3 text-sm text-ink-2">
         Share your code with another trade. You get 3 free jobs as soon as they
         send their first quote with Motko (rising to 5 at 5 activated
         referrals).
@@ -29,15 +29,15 @@ export const ReferralSection = ({ referralCode, appUrl }: Props) => {
           <>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-text-secondary">Your code</p>
-                <p className="font-mono text-lg font-semibold tracking-wider">
+                <p className="text-xs font-medium text-ink-2">Your code</p>
+                <p className="font-mono text-lg font-semibold ">
                   {referralCode}
                 </p>
               </div>
               <CopyLinkButton url={referralCode} label="Copy code" copiedMessage="Code copied." />
             </div>
-            <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-              <p className="truncate text-sm text-text-secondary">{shareLink}</p>
+            <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
+              <p className="truncate text-sm text-ink-2">{shareLink}</p>
               {/* Share sheet first, copy beside it. Two frozen contracts meet on
                   this row and BOTH have to be satisfied: tests/acceptance/351
                   requires "Copy link", tests/acceptance/356 requires "Share
@@ -56,7 +56,7 @@ export const ReferralSection = ({ referralCode, appUrl }: Props) => {
             </div>
           </>
         ) : (
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             Your referral code will appear here once your business setup is
             complete.
           </p>

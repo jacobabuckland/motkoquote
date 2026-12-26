@@ -12,6 +12,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { transcribeAudioForm } from "@/lib/voice/transcribe";
 import { createAnthropicClient } from "@/lib/pa/anthropic-client";
 import { realActions } from "@/lib/pa/real-actions";
 import {
@@ -132,4 +133,36 @@ export const reloadChat = async (
   const ctx = await resolveContext();
   if (!ctx) return { ok: false, error: NOT_SIGNED_IN };
   return { ok: true, messages: await loadThread(ctx, parsed.data.threadId) };
+};
+
+// Dictation for the assistant's composer. Signed-in contractor only, and the same
+// size limit as talk-first capture, but NOT behind the voice_v2 flag: speaking a
+// message to the assistant is not the v2 intake. The text goes back to the
+// composer for the trade to check. Nothing here sends it.
+export const transcribeChatAudio = async (
+  formData: FormData,
+): Promise<{ ok: true; text: string } | { ok: false; error: string }> => {
+  const db = await createClient();
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+  if (!user) return { ok: false, error: NOT_SIGNED_IN };
+  const { data: contractor } = await db
+    .from("contractors")
+    .select("id")
+    .eq("owner_user_id", user.id)
+    .maybeSingle();
+  if (!contractor) return { ok: false, error: NOT_SIGNED_IN };
+  try {
+    const { text } = await transcribeAudioForm(formData, "chat.webm");
+    return { ok: true, text };
+  } catch (error) {
+    const known = error instanceof Error && /too long/i.test(error.message);
+    return {
+      ok: false,
+      error: known
+        ? "That recording is too long. Keep it under two and a half minutes."
+        : "I couldn't write that down. Nothing has been sent. Try again, or type it.",
+    };
+  }
 };

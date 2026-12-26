@@ -27,49 +27,38 @@ export const JobActionBar = ({ primaryLabel, targetId, primaryHref, telHref, cus
     el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
   };
 
+  const primaryClass =
+    "flex h-14 flex-1 items-center justify-center rounded-pill bg-green px-4 text-center text-base leading-tight font-semibold text-white transition-colors duration-150 active:bg-green-press";
   return (
     <>
       <div aria-hidden="true" className="h-[calc(5.5rem+env(safe-area-inset-bottom))]" />
       <div
         role="toolbar"
         aria-label="Job actions"
-        className="floating-rise fixed inset-x-0 z-40 mx-auto flex w-[min(calc(100%-2.5rem),26rem)] items-center gap-1.5 rounded-2xl bg-ink p-1.5 shadow-elevated bottom-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)]"
       >
-        <Link
-          href="/jobs"
-          onClick={() => tap()}
-          className="flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-medium text-ground active:bg-ground/10"
-        >
-          Jobs
-        </Link>
-        {telHref && (
-          <a
-            href={telHref}
-            onClick={() => tap()}
-            aria-label={`Call ${customerFirstName}`}
-            className="flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-medium text-ground active:bg-ground/10"
-          >
-            Call
-          </a>
-        )}
-        {primaryLabel && primaryHref && (
-          <Link
-            href={primaryHref}
-            onClick={() => press()}
-            className="ml-auto flex min-h-[3.25rem] flex-1 items-center justify-center rounded-xl bg-green px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.98]"
-          >
-            {primaryLabel}
-          </Link>
-        )}
-        {primaryLabel && !primaryHref && (
-          <button
-            type="button"
-            onClick={goToActions}
-            className="ml-auto flex min-h-[3.25rem] flex-1 items-center justify-center rounded-xl bg-green px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.98]"
-          >
-            {primaryLabel}
-          </button>
-        )}
+        <div className="mx-auto flex w-full max-w-xl items-center gap-2 px-5 py-3">
+          {telHref && (
+            <a
+              href={telHref}
+              onClick={() => tap()}
+              aria-label={`Call ${customerFirstName}`}
+              className="flex h-12 items-center justify-center rounded-pill bg-surface px-5 text-base font-semibold text-ink active:bg-surface-press"
+            >
+              Call
+            </a>
+          )}
+          {primaryLabel && primaryHref && (
+            <Link href={primaryHref} onClick={() => press()} className={primaryClass}>
+              {primaryLabel}
+            </Link>
+          )}
+          {primaryLabel && !primaryHref && (
+            <button type="button" onClick={goToActions} className={primaryClass}>
+              {primaryLabel}
+            </button>
+          )}
+        </div>
       </div>
     </>
   );

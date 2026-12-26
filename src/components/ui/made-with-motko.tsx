@@ -4,13 +4,13 @@ export const MADE_WITH_MOTKO_URL =
   "https://motko.app?utm_source=document&utm_medium=footer&utm_campaign=viral";
 
 export const MadeWithMotko = () => (
-  <p className="mt-6 text-center text-xs text-text-muted">
+  <p className="mt-6 text-center text-xs text-ink-3">
     made with{" "}
     <a
       href={MADE_WITH_MOTKO_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="underline underline-offset-2 hover:text-text-secondary"
+      className="underline underline-offset-2 hover:text-ink-2"
     >
       motko
     </a>

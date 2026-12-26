@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { SwipeToReveal } from "@/components/ui/swipe-to-reveal";
 import { useToast } from "@/components/ui/toast";
 import { deleteDraftJob } from "./actions";
@@ -63,7 +64,19 @@ export const DraftRow = ({
         </button>
       }
     >
-      {children}
+      <div className="flex items-center gap-1 bg-canvas">
+        <div className="min-w-0 flex-1">{children}</div>
+        {/* The same delete, without the swipe: a gesture is never the only way. */}
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={onDelete}
+          aria-label={`Delete the draft for ${label}`}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 active:bg-surface-press"
+        >
+          <Trash2 aria-hidden className="h-5 w-5" strokeWidth={2} />
+        </button>
+      </div>
     </SwipeToReveal>
   );
 };

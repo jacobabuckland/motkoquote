@@ -35,10 +35,10 @@ export default function NewJobError({
       <main className="flex flex-1 flex-col items-center justify-center gap-6 p-6">
         <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
           <h1 className="text-2xl font-semibold">Something went wrong</h1>
-          <p className="text-sm text-text-secondary">
+          <p className="text-sm text-ink-2">
             The voice screen hit an error before it could start.
           </p>
-          <Card className="w-full break-words text-left text-xs text-error">
+          <Card className="w-full break-words text-left text-xs text-red">
             {error.message || "Unknown error"}
             {error.digest ? `\n(digest: ${error.digest})` : ""}
           </Card>

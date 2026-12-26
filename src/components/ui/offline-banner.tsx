@@ -56,7 +56,7 @@ export const OfflineBanner = () => {
       // persistent "you are offline" behind a message that disappears in three
       // seconds. The banner outranks it: it explains why the action the toast
       // is reporting on may not have worked.
-      className="sticky top-0 z-[60] bg-warning-bg px-4 py-2 text-center text-sm font-medium text-warning"
+      className="sticky top-0 z-[60] bg-hivis-soft px-4 py-2 text-center text-sm font-medium text-ink"
       style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}
     >
       No signal — we&apos;ll be ready when you are.

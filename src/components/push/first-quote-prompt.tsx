@@ -140,9 +140,9 @@ export const FirstQuotePrompt = (): React.ReactElement | null => {
   // Denied state: show honest copy and Settings button
   if (permissionState === "denied") {
     return (
-      <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4 mx-4 mt-4">
+      <div className="flex flex-col gap-2 rounded-card border border-line bg-canvas p-4 mx-4 mt-4">
         <h2 className="text-base font-semibold">Notifications are blocked</h2>
-        <p className="text-sm text-text-secondary">
+        <p className="text-sm text-ink-2">
           You&apos;ve previously declined notifications. To receive alerts when customers
           accept, sign, or pay, you&apos;ll need to enable them in iOS Settings.
         </p>
@@ -166,9 +166,9 @@ export const FirstQuotePrompt = (): React.ReactElement | null => {
 
   // Prompt state: show the soft ask
   return (
-    <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4 mx-4 mt-4">
+    <div className="flex flex-col gap-2 rounded-card border border-line bg-canvas p-4 mx-4 mt-4">
       <h2 className="text-base font-semibold">Want to know the moment they accept?</h2>
-      <p className="text-sm text-text-secondary">
+      <p className="text-sm text-ink-2">
         We&apos;ll send a notification to this phone when your customer accepts or
         declines, signs the contract, or pays — so you hear about it without
         checking. You can change this any time in Settings.
