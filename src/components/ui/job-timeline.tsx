@@ -9,8 +9,8 @@ import { formatDate } from "@/lib/format";
   a label, and the one fact that matters on the right — the date it happened,
   or, on the step still open, what it is waiting for.
 
-  THE CURRENT STEP IS AMBER AND THE COMPLETED ONES ARE GREEN. That is the
-  product's colour rule and not a local choice: green is done, amber is your
+  THE CURRENT STEP IS HI-VIS AND THE COMPLETED ONES ARE GREEN. That is the
+  product's colour rule and not a local choice: green is done, hi-vis is your
   move. The old stepper painted the current step in a pale green that read as
   "complete-ish", which is precisely the question a contractor opens this
   screen to answer.

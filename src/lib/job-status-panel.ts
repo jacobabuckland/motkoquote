@@ -25,8 +25,8 @@ export type StatusPanel = {
 
 /**
  * Tone follows WHOSE MOVE IT IS, which is the product's colour rule and not a
- * per-screen choice: amber means the contractor owes an action and nothing
- * else in the product is amber. A job waiting on a customer is deliberately
+ * per-screen choice: the "amber" tone (drawn hi-vis) means the contractor owes an action and nothing
+ * else in the product is hi-vis. A job waiting on a customer is deliberately
  * quiet — the contractor is scanning for what they have to do, and a screen
  * that shouts about things they cannot act on teaches them to ignore it.
  */

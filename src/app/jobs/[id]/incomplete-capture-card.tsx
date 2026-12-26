@@ -65,8 +65,7 @@ const quoteStillFreeToChange = (situation: Situation | null): boolean =>
  *    card — but when both hold they are one event, and the cap is a subordinate
  *    line inside the gaps card rather than a second alarm beside it.
  *
- * Amber is right and stays: the contractor owes an action (docs/design-system.md
- * — "amber means your move"). The ink is not: the old card read `text-ink`,
+ * Hi-vis marks a card that needs the contractor (docs/design-system.md). The ink is not: the old card read `text-ink`,
  * which is `--amber` at 4.18:1 on `--amber-tint` and fails AA for body text.
  * Headings here use `--amber-ink` (5.91:1), per the same file.
  */

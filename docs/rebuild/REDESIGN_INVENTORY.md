@@ -43,3 +43,13 @@ Today: owed, overdue, paid in 30 days, unpaid list. Added: ledger, payouts and s
 ## /settings
 
 Subscription, Stripe Connect, payout details, billing, referral, support: each becomes a focused section behind a grouped list. Anchors `#subscription` and `#billing` keep working.
+
+## As built (corrections to the plan above)
+
+- Jobs filters are `needs-you`, `with-customer`, `signed`, `done`, `archived`, `all`. Old `completed`/`paid` map to Done; `active` maps to Needs you. A job can appear in both With customer and Signed (a sent invoice is both).
+- The Billed/Collected band on Jobs is gone. Money position, "Ask about your money" (`/ledger/query`) and Payouts (`/settings#payout-details`) live on `/money`. There is no fee-statements page, so no link to one.
+- Money "Chase the payment" opens the job page's actions (`/jobs/[id]#job-actions`); the reminder itself is still sent from there.
+- Archive and Restore are on the job page under "More options". Drafts can be deleted from a visible trash button as well as by swiping.
+- Sign out and "Your business, rates and contracts" (`/setup`) are in `/settings`.
+- `/chat` and `/motko` redirect to `/dashboard`, keeping the query string.
+- Not done: Setup is still sectioned, not one question per step with progress.
