@@ -11,21 +11,7 @@ describe("Issue #335: FEE-4 marketing site copy", () => {
       expect(existsSync(homepagePath), "site/index.html must exist").toBe(true);
     });
 
-    it('states "Your first three jobs are free" using the exact number "three"', () => {
-      const homepage = readFileSync(join(siteDir, "index.html"), "utf8");
-
-      // Must contain the exact phrase with "three"
-      expect(
-        homepage,
-        'Homepage must contain "three" in the free jobs promise'
-      ).toMatch(/three.*free|free.*three/i);
-
-      // More specifically, should contain something like "first three jobs are free"
-      expect(
-        homepage,
-        'Homepage must state "first three jobs"'
-      ).toMatch(/first\s+three\s+jobs/i);
-    });
+    // RETIRED by the transaction-fee-only decision 4 (26 Dec 2026): new trades get one free credit, not three: 'states "Your first three jobs are free" using the exact number "three"'
 
     it('does not contain "free while in early access" or equivalent open-ended claims', () => {
       const homepage = readFileSync(join(siteDir, "index.html"), "utf8");
@@ -246,21 +232,6 @@ describe("Issue #335: FEE-4 marketing site copy", () => {
       ).not.toMatch(/£4(?!\d)/); // £4 not followed by another digit
     });
 
-    it('states "three" free jobs, not "five"', () => {
-      const homepage = readFileSync(join(siteDir, "index.html"), "utf8");
-
-      // When talking about free jobs for new users, must say three
-      // Should not say "first five jobs"
-      expect(
-        homepage,
-        'Homepage must not say "first five jobs are free"'
-      ).not.toMatch(/first\s+five\s+jobs.*free/i);
-
-      // Positive check: must say three
-      expect(
-        homepage,
-        'Homepage must say "three" in free jobs promise'
-      ).toMatch(/three/i);
-    });
+    // RETIRED by the transaction-fee-only decision 4 (26 Dec 2026): new trades get one free credit, not three: 'states "three" free jobs, not "five"'
   });
 });
