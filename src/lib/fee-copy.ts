@@ -19,7 +19,7 @@
 // correspondence before the next submission.
 
 import { formatGBP } from "@/lib/format";
-import { motkoFeePennies, waiverSplit } from "@/lib/motko-fee";
+import { motkoFeePennies } from "@/lib/motko-fee";
 
 // The single line of fee / free-jobs copy shown in the mark-as-paid sheet.
 // Forward-looking: this sheet is the trade marking an OFF-RAILS payment (cash,
@@ -35,27 +35,20 @@ import { motkoFeePennies, waiverSplit } from "@/lib/motko-fee";
 // VAT-inclusive quote total would overstate the fee by a fifth for a
 // VAT-registered trade — the same defect, one layer up.
 //
-// FEE-9: a credit does not waive the WHOLE fee. `planPaidJobSettlement` caps
-// the waiver at the base band, so "no fee" is wrong by £21 on a £9,000 job —
-// the same class of false promise as the retired bands, one branch over. The
-// line states what is left to pay, and says "no service fee" only when nothing
-// in fact is.
 export const markPaidFeeLine = (input: {
   freeJobsRemaining: number;
   netSubtotalPounds: number;
 }): string => {
   const fee = motkoFeePennies(Math.round(input.netSubtotalPounds * 100), 0);
 
+  // A free credit is NOT used by a payment recorded this way (decision 5,
+  // 26 Dec 2026): only a Pay by Bank payment uses one. So this sheet never says
+  // "this is one of your free jobs"; it says what is true of this payment and
+  // that the credit is kept.
   if (input.freeJobsRemaining > 0) {
-    // Same function settlement calls, so the sentence cannot describe a
-    // different rule from the one that charges. Unbounded since FEE-11, so the
-    // remainder branch is unreachable today and stays for the day a ceiling
-    // returns — at which point both change together, by construction.
-    const { waivedPennies, payablePennies } = waiverSplit(fee);
-    if (payablePennies === 0) return "This is one of your free jobs — no service fee.";
     return (
-      `This is one of your free jobs. It covers ${formatGBP(waivedPennies / 100)} ` +
-      `of the ${formatGBP(fee / 100)} service fee, so ${formatGBP(payablePennies / 100)} applies.`
+      "No service fee on a payment recorded this way, and it does not use your free credit. " +
+      "Your credit covers the fee on a Pay by Bank payment."
     );
   }
 
@@ -99,12 +92,13 @@ export const projectedFeeLine = (input: {
 }): string => {
   const fee = motkoFeePennies(Math.round(input.netSubtotalPounds * 100), 0);
 
+  // Said once, plainly: the credit covers the first Pay by Bank payment, and
+  // nothing else uses it. Not "this job is free": a credit covers one payment,
+  // not a whole job.
   if (input.freeJobsRemaining > 0) {
-    const { waivedPennies, payablePennies } = waiverSplit(fee);
-    if (payablePennies === 0) return "This is one of your free jobs — no service fee when paid.";
     return (
-      `This is one of your free jobs. It covers ${formatGBP(waivedPennies / 100)} ` +
-      `of the ${formatGBP(fee / 100)} service fee, so ${formatGBP(payablePennies / 100)} applies when paid.`
+      "Your free credit covers it: no service fee on the first payment if they pay through motko. " +
+      "Paid another way, there is no fee."
     );
   }
 

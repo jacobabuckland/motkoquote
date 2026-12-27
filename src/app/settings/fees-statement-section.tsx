@@ -108,8 +108,8 @@ export const FeesStatementSection = async ({ contractorId }: Props) => {
         0.2% of the next £5,000 and 0.15% above £10,000, with a £2.00 minimum
         and no maximum". Every clause of that contradicts what the code
         charges. FEE_SCHEDULE_SENTENCE, derived from motkoFeePennies, says one
-        rate on the whole job, NO minimum, and never more than the cap —
-        banding, the minimum and the absent maximum are all false.
+        rate on the whole job, NO minimum and NO maximum —
+        banding and the minimum were false (the maximum is now genuinely absent).
 
         This is the FEE-9 defect (a published price the code does not charge)
         living on past its fix. /terms was moved onto the derived constant so it

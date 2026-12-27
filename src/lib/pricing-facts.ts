@@ -26,8 +26,16 @@
 import {
   FEE_FIXED_TENTHS,
   FEE_RATE_BPS,
+  FREE_JOB_ALLOWANCE,
+  MAX_BANKED_FREE_JOBS,
   motkoFeePennies,
 } from "@/lib/motko-fee";
+
+import {
+  REFERRAL_CREDIT_EVERY,
+  REFERRAL_REWARD_EARLY_FREE_JOBS,
+  REFERRAL_REWARD_ESTABLISHED_FREE_JOBS,
+} from "@/lib/referral-reward";
 
 /** Basis points as a percentage string: 30 → "0.3%". */
 export const bpsToPercent = (bps: number): string => `${bps / 100}%`;
@@ -171,9 +179,34 @@ export const FEE_FIXED_EXACT = `${FEE_FIXED_TENTHS / 10}p`;
  * Every figure is derived. Nothing here is typed twice.
  */
 export const FEE_SCHEDULE_SENTENCE =
-  `The Motko transaction fee is ${FEE_RATE} of the payment, excluding VAT, plus ` +
-  `${FEE_FIXED_EXACT}, rounded to the nearest penny. There is no maximum fee ` +
-  `and no minimum, and no banding: one rate applies to every payment.`;
+  `When a customer pays you through Motko by Pay by Bank, we take a transaction ` +
+  `fee of ${FEE_RATE} of the payment, excluding VAT, plus ${FEE_FIXED_EXACT}, ` +
+  `rounded to the nearest penny. There is no maximum fee. There is no minimum ` +
+  `and no banding: one rate applies to every payment.`;
+
+/**
+ * The referral reward as the terms, Settings and the join page state it.
+ * Derived from the same constants `planReferralReward` grants from.
+ */
+export const REFERRAL_REWARD_SENTENCE =
+  `Referring another tradesperson earns you free credits when they send their ` +
+  `first quote with Motko: ${REFERRAL_REWARD_EARLY_FREE_JOBS} for each of your ` +
+  `first ${REFERRAL_CREDIT_EVERY - 1} referrals and ${REFERRAL_REWARD_ESTABLISHED_FREE_JOBS} ` +
+  `for each after that. Each credit covers the Motko fee on one Pay by Bank ` +
+  `payment. Credits do not expire, and you can hold up to ${MAX_BANKED_FREE_JOBS} ` +
+  `at a time; a reward that would take you above that is reduced to the room ` +
+  `you have left.`;
+
+/**
+ * What a free credit is, as the terms state it. Derived from the allowance, so
+ * the sentence cannot say "first payment" while the grant is two.
+ */
+export const FREE_CREDIT_SENTENCE =
+  (FREE_JOB_ALLOWANCE === 1
+    ? "Your first Pay by Bank payment has no Motko fee. "
+    : `Your first ${FREE_JOB_ALLOWANCE} Pay by Bank payments have no Motko fee. `) +
+  "A credit covers one payment, not a whole job. Payments you take in cash or " +
+  "by ordinary bank transfer have no fee and do not use a credit.";
 
 /**
  * There is no subscription. Stated once, here, so the terms and any other

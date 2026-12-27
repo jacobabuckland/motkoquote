@@ -5,9 +5,9 @@ import { motkoFeePennies } from "@/lib/motko-fee";
 import { formatGBP } from "@/lib/format";
 
 describe("markPaidFeeLine", () => {
-  it("shows the free-job line while allowance remains", () => {
+  it("says a payment recorded this way does not use the free credit", () => {
     expect(markPaidFeeLine({ freeJobsRemaining: 1, netSubtotalPounds: 500 })).toBe(
-      "This is one of your free jobs — no service fee.",
+      "No service fee on a payment recorded this way, and it does not use your free credit. Your credit covers the fee on a Pay by Bank payment.",
     );
   });
 
@@ -286,9 +286,9 @@ describe("projectedFeeLine — forward-looking fee on sent quotes and unpaid inv
     expect(line).not.toContain("applies");
   });
 
-  it("shows the free-job line while allowance remains", () => {
+  it("says the credit covers the first payment, not the whole job", () => {
     expect(projectedFeeLine({ freeJobsRemaining: 1, netSubtotalPounds: 500 })).toBe(
-      "This is one of your free jobs — no service fee when paid.",
+      "Your free credit covers it: no service fee on the first payment if they pay through motko. Paid another way, there is no fee.",
     );
   });
 

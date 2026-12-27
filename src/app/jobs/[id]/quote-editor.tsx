@@ -34,6 +34,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FeePreview } from "@/components/fee-preview";
 import { Checkbox } from "@/components/ui/checkbox";
 import * as haptics from "@/lib/haptics";
 import { actionableMessage, authoredMessage, supportDigest } from "@/lib/actionable-error";
@@ -102,6 +103,8 @@ type Props = {
   sentTotal?: number | null;
   contractorFlags?: string[];
   vatRegistered: boolean;
+  /** The trade's free credits, for the fee estimate shown before sending. */
+  freeJobsRemaining?: number;
   /**
    * The deposit already agreed on this quote, in pennies (migration 81).
    * Null where none was agreed; 0 where one was agreed at nothing.
@@ -157,6 +160,7 @@ export const QuoteEditor = ({
   sentTotal = null,
   contractorFlags = [],
   vatRegistered,
+  freeJobsRemaining,
   initialDepositPennies = null,
   recordedQuote = null,
   draftExpected = false,
@@ -1580,6 +1584,12 @@ export const QuoteEditor = ({
           )}
           {sendButtonLabel({ sent, isSending, resend: quoteStatus === "sent" })}
         </Button>
+        <FeePreview
+          grossPennies={Math.round(totals.total * 100)}
+          netPennies={Math.round(totals.subtotal * 100)}
+          depositPennies={depositParse.ok ? depositParse.pennies : null}
+          freeCredits={freeJobsRemaining ?? 0}
+        />
         {confirmingFixedSwitch && (
           <div className="flex flex-col gap-2 rounded-card border border-line-control bg-hivis-soft p-4">
             <p className="text-sm font-medium">

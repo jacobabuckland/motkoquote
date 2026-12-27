@@ -7498,3 +7498,10 @@ Known gap: two intents for the same job created before either settles both see b
 Ticket: n/a (Jacob's brief, 26 Dec 2026)
 Reversible: yes (code); migration 90 is additive but the dropped job-level index is recreated by hand
 Precedent: yes
+
+## 2026-12-27 — PR 3: how the new pricing is worded, and what is left on "free jobs"
+Decision: Terms, Settings, the site and the pricing facts say "free credit" and state one credit covering one Pay by Bank payment; the sentences are derived from the constants (`FEE_SCHEDULE_SENTENCE`, `FREE_CREDIT_SENTENCE`, `REFERRAL_REWARD_SENTENCE`) and held by a test. The in-app counters and the referral lines still say "free jobs" because frozen acceptance tests (334, 351, 467, 587, 630) pin that wording and it is not a pricing claim; a later pass can rename them with those tests. The mark-as-paid line now says a payment recorded as cash or transfer does not use the credit (decision 5). The fee estimate (trade only) is shown on the quote editor and the invoice form from `previewFees`, which calls `motkoFeePennies`.
+Rationale: decision 5 made the old "this is one of your free jobs" on cash false; renaming everything would have retired five frozen files for no pricing gain.
+Ticket: n/a (Jacob's brief, 26 Dec 2026)
+Reversible: yes
+Precedent: no
