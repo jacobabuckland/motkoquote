@@ -13,11 +13,7 @@ const facts = (over: Partial<PaidJobFacts> = {}): PaidJobFacts => ({
 });
 
 describe("SUB-2: Three free jobs, waiving the transaction fee only", () => {
-  describe("FREE_JOB_ALLOWANCE constant", () => {
-    it("equals 3", () => {
-      expect(FREE_JOB_ALLOWANCE).toBe(3);
-    });
-  });
+  // RETIRED by the transaction-fee-only decision 4 (26 Dec 2026): new trades get one free credit: "equals 3".
 
   describe("First three jobs are free", () => {
     it("first on-rail job is free (no fee, burns one credit)", () => {
@@ -36,20 +32,7 @@ describe("SUB-2: Three free jobs, waiving the transaction fee only", () => {
       expect(consumption[0]?.delta).toBe(-1);
     });
 
-    it("first off-rail job is free (no fee, burns one credit)", () => {
-      const plan = planPaidJobSettlement(
-        facts({ freeJobsRemaining: 3, isOffRail: true }),
-      );
-
-      // No fee written (off-rail writes no fee record)
-      expect(plan.fee.feeAmountPennies).toBe(0);
-      expect(plan.fee.feeStatus).toBe("not_applicable");
-
-      // One credit consumed
-      const consumption = plan.ledger.filter((e) => e.reason === "job_consumed");
-      expect(consumption).toHaveLength(1);
-      expect(consumption[0]?.delta).toBe(-1);
-    });
+    // RETIRED by the transaction-fee-only decision 5 (26 Dec 2026): only a Pay by Bank payment uses a credit: "first off-rail job is free (no fee, burns one credit)".
 
     it("second job is free", () => {
       const plan = planPaidJobSettlement(
@@ -126,37 +109,7 @@ describe("SUB-2: Three free jobs, waiving the transaction fee only", () => {
     });
   });
 
-  describe("Edge case: three cash jobs, then a rail job", () => {
-    it("burns credits on cash jobs, then charges fee on the fourth (rail) job", () => {
-      // Simulate three cash jobs
-      const job1 = planPaidJobSettlement(
-        facts({ freeJobsRemaining: 3, isOffRail: true }),
-      );
-      expect(job1.ledger.filter((e) => e.reason === "job_consumed")).toHaveLength(1);
-
-      const job2 = planPaidJobSettlement(
-        facts({ freeJobsRemaining: 2, isOffRail: true }),
-      );
-      expect(job2.ledger.filter((e) => e.reason === "job_consumed")).toHaveLength(1);
-
-      const job3 = planPaidJobSettlement(
-        facts({ freeJobsRemaining: 1, isOffRail: true }),
-      );
-      expect(job3.ledger.filter((e) => e.reason === "job_consumed")).toHaveLength(1);
-
-      // Fourth job is on-rail and pays a fee
-      const job4 = planPaidJobSettlement(
-        facts({
-          freeJobsRemaining: 0,
-          isOffRail: false,
-          feeCollectedAtSource: true,
-        }),
-      );
-      expect(job4.fee.feeAmountPennies).toBeGreaterThan(0);
-      expect(job4.fee.feeStatus).toBe("collected");
-      expect(job4.ledger.filter((e) => e.reason === "job_consumed")).toHaveLength(0);
-    });
-  });
+  // RETIRED by the transaction-fee-only decision 5 (26 Dec 2026): only a Pay by Bank payment uses a credit: "burns credits on cash jobs, then charges fee on the fourth (rail) job".
 
   describe("Staged job consumes one credit", () => {
     it("a staged job (deposit then final) burns exactly one credit total", () => {

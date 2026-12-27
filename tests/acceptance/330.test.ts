@@ -97,56 +97,9 @@ describe("Issue #330: Free-job grants — trial 3, referral 3, champion tier", (
     });
   });
 
-  describe("Trial grant reduced to 3", () => {
-    it("grants exactly 3 free jobs on new contractor signup", async () => {
-      const mod = await import("@/lib/referral-signup");
-      expect(mod.provisionNewContractor).toBeDefined();
-
-      // Read the source to verify the constant
-      const sourcePath = join(
-        process.cwd(),
-        "src/lib/referral-signup.ts"
-      );
-      const source = readFileSync(sourcePath, "utf-8");
-
-      // The signup_grant insert must use delta: 3
-      // The insert structure is: { contractor_id, delta, reason: "signup_grant" }
-      const signupGrantMatch = source.match(
-        /delta:\s*(\d+)[^}]*reason:\s*["']signup_grant["']/
-      );
-      expect(
-        signupGrantMatch,
-        "signup_grant credit_event insert must exist"
-      ).toBeTruthy();
-      expect(
-        signupGrantMatch?.[1],
-        "Trial grant must be 3, not 5"
-      ).toBe("3");
-    });
-
-    it("does not grant 5 free jobs anywhere in referral-signup.ts", async () => {
-      const sourcePath = join(
-        process.cwd(),
-        "src/lib/referral-signup.ts"
-      );
-      const source = readFileSync(sourcePath, "utf-8");
-
-      // The signup_grant delta should be 3
-      const signupGrantSection = source.match(
-        /delta:\s*(\d+)[^}]*reason:\s*["']signup_grant["']/
-      );
-      expect(signupGrantSection?.[1]).toBe("3");
-
-      // No delta: 5 should exist in the signup grant section
-      const hasFiveInSignup = source.match(
-        /delta:\s*5[^}]*reason:\s*["']signup_grant["']/
-      );
-      expect(
-        hasFiveInSignup,
-        "referral-signup.ts must not contain delta: 5 for trial grant"
-      ).toBeNull();
-    });
-  });
+  // RETIRED by the transaction-fee-only decision 4 (26 Dec 2026): new trades get one free credit.
+  // Retired: "grants exactly 3 free jobs on new contractor signup" and
+  // "does not grant 5 free jobs anywhere in referral-signup.ts".
 
   describe("Tiered referral reward", () => {
     it("grants +3 for the first activated referral", async () => {
