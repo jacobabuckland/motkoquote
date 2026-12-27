@@ -1,0 +1,46 @@
+name: Set voice v2 for one trade
+
+# Turns the voice_v2 flag on or off for ONE named trade (default Burton Plumbing).
+# Manual trigger, main only. It selects first and refuses unless exactly one
+# trade matches, waits for your approval, updates that one row, and reads it back.
+# Uses the same three secrets and the "production" environment as "Apply migrations".
+
+on:
+  workflow_dispatch:
+    inputs:
+      company_name:
+        description: Exact company name
+        default: Burton Plumbing
+        required: true
+      enabled:
+        description: Turn voice v2 on (true) or back off (false)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+  COMPANY: ${{ inputs.company_name }}
+  ENABLED: ${{ inputs.enabled }}
+
+jobs:
+  preview:
+    name: Which trade would change (nothing is written)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the trade
+        run: python3 scripts/ci/set-voice-v2.py preview
+  apply:
+    name: Change the flag (needs your approval)
+    needs: preview
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update and read back
+        run: python3 scripts/ci/set-voice-v2.py apply

@@ -7490,3 +7490,10 @@ Delivered as four PRs: (1) remove the subscription, (2) fee and credits, (3) say
 Ticket: n/a (Jacob's brief, 26 Dec 2026)
 Reversible: yes (code); a fee change already charged is not
 Precedent: yes
+
+## 2026-12-27 — Budget confirmed; no terminal steps for Jacob
+Decision: Overnight budget £10, monthly £250 (Jacob, confirmed). Every item in NEEDS_JACOB.md is one tap on a phone (merge a PR, approve a workflow run, reply one word); production changes go through manual workflows gated by the `production` environment (Apply migrations, Set voice v2 for one trade, Cancel old subscriptions), each showing what it will do before waiting for approval and reading the result back from production.
+Rationale: Jacob's instruction, 27 Dec 2026.
+Ticket: n/a
+Reversible: yes
+Precedent: yes
