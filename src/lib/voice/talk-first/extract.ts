@@ -6,6 +6,9 @@ import {
   SOW_DELTA_TOOL_PARAMETERS,
   type SowState,
 } from "@/lib/schemas/sow";
+import type { AiUsageContext } from "@/lib/ai-usage/context";
+import { recordAiUsage } from "@/lib/ai-usage/record";
+import { usageFromAnthropic } from "@/lib/ai-usage/estimate";
 
 // VOICE-10 (spike): the single extraction pass for talk-first capture. One
 // transcript in, one SowState out, through the SAME update_sow schema and the
@@ -51,7 +54,10 @@ export const sowFromExtraction = (toolInput: unknown): SowState => {
   }
 };
 
-export const extractSowFromTranscript = async (transcript: string): Promise<SowState> => {
+export const extractSowFromTranscript = async (
+  transcript: string,
+  usage?: AiUsageContext,
+): Promise<SowState> => {
   const text = transcript.trim();
   if (!text) return EMPTY_SOW_STATE;
 
@@ -65,6 +71,15 @@ export const extractSowFromTranscript = async (transcript: string): Promise<SowS
     tools: [RECORD_JOB_TOOL],
     tool_choice: { type: "tool", name: "record_job" },
     messages: [{ role: "user", content: `Transcript:\n"""\n${text}\n"""` }],
+  });
+
+  recordAiUsage({
+    contractorId: usage?.contractorId ?? null,
+    jobId: usage?.jobId,
+    feature: "talk_first_extract",
+    provider: "anthropic",
+    model: DRAFTING_MODEL,
+    usage: usageFromAnthropic(message.usage),
   });
 
   const block = message.content.find((part) => part.type === "tool_use");

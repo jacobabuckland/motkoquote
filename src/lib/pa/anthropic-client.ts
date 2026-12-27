@@ -4,8 +4,14 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { PA_MODEL, PA_TEMPERATURE } from "@/lib/models";
 import type { LlmClient, LlmRequest, LlmResponse } from "./types";
+import type { AiUsageContext } from "@/lib/ai-usage/context";
+import { recordAiUsage } from "@/lib/ai-usage/record";
+import { usageFromAnthropic } from "@/lib/ai-usage/estimate";
 
-export const createAnthropicClient = (apiKey = process.env.ANTHROPIC_API_KEY): LlmClient => ({
+export const createAnthropicClient = (
+  apiKey = process.env.ANTHROPIC_API_KEY,
+  usage?: AiUsageContext,
+): LlmClient => ({
   complete: async (request: LlmRequest): Promise<LlmResponse> => {
     if (!apiKey) throw new Error("ANTHROPIC_API_KEY is not set");
     const client = new Anthropic({ apiKey });
@@ -27,6 +33,14 @@ export const createAnthropicClient = (apiKey = process.env.ANTHROPIC_API_KEY): L
     const message = await client.messages.create(
       params as unknown as Anthropic.MessageCreateParamsNonStreaming,
     );
+    recordAiUsage({
+      contractorId: usage?.contractorId ?? null,
+      jobId: usage?.jobId,
+      feature: "assistant_chat",
+      provider: "anthropic",
+      model: PA_MODEL,
+      usage: usageFromAnthropic(message.usage),
+    });
     const content: LlmResponse["content"] = [];
     for (const block of message.content) {
       if (block.type === "text") content.push({ type: "text", text: block.text });

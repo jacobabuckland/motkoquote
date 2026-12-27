@@ -43,7 +43,7 @@ const resolveContext = async (): Promise<PaServiceContext | null> => {
   return {
     db,
     contractor: contractor as PaServiceContext["contractor"],
-    llm: createAnthropicClient(),
+    llm: createAnthropicClient(undefined, { contractorId: contractor.id }),
     actions: realActions,
     now: () => new Date(),
   };
@@ -154,7 +154,9 @@ export const transcribeChatAudio = async (
     .maybeSingle();
   if (!contractor) return { ok: false, error: NOT_SIGNED_IN };
   try {
-    const { text } = await transcribeAudioForm(formData, "chat.webm");
+    const { text } = await transcribeAudioForm(formData, "chat.webm", {
+      contractorId: contractor.id,
+    });
     return { ok: true, text };
   } catch (error) {
     const known = error instanceof Error && /too long/i.test(error.message);

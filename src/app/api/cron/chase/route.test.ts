@@ -206,7 +206,9 @@ describe("chase cron — stage chasing (STAGE-3/#640)", () => {
     expect(await res.json()).toMatchObject({ sent: 1 });
     expect(h.sendChaseEmail).toHaveBeenCalledTimes(1);
     expect(h.draftChaseMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ itemType: "payment" })
+      expect.objectContaining({ itemType: "payment" }),
+      // The cost is attributed to the job, and through it to the trade.
+      expect.objectContaining({ jobId: "job-1" }),
     );
   });
 

@@ -97,6 +97,13 @@ const CURRENT_PROTECTED_API_ROUTES = [
   // read. Authenticated: the row is keyed to the caller, and an open endpoint
   // could otherwise be used to fill the events table.
   "/api/push/diagnostics",
+  // Registered 27 Dec 2026 (AI cost per trade). The browser reports the token
+  // usage of a live voice session here, because the Realtime call goes straight
+  // from the browser to OpenAI and the server never sees it. AUTHENTICATED, not
+  // public: the trade is taken from the session and never from the body, the job
+  // id is kept only if it is the caller's own, the model is the server's, and
+  // the figure is stored as a client estimate. Writes one cost row, returns 204.
+  "/api/ai-usage/realtime",
 ] as const;
 
 // Recursively walk a directory and find all route.ts files

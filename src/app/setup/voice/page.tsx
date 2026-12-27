@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { reportRealtimeUsage } from "@/lib/ai-usage/report-realtime-usage";
 import {
   classifyRealtimeConnectFailure,
   realtimeConnectFailureContext,
@@ -316,6 +317,8 @@ export default function SetupVoicePage() {
           } else if (data.type === "response.function_call_arguments.done") {
             void handleToolCall(data.name ?? "", data.call_id ?? "", data.arguments ?? "{}");
           } else if (data.type === "response.done") {
+            // Cost only: the token usage, never what was said. Best effort.
+            reportRealtimeUsage(data);
             setCallState((prev) => (prev === "finishing" ? prev : "listening"));
           }
         };

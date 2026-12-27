@@ -36,7 +36,15 @@ export const extractReceiptData = async (
     }
 
     // Call the extraction service
-    const extracted = await extractReceiptFields(signedData.signedUrl);
+    // Whose cost this is. A failed lookup only leaves the call unattributed.
+    const { data: owner } = await supabase
+      .from("contractors")
+      .select("id")
+      .eq("owner_user_id", user.id)
+      .maybeSingle();
+    const extracted = await extractReceiptFields(signedData.signedUrl, {
+      contractorId: owner?.id ?? null,
+    });
 
     return { ok: true, data: extracted };
   } catch (error) {

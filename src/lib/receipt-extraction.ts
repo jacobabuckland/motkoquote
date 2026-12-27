@@ -1,4 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
+import type { AiUsageContext } from "@/lib/ai-usage/context";
+import { recordAiUsage } from "@/lib/ai-usage/record";
+import { usageFromAnthropic } from "@/lib/ai-usage/estimate";
 
 const client = () => new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -78,6 +81,7 @@ export const buildExtractionPrompt = (): string => {
  */
 export const extractReceiptFields = async (
   signedUrl: string,
+  usage?: AiUsageContext,
 ): Promise<ExtractedReceiptData> => {
   try {
     const response = await client().messages.create({
@@ -101,6 +105,15 @@ export const extractReceiptFields = async (
           ],
         },
       ],
+    });
+
+    recordAiUsage({
+      contractorId: usage?.contractorId ?? null,
+      jobId: usage?.jobId,
+      feature: "receipt_extract",
+      provider: "anthropic",
+      model: "claude-3-5-sonnet-20241022",
+      usage: usageFromAnthropic(response.usage),
     });
 
     const text = response.content
