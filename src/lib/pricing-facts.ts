@@ -24,8 +24,6 @@
 // worked out by hand.
 
 import {
-  FEE_CAP_BINDS_AT_PENNIES,
-  FEE_CAP_PENNIES,
   FEE_FIXED_TENTHS,
   FEE_RATE_BPS,
   motkoFeePennies,
@@ -89,12 +87,12 @@ export interface FeeTableRow {
  */
 export const FEE_TABLE_JOB_VALUES_PENNIES = [
   10_000, // £100
-  25_000, // £250
   50_000, // £500
-  96_000, // £960 — where the cap starts biting
+  96_000, // £960 — where the old £9.90 cap used to start biting
+  100_000, // £1,000
   200_000, // £2,000
   500_000, // £5,000
-  2_500_000, // £25,000 — flat at the cap, so a big job's fee is stated not implied
+  1_000_000, // £10,000 — no maximum, so a large payment's fee is stated, not implied
 ] as const;
 
 export const feeTableRows = (): FeeTableRow[] =>
@@ -129,15 +127,6 @@ export const feeTableRows = (): FeeTableRow[] =>
  */
 export const FEE_RATE = bpsToPercent(FEE_RATE_BPS);
 export const FEE_FIXED = poundsFromPennies(Math.round(FEE_FIXED_TENTHS / 10));
-export const FEE_CAP = poundsFromPennies(FEE_CAP_PENNIES);
-
-/**
- * Where the cap starts biting, published so the table's flat tail is explicable.
- *
- * Derived rather than stated: it is the job value at which rate + fixed reaches
- * the cap, and it moves if any of the three constants do.
- */
-export const FEE_CAP_FROM = wholePoundsFromPennies(FEE_CAP_BINDS_AT_PENNIES);
 
 /**
  * The rule for a quote sent before the reprice and paid after it.
@@ -182,11 +171,9 @@ export const FEE_FIXED_EXACT = `${FEE_FIXED_TENTHS / 10}p`;
  * Every figure is derived. Nothing here is typed twice.
  */
 export const FEE_SCHEDULE_SENTENCE =
-  `The Motko transaction fee is ${FEE_RATE} of the job plus ${FEE_FIXED_EXACT}, ` +
-  `rounded to the nearest penny, and never more than ${FEE_CAP}. The cap is ` +
-  `reached on a job of ${FEE_CAP_FROM}, so on anything larger the fee stays at ` +
-  `${FEE_CAP}. There is no minimum and no banding — one rate applies to the ` +
-  `whole job.`;
+  `The Motko transaction fee is ${FEE_RATE} of the payment, excluding VAT, plus ` +
+  `${FEE_FIXED_EXACT}, rounded to the nearest penny. There is no maximum fee ` +
+  `and no minimum, and no banding: one rate applies to every payment.`;
 
 /**
  * There is no subscription. Stated once, here, so the terms and any other

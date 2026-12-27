@@ -7490,3 +7490,11 @@ Delivered as four PRs: (1) remove the subscription, (2) fee and credits, (3) say
 Ticket: n/a (Jacob's brief, 26 Dec 2026)
 Reversible: yes (code); a fee change already charged is not
 Precedent: yes
+
+## 2026-12-27 — PR 2: how a free credit is used per payment, and where each payment's fee is recorded
+Decision: A credit is used only when it actually waived a Pay by Bank payment's fee. The waiver is decided when the PaymentIntent is created and written to its metadata (`motko_fee_waiver`, `motko_fee_full_pennies`); settlement reads that, never the balance as it stands later. The ledger row names the invoice (`credit_events.related_invoice_id`, unique for `job_consumed`) so a redelivered webhook cannot use a second credit. Each payment's fee is stored on its invoice (`invoices.fee_*`); `jobs.fee_*` become the sum over the job's payments. Migration 90 changes only the column default (1) and adds columns/indexes; no balance, ledger row or fee is rewritten. The old one-per-job unique index is replaced by a legacy partial index (rows without an invoice) plus the per-invoice one.
+Rationale: decisions 4 and 5 (26 Dec) need a credit per payment, and Stripe takes a fee on every stage, so a job-level record under-reports it.
+Known gap: two intents for the same job created before either settles both see balance 1 and both waive; settlement uses one credit. Stages are invoiced in sequence, so this needs a customer paying two stages at once.
+Ticket: n/a (Jacob's brief, 26 Dec 2026)
+Reversible: yes (code); migration 90 is additive but the dropped job-level index is recreated by hand
+Precedent: yes

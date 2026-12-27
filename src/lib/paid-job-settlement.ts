@@ -27,6 +27,9 @@ export type PendingReferral = {
 
 export type PaidJobFacts = {
   jobId: string;
+  // The invoice (payment) being settled. A free credit is used per PAYMENT, and
+  // the ledger row names this so a redelivered webhook cannot use a second one.
+  invoiceId?: string;
   // The trade whose job was paid (the "referee" in referral terms).
   contractorId: string;
   jobValuePennies: number;
@@ -74,6 +77,14 @@ export type PaidJobFacts = {
   // settlements write no fee record: there is no Stripe cost to recover. Defaults
   // to false, which is the legacy on-rail outcome: a fee is computed and recorded.
   isOffRail?: boolean;
+  // Whether a free credit is what made this payment's fee zero — read from the
+  // PaymentIntent's metadata, where it was written when the payment was created.
+  // undefined means the payment carries no such record (it predates this field),
+  // and settlement falls back to the old reading of the balance.
+  feeWaivedByCredit?: boolean;
+  // The fee the payment would have carried without the credit, from the same
+  // metadata. What a waiver is recorded as having waived.
+  feeFullPennies?: number;
 };
 
 // Mirrors the jobs.fee_* columns from migrations 023 + 035 + 046. `feeStatus` is
@@ -102,6 +113,7 @@ export type LedgerEntry = {
   delta: number;
   reason: "job_consumed" | "referral_unlock";
   relatedJobId: string | null;
+  relatedInvoiceId?: string | null;
   relatedReferralId: string | null;
 };
 
@@ -118,6 +130,16 @@ export type SettlementPlan = {
 
 export const planPaidJobSettlement = (facts: PaidJobFacts): SettlementPlan => {
   const usingFreeAllowance = facts.freeJobsRemaining > 0;
+
+  // A Stripe pay-in whose fee was zero: was that a free credit, or something
+  // else (a payment too small to carry the fee)? The PaymentIntent says. A
+  // payment from before that was recorded has no answer, and keeps the old
+  // reading of the balance.
+  const feeFromStripe = !facts.isOffRail && facts.feeCollectedAtSourcePennies !== undefined;
+  const creditWaiver =
+    feeFromStripe &&
+    facts.feeCollectedAtSourcePennies === 0 &&
+    (facts.feeWaivedByCredit ?? usingFreeAllowance);
 
   // RAIL-2: Off-rail settlements (cash, bank transfer, other) write no fee
   // record. There is no Stripe cost for motko to recover, so recording a fee
@@ -160,18 +182,20 @@ export const planPaidJobSettlement = (facts: PaidJobFacts): SettlementPlan => {
       // reasons it can be zero are a free credit and a fee too small to fit
       // inside the payment; both leave the trade with nothing to pay.
       //
-      // `usingFreeAllowance` is the allowance as it stands NOW, which is also
-      // what governs the ledger burn below. When a credit was spent between
-      // the two reads this reads false, so the job records a plain zero and
-      // burns nothing — the counter lands a credit generous rather than going
-      // negative. Accepted, deliberately, as the direction to err in.
-      const waived = usingFreeAllowance ? motkoFeePennies(facts.jobValuePennies, 0) : 0;
+      // Whether a credit is what made it zero was decided, and written onto the
+      // PaymentIntent, when the payment was created. Read that: not the balance
+      // as it stands now, which may have moved, and which would wrongly call a
+      // later stage "waived" with no credit behind it.
+      const waivedByCredit = creditWaiver;
+      const waived = waivedByCredit
+        ? (facts.feeFullPennies ?? motkoFeePennies(facts.jobValuePennies, 0))
+        : 0;
       fee = {
         feeAmountPennies: 0,
         feeNetPennies: 0,
         feeVatPennies: 0,
         feeWaivedAmountPennies: waived,
-        feeWaivedReason: usingFreeAllowance ? "free_allowance" : null,
+        feeWaivedReason: waivedByCredit ? "free_allowance" : null,
         feeStatus: "not_applicable",
       };
     }
@@ -240,13 +264,22 @@ export const planPaidJobSettlement = (facts: PaidJobFacts): SettlementPlan => {
 
   const ledger: LedgerEntry[] = [];
 
-  // Burn one free job only when the allowance actually covered this job.
-  if (usingFreeAllowance) {
+  // Use ONE credit, and only when a credit actually waived a Pay by Bank
+  // payment's fee. Cash, cheque and bank transfer never do (decision 5, 26 Dec
+  // 2026). A balance already at zero is not taken below zero: the waiver stands
+  // and the counter lands a credit generous, the direction to err in.
+  const burnsCredit = facts.isOffRail
+    ? false
+    : feeFromStripe
+      ? creditWaiver && usingFreeAllowance
+      : usingFreeAllowance;
+  if (burnsCredit) {
     ledger.push({
       contractorId: facts.contractorId,
       delta: -1,
       reason: "job_consumed",
       relatedJobId: facts.jobId,
+      ...(facts.invoiceId ? { relatedInvoiceId: facts.invoiceId } : {}),
       relatedReferralId: null,
     });
   }

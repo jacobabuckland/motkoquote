@@ -21,15 +21,15 @@ describe("markPaidFeeLine", () => {
     );
   });
 
-  it("states the capped fee on a £1,000 net job", () => {
+  it("states the fee on a £1,000 net job", () => {
     expect(markPaidFeeLine({ freeJobsRemaining: 0, netSubtotalPounds: 1000 })).toBe(
-      "A £9.90 Motko service fee applies when a customer pays through motko. Recorded as paid another way, nothing is taken from this one.",
+      "A £10.30 Motko service fee applies when a customer pays through motko. Recorded as paid another way, nothing is taken from this one.",
     );
   });
 
-  it("states the cap on a large job", () => {
+  it("states the uncapped fee on a large job", () => {
     expect(markPaidFeeLine({ freeJobsRemaining: 0, netSubtotalPounds: 22_000 })).toBe(
-      "A £9.90 Motko service fee applies when a customer pays through motko. Recorded as paid another way, nothing is taken from this one.",
+      "A £218.20 Motko service fee applies when a customer pays through motko. Recorded as paid another way, nothing is taken from this one.",
     );
   });
 
@@ -257,15 +257,15 @@ describe("projectedFeeLine — forward-looking fee on sent quotes and unpaid inv
     );
   });
 
-  it("states the capped fee on a £1,000 net job", () => {
+  it("states the fee on a £1,000 net job", () => {
     expect(projectedFeeLine({ freeJobsRemaining: 0, netSubtotalPounds: 1000 })).toBe(
-      "A £9.90 Motko service fee will apply if they pay through motko. Paid another way, there is no fee.",
+      "A £10.30 Motko service fee will apply if they pay through motko. Paid another way, there is no fee.",
     );
   });
 
-  it("states the cap on a large job", () => {
+  it("states the uncapped fee on a large job", () => {
     expect(projectedFeeLine({ freeJobsRemaining: 0, netSubtotalPounds: 22_000 })).toBe(
-      "A £9.90 Motko service fee will apply if they pay through motko. Paid another way, there is no fee.",
+      "A £218.20 Motko service fee will apply if they pay through motko. Paid another way, there is no fee.",
     );
   });
 

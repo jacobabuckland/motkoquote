@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  FEE_CAP_BINDS_AT_PENNIES,
-  FEE_CAP_PENNIES,
   feeWouldSwallowPayment,
   splitFeeVat,
   motkoFeePennies,
   waiverSplit,
 } from "@/lib/motko-fee";
 
-describe("motkoFeePennies — SUB-3's schedule: 0.99% + 39.6p, capped at £9.90", () => {
+describe("motkoFeePennies — 0.99% + 39.6p, no cap", () => {
   it("waives the fee entirely while free jobs remain — whatever the job value", () => {
     expect(motkoFeePennies(50_000, 5)).toBe(0);
     expect(motkoFeePennies(500_000, 1)).toBe(0);
@@ -33,13 +31,17 @@ describe("motkoFeePennies — SUB-3's schedule: 0.99% + 39.6p, capped at £9.90"
     expect(motkoFeePennies(10_000, 0)).toBe(139);
   });
 
-  it("charges the cap on a £992.50 job — the median", () => {
-    // 0.99% of 99,250p = 982.575p, + 39.6p = 1,022.175p, which is over the cap.
-    expect(motkoFeePennies(99_250, 0)).toBe(990);
-  });
-
-  it("charges the cap on a £9,000 job", () => {
-    expect(motkoFeePennies(900_000, 0)).toBe(990);
+  // The table from the 26 Dec 2026 decision, worked by hand.
+  it.each([
+    [10_000, 139], // £100 → £1.39
+    [50_000, 535], // £500 → £5.35
+    [96_000, 990], // £960 → £9.90 (where the old cap began; nothing bends here now)
+    [100_000, 1_030], // £1,000 → £10.30
+    [200_000, 2_020], // £2,000 → £20.20
+    [500_000, 4_990], // £5,000 → £49.90
+    [1_000_000, 9_940], // £10,000 → £99.40
+  ])("charges the scheduled fee on %i pennies", (value, fee) => {
+    expect(motkoFeePennies(value, 0)).toBe(fee);
   });
 
   it("rounds half up rather than truncating", () => {
@@ -47,40 +49,16 @@ describe("motkoFeePennies — SUB-3's schedule: 0.99% + 39.6p, capped at £9.90"
     expect(motkoFeePennies(10_000, 0)).not.toBe(138);
   });
 
-  describe("the cap", () => {
-    it("binds at exactly £960, where the published constant says", () => {
-      // 0.99% of 96,000p = 950.4p, + 39.6p = exactly 990p.
-      expect(motkoFeePennies(FEE_CAP_BINDS_AT_PENNIES, 0)).toBe(FEE_CAP_PENNIES);
-    });
-
-    it("is not yet binding a penny below it", () => {
-      expect(motkoFeePennies(FEE_CAP_BINDS_AT_PENNIES - 100, 0)).toBeLessThan(
-        FEE_CAP_PENNIES,
-      );
-    });
-
-    it("holds however large the job", () => {
-      expect(motkoFeePennies(10_000_000, 0)).toBe(FEE_CAP_PENNIES);
-      expect(motkoFeePennies(100_000_000, 0)).toBe(FEE_CAP_PENNIES);
-    });
-  });
-
-  describe("no job loses money", () => {
-    // The schedule is 1.65× motko's real Stripe cost (0.6% + 24p capped at
-    // £6.00), cap and knee included. Asserting the margin directly is what makes
-    // "no job loses money by construction" a checked claim rather than a comment.
-    const stripeCostPennies = (jobValuePennies: number) =>
-      Math.min((jobValuePennies * 60) / 10_000 + 24, 600);
-
-    it("keeps margin at 0.65 × cost across the range", () => {
-      for (const value of [100, 5_000, 10_000, 50_000, 96_000, 99_250, 900_000]) {
-        const charged = motkoFeePennies(value, 0);
-        const cost = stripeCostPennies(value);
-
-        expect(charged).toBeGreaterThan(cost);
-        // Within a penny, since the charged figure is rounded and the cost is not.
-        expect(Math.abs(charged - cost * 1.65)).toBeLessThanOrEqual(1);
+  describe("there is no cap", () => {
+    it("grows with the payment however large it is", () => {
+      let previous = motkoFeePennies(96_000, 0);
+      for (const value of [100_000, 1_000_000, 10_000_000, 100_000_000]) {
+        const fee = motkoFeePennies(value, 0);
+        expect(fee).toBeGreaterThan(previous);
+        previous = fee;
       }
+      // 0.99% of £1,000,000 is £9,900, plus 39.6p
+      expect(motkoFeePennies(100_000_000, 0)).toBe(990_040);
     });
   });
 
@@ -122,16 +100,16 @@ describe("waiverSplit under the new schedule", () => {
     // The £2 ceiling is gone, so a free job is free whatever it is worth. Until
     // SUB-3 the Stripe call site waived only £2 of this while settlement waived
     // it all, so a "free" job over £666.67 was charged the difference at source.
-    expect(waiverSplit(motkoFeePennies(99_250, 0))).toEqual({
-      waivedPennies: 990,
+    expect(waiverSplit(motkoFeePennies(200_000, 0))).toEqual({
+      waivedPennies: 2_020,
       payablePennies: 0,
     });
   });
 });
 
 describe("splitFeeVat — describing a fee, never altering it", () => {
-  it("splits the cap (£9.90) into net £8.25 + VAT £1.65", () => {
-    expect(splitFeeVat(FEE_CAP_PENNIES)).toEqual({
+  it("splits £9.90 into net £8.25 + VAT £1.65", () => {
+    expect(splitFeeVat(990)).toEqual({
       grossPennies: 990,
       netPennies: 825,
       vatPennies: 165,

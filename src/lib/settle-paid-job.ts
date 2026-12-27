@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { planPaidJobSettlement, type PendingReferral } from "@/lib/paid-job-settlement";
+import { planPaidJobSettlement, type JobFeeOutcome, type PendingReferral } from "@/lib/paid-job-settlement";
 import { computeQuoteTotals } from "@/lib/quote-math";
 import type { LineItem } from "@/lib/schemas/job";
 import { notifyContractorOfCustomerAction } from "@/lib/notify-contractor";
@@ -72,6 +72,12 @@ export type SettlePaidJobInput = {
   // intent was created. Absent for manual settlement, where no Stripe payment
   // exists to read it from.
   feeCollectedAtSourcePennies?: number;
+  // Whether a free credit is what made this payment's fee zero, and what the fee
+  // would otherwise have been. Both are read from the PaymentIntent's metadata,
+  // where they were written when the payment was created. Absent for a payment
+  // that predates them and for manual settlement.
+  feeWaivedByCredit?: boolean;
+  feeFullPennies?: number;
 };
 
 // Detects duplicate referral_unlock rows in credit_events. Returns the count of
@@ -117,6 +123,51 @@ export const detectDuplicateReferralCredits = async (
   const duplicateCount = Object.values(grouped).filter((count) => count > 1).length;
 
   return duplicateCount + nullCount;
+};
+
+type JobFeeTotals = JobFeeOutcome;
+
+// Sums the fee columns over every payment of a job. `thisPayment` is folded in
+// directly so the answer does not depend on read-after-write ordering.
+const sumJobFees = async (
+  admin: SupabaseClient,
+  jobId: string,
+  thisPayment: JobFeeOutcome & { invoiceId?: string },
+): Promise<JobFeeTotals> => {
+  const { data: quotes } = await admin.from("quotes").select("id").eq("job_id", jobId);
+  const quoteIds = ((quotes ?? []) as { id: string }[]).map((q) => q.id);
+  const { data: rows } = quoteIds.length
+    ? await admin
+        .from("invoices")
+        .select(
+          "id, fee_amount_pennies, fee_net_pennies, fee_vat_pennies, fee_waived_amount_pennies, fee_waived_reason",
+        )
+        .in("quote_id", quoteIds)
+        .not("fee_amount_pennies", "is", null)
+    : { data: [] };
+  const paid = (rows ?? []) as {
+    fee_amount_pennies: number | null;
+    fee_net_pennies: number | null;
+    fee_vat_pennies: number | null;
+    fee_waived_amount_pennies: number | null;
+    fee_waived_reason: string | null;
+  }[];
+  const sum = (pick: (r: (typeof paid)[number]) => number | null) =>
+    paid.reduce((t, r) => t + (pick(r) ?? 0), 0);
+  // Nothing recorded per payment yet (a job paid before this existed, or a
+  // manual payment): the plan for this payment stands on its own.
+  if (paid.length === 0) return thisPayment;
+  const feeAmountPennies = sum((r) => r.fee_amount_pennies);
+  return {
+    feeAmountPennies,
+    feeNetPennies: sum((r) => r.fee_net_pennies),
+    feeVatPennies: sum((r) => r.fee_vat_pennies),
+    feeWaivedAmountPennies: sum((r) => r.fee_waived_amount_pennies),
+    feeWaivedReason: paid.some((r) => r.fee_waived_reason === "free_allowance")
+      ? "free_allowance"
+      : null,
+    feeStatus: feeAmountPennies > 0 ? thisPayment.feeStatus === "accrued" ? "accrued" : "collected" : "not_applicable",
+  };
 };
 
 export const settlePaidJob = async (
@@ -170,7 +221,13 @@ export const settlePaidJob = async (
     .select("id")
     .maybeSingle();
 
-  if (firstJobPayment) {
+  const isFirstJobPayment = !!firstJobPayment;
+
+  // Fee and credit are settled PER PAYMENT for a Stripe pay-in, because Stripe
+  // takes a fee on every stage and a credit is used per payment. Everything else
+  // here (the referral, the job's value) stays once per job. A payment that is
+  // not a Stripe pay-in, and is not the job's first, has nothing to settle.
+  if (isFirstJobPayment || input.feeCollectedAtSourcePennies !== undefined) {
     // The fee rates the job's NET value — the quote subtotal, excluding VAT —
     // not the single invoice, so a deposit-first payment rates the whole job
     // once. It must not come from `quotes.total`, which is VAT-inclusive: that
@@ -204,15 +261,17 @@ export const settlePaidJob = async (
       .eq("contractor_id", job.contractor_id)
       .not("paid_at", "is", null)
       .neq("id", job.id);
-    const isFirstPaidJob = (count ?? 0) === 0;
+    const isFirstPaidJob = isFirstJobPayment && (count ?? 0) === 0;
 
     // A still-pending referral in which this trade is the referee.
-    const { data: referral } = await admin
+    const { data: referral } = isFirstJobPayment
+      ? await admin
       .from("referrals")
       .select("id, referrer_contractor_id")
       .eq("referee_contractor_id", job.contractor_id)
       .eq("status", "pending")
-      .maybeSingle();
+      .maybeSingle()
+      : { data: null };
     const pendingReferral: PendingReferral | null = referral
       ? { referralId: referral.id, referrerContractorId: referral.referrer_contractor_id }
       : null;
@@ -248,6 +307,9 @@ export const settlePaidJob = async (
 
     const plan = planPaidJobSettlement({
       jobId: job.id,
+      invoiceId: invoice.id,
+      feeWaivedByCredit: input.feeWaivedByCredit,
+      feeFullPennies: input.feeFullPennies,
       contractorId: job.contractor_id,
       jobValuePennies,
       freeJobsRemaining,
@@ -259,16 +321,38 @@ export const settlePaidJob = async (
       isOffRail,
     });
 
+    // This payment's own fee, on its own invoice. Stripe takes a fee on EVERY
+    // stage, so the record has to be per payment or a staged job under-reports
+    // what was taken. Off-rail payments write none (the plan says zero and the
+    // columns stay as they are).
+    if (!isOffRail) {
+      await admin
+        .from("invoices")
+        .update({
+          fee_amount_pennies: plan.fee.feeAmountPennies,
+          fee_net_pennies: plan.fee.feeNetPennies,
+          fee_vat_pennies: plan.fee.feeVatPennies,
+          fee_waived_amount_pennies: plan.fee.feeWaivedAmountPennies,
+          fee_waived_reason: plan.fee.feeWaivedReason,
+        })
+        .eq("id", invoice.id);
+    }
+
+    // The job's fee columns are the SUM over its payments, so what the job says
+    // it paid equals what Stripe took. Re-summed from the invoices rather than
+    // incremented, so a retry cannot double-count.
+    const totals = await sumJobFees(admin, job.id, plan.fee);
+
     await admin
       .from("jobs")
       .update({
-        job_value_pennies: jobValuePennies,
-        fee_amount_pennies: plan.fee.feeAmountPennies,
-        fee_net_pennies: plan.fee.feeNetPennies,
-        fee_vat_pennies: plan.fee.feeVatPennies,
-        fee_waived_amount_pennies: plan.fee.feeWaivedAmountPennies,
-        fee_waived_reason: plan.fee.feeWaivedReason,
-        fee_status: plan.fee.feeStatus,
+        ...(isFirstJobPayment ? { job_value_pennies: jobValuePennies } : {}),
+        fee_amount_pennies: totals.feeAmountPennies,
+        fee_net_pennies: totals.feeNetPennies,
+        fee_vat_pennies: totals.feeVatPennies,
+        fee_waived_amount_pennies: totals.feeWaivedAmountPennies,
+        fee_waived_reason: totals.feeWaivedReason,
+        fee_status: totals.feeStatus,
       })
       .eq("id", job.id);
 
@@ -284,6 +368,7 @@ export const settlePaidJob = async (
         delta: entry.delta,
         reason: entry.reason,
         related_job_id: entry.relatedJobId,
+        related_invoice_id: entry.relatedInvoiceId ?? null,
         related_referral_id: entry.relatedReferralId,
       });
 
@@ -293,7 +378,12 @@ export const settlePaidJob = async (
         // Catch unique violation on referral_unlock — the concurrent settlement
         // won the race. This is expected and harmless: the other path already
         // wrote the credit event and incremented the cache, so we skip both here.
-        if (entry.reason === "referral_unlock" && error.code === UNIQUE_VIOLATION) {
+        // The same holds for a credit used on this invoice: a redelivered
+        // webhook finds the row already written and must not use a second.
+        if (
+          (entry.reason === "referral_unlock" || entry.reason === "job_consumed") &&
+          error.code === UNIQUE_VIOLATION
+        ) {
           console.log(
             `[referral_unlock_duplicate_detected] Referral ${entry.relatedReferralId} already credited (concurrent settlement race). Skipping duplicate insert and cache increment.`,
           );

@@ -22,6 +22,10 @@ export type CreateStripePaymentInput = {
   freeJobsRemaining: number;
 };
 
+/** Written to the PaymentIntent's metadata, and read back at settlement. */
+export const FEE_WAIVER_FREE_CREDIT = "free_credit";
+export const FEE_WAIVER_NONE = "none";
+
 export type CreateStripePaymentResult = {
   paymentIntent: Stripe.PaymentIntent;
   /**
@@ -54,6 +58,29 @@ export const applicationFeeForPayment = (
 };
 
 /**
+ * What to ask Stripe to take for one Pay by Bank payment, and WHY it is
+ * whatever it is.
+ *
+ * `waivedByCredit` is true only when a free credit is what made the fee zero:
+ * the trade holds one AND there was a fee to waive. A payment whose fee would
+ * swallow it is charged nothing whether or not a credit exists, so it is not a
+ * waiver and must not use a credit. That is the fact settlement needs, and it is
+ * written onto the PaymentIntent here — settlement must not re-derive it from a
+ * balance that may have moved since (a later stage must never be waived without
+ * using a credit, and a redelivery must never use a second one).
+ */
+export const planApplicationFee = (
+  paymentNetPennies: number,
+  freeCreditsRemaining: number,
+): { applicationFeePennies: number; fullFeePennies: number; waivedByCredit: boolean } => {
+  const fullFeePennies = motkoFeePennies(paymentNetPennies, 0);
+  const swallowed = feeWouldSwallowPayment(fullFeePennies, paymentNetPennies);
+  const waivedByCredit = freeCreditsRemaining > 0 && fullFeePennies > 0 && !swallowed;
+  const applicationFeePennies = swallowed || waivedByCredit ? 0 : fullFeePennies;
+  return { applicationFeePennies, fullFeePennies, waivedByCredit };
+};
+
+/**
  * Creates the Pay by Bank payment intent as a destination charge: the money
  * settles to the contractor's connected account, and motko's fee is taken at
  * source as a Stripe application fee.
@@ -67,19 +94,15 @@ export const createStripePayment = async (
 ): Promise<CreateStripePaymentResult> => {
   const stripe = getStripeClient();
 
-  const computedFeePennies = applicationFeeForPayment(
+  // Never let the fee swallow the payment. Below that line we simply take no
+  // fee: the trade is paid in full and the payment records `not_applicable` —
+  // NOT `accrued`, which would book a debt the trade never agreed to. Blocking
+  // the payment outright would be worse: a customer cannot pay a small invoice
+  // because of our fee.
+  const { applicationFeePennies, fullFeePennies, waivedByCredit } = planApplicationFee(
     input.jobValuePennies,
     input.freeJobsRemaining,
   );
-
-  // Never let the fee swallow the payment. Below that line we simply take no
-  // fee: the trade is paid in full and the job records `not_applicable` — NOT
-  // `accrued`, which would book a debt the trade never agreed to. Settlement
-  // reaches the same conclusion from the same predicate. Blocking the payment
-  // outright would be worse: a customer cannot pay a small invoice because of
-  // our fee.
-  const skipped = feeWouldSwallowPayment(computedFeePennies, input.jobValuePennies);
-  const applicationFeePennies = skipped ? 0 : computedFeePennies;
 
   const params: Stripe.PaymentIntentCreateParams = {
     amount: input.jobValuePennies,
@@ -117,6 +140,10 @@ export const createStripePayment = async (
       // reads Stripe's own application_fee_amount, so this is for humans
       // reading the payment in the dashboard.
       motko_fee_pennies: String(applicationFeePennies),
+      // WHY the fee is what it is. A credit is used only when this says so, and
+      // only for the payment that carries it.
+      motko_fee_waiver: waivedByCredit ? FEE_WAIVER_FREE_CREDIT : FEE_WAIVER_NONE,
+      motko_fee_full_pennies: String(fullFeePennies),
     },
   };
 
