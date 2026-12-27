@@ -19,10 +19,9 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/page-header";
 import { resolveAppHomeHref } from "@/lib/app-home";
 import {
-  CANCELLATION_SENTENCE,
   FEE_SCHEDULE_SENTENCE,
   REPRICE_RULE,
-  SUBSCRIPTION_SENTENCE,
+  NO_MONTHLY_CHARGE_SENTENCE,
 } from "@/lib/pricing-facts";
 import { REVERSAL_CLAUSE } from "@/lib/settlement-reversal";
 
@@ -41,23 +40,12 @@ export default async function TermsPage() {
         <article className="w-full max-w-2xl space-y-6 text-sm leading-relaxed text-ink">
           <div>
             <h1 className="text-2xl font-semibold">Contractor Terms</h1>
-            <p className="mt-1 text-ink-2">Last updated 7 September 2026</p>
+            <p className="mt-1 text-ink-2">Last updated 27 December 2026</p>
           </div>
 
           <section className="space-y-2">
             <h2 className="text-lg font-semibold">What Motko charges</h2>
-            {/*
-              TWO charges, and only two: the monthly subscription and the
-              per-payment transaction fee. This comment used to say "one fee,
-              because there is only one" — true when it was written, and left
-              standing through SUB-1 shipping the subscription.
-
-              There is still NO processing pass-through. FEE-7 would have passed
-              Stripe's cost through to the contractor and was dropped on 31 Aug
-              (#475), so motko absorbs it. A clause describing a processing
-              charge would be a term for something nobody is billed for.
-            */}
-            <p>{SUBSCRIPTION_SENTENCE}</p>
+            <p>{NO_MONTHLY_CHARGE_SENTENCE}</p>
             {/*
               Rendered from the constant, not typed here. This paragraph used
               to state the retired marginal ladder — "0.3% of the first £5,000
@@ -78,18 +66,6 @@ export default async function TermsPage() {
               in or added to this fee. If that changes we will tell you before
               it takes effect.
             </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="text-lg font-semibold">Cancelling</h2>
-            {/*
-              SUB-6 (#666) shipped cancellation on 7 Sep and this section did
-              not exist, so the app did something the terms did not describe.
-              An absence rather than a falsehood, which is why it survived — but
-              a feature a contractor can use today with no term behind it is the
-              harder position to defend, not the easier one.
-            */}
-            <p>{CANCELLATION_SENTENCE}</p>
           </section>
 
           <section className="space-y-2">

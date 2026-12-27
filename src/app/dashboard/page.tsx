@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { HeroBlock } from "@/components/ui/hero-block";
-import { InlineLink } from "@/components/ui/inline-link";
 import { DashboardHero } from "@/components/ui/dashboard-hero";
 import { Monogram } from "@/components/ui/monogram";
 import { isDateOverdue } from "@/lib/overdue";
@@ -12,13 +11,6 @@ import { currentContract, type Embedded } from "@/lib/postgrest-embed";
 import { isEmptyDraft, totalUninvoicedBalance } from "@/lib/uninvoiced-balance";
 import type { BusinessProfile } from "@/lib/schemas/contract";
 import { requireContractor } from "@/lib/require-contractor";
-import {
-  allowanceSpentUnbilled,
-  hasPaymentMethodOnFile,
-  isAccessRestricted,
-  shouldShowAllowanceSpentPanel,
-} from "@/lib/subscription";
-import { AllowanceSpentPanel } from "./allowance-spent-panel";
 import { headlineDrafts } from "@/lib/headline-drafts";
 import { getRenderTime } from "@/lib/format";
 import { createAnthropicClient } from "@/lib/pa/anthropic-client";
@@ -90,51 +82,6 @@ export default async function DashboardPage({
     free_jobs_remaining: number;
   }>(supabase, user.id, "id, company_name, vat_registered, business_profile, free_jobs_remaining");
   const freeJobsRemaining = Math.max(0, contractor.free_jobs_remaining ?? 0);
-
-  // Restricted when a payment failed OR the subscription has ended. The second
-  // was gated nowhere until 10 Sep, so a cancelled trade kept creating work.
-  const { data: subscriptionProjection } = await supabase
-    .from("subscription_projection")
-    .select("subscription_status, stripe_customer_id")
-    .eq("contractor_id", contractor.id)
-    .maybeSingle();
-
-  const subscriptionStatus = subscriptionProjection?.subscription_status ?? null;
-  const stripeCustomerId = subscriptionProjection?.stripe_customer_id ?? null;
-  const accountReadOnly = isAccessRestricted(subscriptionStatus);
-  const subscriptionEnded = subscriptionStatus === "canceled";
-
-  // The allowance is spent and there is no subscription yet paying for what
-  // comes next — the moment the overlay exists for. A trade who has never
-  // settled a job never sees it, and neither does one already billing.
-  //
-  // The status is NOT enough on its own. Adding a card leaves the subscription
-  // `trialing` — the trial ends on the settlement path, not at card-add — so
-  // gating on status alone kept asking for a card that was already on file. Hence
-  // the Stripe read, which costs one call and only for a trade who has actually
-  // run out; everyone with free jobs left short-circuits above it.
-  let cardOnFile = false;
-  if (allowanceSpentUnbilled({ freeJobsRemaining, subscriptionStatus }) && stripeCustomerId) {
-    try {
-      const { default: Stripe } = await import("stripe");
-      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? "", {
-        apiVersion: "2026-07-29.dahlia",
-      });
-      cardOnFile = await hasPaymentMethodOnFile(stripe, stripeCustomerId);
-    } catch (err) {
-      // The dashboard must still render if Stripe is briefly unreachable. Failing
-      // closed shows the panel, which invites a harmless re-add rather than
-      // silently dropping the one prompt that collects a card.
-      console.error("Failed to read the payment method on file:", err);
-    }
-  }
-
-  const allowanceSpent = shouldShowAllowanceSpentPanel({
-    freeJobsRemaining,
-    subscriptionStatus,
-    cardOnFile,
-  });
-
 
   // Money. The same reads, and the same arithmetic, the old dashboard did: only
   // what the hero and the first-run check need. Rows live on Jobs now.
@@ -268,38 +215,6 @@ export default async function DashboardPage({
       </HeroBlock>
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5">
-        {/* Read-only: a failed payment, or a subscription that has ended. */}
-        {accountReadOnly && (
-          <div className="mt-6 rounded-xl bg-hivis-soft p-4 text-base text-ink">
-            {subscriptionEnded ? (
-              <>
-                Your subscription has ended. You can still view and download
-                everything you have already sent, but cannot create new quotes,
-                contracts, or invoices.{" "}
-                <InlineLink href="/settings#subscription" inProse>
-                  Restart your subscription in Settings
-                </InlineLink>{" "}
-                to pick up where you left off.
-              </>
-            ) : (
-              <>
-                Your subscription payment failed. You can view existing work but cannot create new quotes,
-                contracts, or invoices.{" "}
-                <InlineLink href="/settings#billing" inProse>Update your card details in Settings</InlineLink>{" "}
-                to restore full access.
-              </>
-            )}
-          </div>
-        )}
-
-        {/* The allowance is spent. Three doors, and one of them is "carry on
-            read-only": this never blocks the page. */}
-        {allowanceSpent && (
-          <div className="mt-6">
-            <AllowanceSpentPanel />
-          </div>
-        )}
-
         <ChatClient
           initialThreadId={threadId}
           initialMessages={messages}

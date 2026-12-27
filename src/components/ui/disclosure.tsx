@@ -65,10 +65,9 @@ export function Disclosure({
       // right place a moment later. Every section above this one then expands
       // from storage and pushes it further down.
       //
-      // The visible result is the one reported on 10 Sep: "Add a card" on the
-      // allowance panel links to /settings#billing and drops the trade at the
-      // top of Settings, with the section they were sent to somewhere below the
-      // fold. Same for the return from Stripe Checkout.
+      // The visible result, reported on 10 Sep for a link to a Settings section:
+      // the trade lands at the top of Settings, with the section they were sent
+      // to somewhere below the fold.
       //
       // Deferred a frame so the expansion has been painted and the element has
       // its real height before we measure it. Guarded because happy-dom does

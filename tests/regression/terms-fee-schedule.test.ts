@@ -27,13 +27,11 @@ import {
   motkoFeePennies,
 } from "@/lib/motko-fee";
 import {
-  CANCELLATION_SENTENCE,
   FEE_FIXED_EXACT,
   FEE_SCHEDULE_SENTENCE,
-  SUBSCRIPTION_SENTENCE,
+  NO_MONTHLY_CHARGE_SENTENCE,
   poundsFromPennies,
 } from "@/lib/pricing-facts";
-import { SUBSCRIPTION_PRICE_PENNIES } from "@/lib/subscription";
 
 describe("the terms state the fee the app charges", () => {
   it("names the cap, and the cap is what the function returns above it", () => {
@@ -103,31 +101,13 @@ describe("the terms state the fee the app charges", () => {
   });
 });
 
-describe("the terms state the subscription the app charges", () => {
-  it("names the real price", () => {
-    expect(SUBSCRIPTION_SENTENCE).toContain(
-      poundsFromPennies(SUBSCRIPTION_PRICE_PENNIES),
-    );
+describe("the terms say there is no subscription", () => {
+  it("says there is no monthly charge and that the transaction fee is the only one", () => {
+    expect(NO_MONTHLY_CHARGE_SENTENCE).toMatch(/no monthly charge/i);
+    expect(NO_MONTHLY_CHARGE_SENTENCE).toMatch(/transaction fee/i);
   });
 
-  it("says the transaction fee is separate, because both are charged", () => {
-    // The section is titled "What Motko charges" and carried only one of the
-    // two for the whole life of SUB-1. A reader must not take either sentence
-    // for the complete answer.
-    expect(SUBSCRIPTION_SENTENCE).toMatch(/charged separately/i);
-  });
-});
-
-describe("the terms describe cancellation as SUB-6 implements it", () => {
-  it("says renewal stops but access does not", () => {
-    // `cancel_at_period_end: true` rather than a delete, so these are two
-    // different things and the sentence has to keep them apart — `isCancelling`
-    // grants access where `isCanceled` does not.
-    expect(CANCELLATION_SENTENCE).toMatch(/stops the next renewal/i);
-    expect(CANCELLATION_SENTENCE).toMatch(/stays fully usable/i);
-  });
-
-  it("promises the records survive, which is the question a trade asks", () => {
-    expect(CANCELLATION_SENTENCE).toMatch(/quotes, contracts and invoices/i);
+  it("names no subscription price", () => {
+    expect(NO_MONTHLY_CHARGE_SENTENCE).not.toMatch(/£\s?\d/);
   });
 });

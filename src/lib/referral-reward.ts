@@ -20,7 +20,7 @@ export const REFERRAL_REWARD_EARLY_FREE_JOBS = 3;
 /** Activations 5 and beyond. */
 export const REFERRAL_REWARD_ESTABLISHED_FREE_JOBS = 5;
 
-/** One banked credit every Nth activation. REF-3. */
+/** The reward tier steps up at this activation. (It once also banked a month of access; there is no subscription now.) */
 export const REFERRAL_CREDIT_EVERY = 5;
 
 export type ReferralRewardInput = {
@@ -40,8 +40,6 @@ export type ReferralRewardInput = {
 export type ReferralReward = {
   /** Free jobs to credit the referrer. Zero is possible, and means grant nothing. */
   grantedFreeJobs: number;
-  /** Whether this activation also banks a referral credit (a month of access). */
-  banksCredit: boolean;
 };
 
 export const planReferralReward = (input: ReferralRewardInput): ReferralReward => {
@@ -82,12 +80,5 @@ export const planReferralReward = (input: ReferralRewardInput): ReferralReward =
 
   return {
     grantedFreeJobs: Math.min(rewardAmount, room),
-    // REF-3: bank a credit on every 5th activation. Credits accumulate without
-    // cap, unlike free jobs, and banking does NOT replace the free-job grant —
-    // both fire on the fifth.
-    banksCredit:
-      activatedCount !== undefined &&
-      activatedCount > 0 &&
-      activatedCount % REFERRAL_CREDIT_EVERY === 0,
   };
 };

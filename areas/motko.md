@@ -7471,3 +7471,22 @@ Rationale: Jacob's brief of 25 Dec 2026. Earlier design rulings above this line 
 Ticket: redesign/assistant-first
 Reversible: yes
 Precedent: yes
+
+## 2026-12-26 — Motko removes the subscription and charges a transaction fee only
+Decision (Jacob, locked; ten parts):
+1. No subscription. The £9.99/month, its trial, card collection and lockouts go. Nobody has been charged.
+2. Fee 0.99% + 39.6p per payment, no cap. The £9.90 cap goes.
+3. The fee base is unchanged: the net (ex VAT) value of the payment.
+4. New trades get one free credit, down from three. It waives the whole Motko fee on one Pay by Bank payment. Existing balances are honoured and never reduced.
+5. Only a Pay by Bank payment uses a credit. Cash, cheque and ordinary bank transfer do not.
+6. Free-credit referral rewards stay: same amounts, trigger and maximum of 10 held.
+7. Banked referral months stop. They extended a subscription that no longer exists.
+8. Cash and bank-transfer jobs stay free and unlimited. AI cost is recorded per trade, not limited or charged.
+9. The fee on the payment date applies, including quotes sent before the change (the existing REPRICE_RULE).
+10. No special tester pricing.
+Supersedes: "2026-09-05 — The free-job allowance counts completed jobs, not rail settlements" (5); "2026-09-10 — Banked referral credits still extend nothing, and cancelling now costs them" and "2026-09-07 — REF-3's invoice means the £9.99 subscription invoice" (7); "2026-09-10 — The chain from 3 free jobs to £9.99 a month had no card in it" and "2026-09-09 — a subscription can be started from the app" (1); "2026-09-01 — FEE-11 proceeds" only where it assumed the £9.90 cap (2).
+Rationale: a flat monthly charge on a trade that mostly takes cash never matched how Motko earns; the fee on a bank payment does.
+Delivered as four PRs: (1) remove the subscription, (2) fee and credits, (3) say the price clearly, (4) AI cost per trade. The `subscription_projection` and `referral_credits` tables and their data are kept.
+Ticket: n/a (Jacob's brief, 26 Dec 2026)
+Reversible: yes (code); a fee change already charged is not
+Precedent: yes

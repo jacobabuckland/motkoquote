@@ -30,7 +30,6 @@ import {
   FEE_RATE_BPS,
   motkoFeePennies,
 } from "@/lib/motko-fee";
-import { SUBSCRIPTION_PRICE_PENNIES } from "@/lib/subscription";
 
 /** Basis points as a percentage string: 30 → "0.3%". */
 export const bpsToPercent = (bps: number): string => `${bps / 100}%`;
@@ -190,33 +189,9 @@ export const FEE_SCHEDULE_SENTENCE =
   `whole job.`;
 
 /**
- * The subscription, in the terms' words.
- *
- * Derived from `SUBSCRIPTION_PRICE_PENNIES` for the same reason as everything
- * else here. Worth noting why it needed writing at all: SUB-1 shipped the
- * charge and the terms section titled "What Motko charges" did not mention it
- * once. A fee stated wrongly is a defect; a charge with no term behind it at
- * all is the harder position to defend, and it was the latter.
- *
- * The trigger is deliberately "after your three free jobs" rather than a date,
- * because that is what `shouldEndTrial` reads — the allowance being exhausted,
- * not a clock.
+ * There is no subscription. Stated once, here, so the terms and any other
+ * surface say the same thing. The transaction fee is the only charge.
  */
-export const SUBSCRIPTION_SENTENCE =
-  `Motko costs ${poundsFromPennies(SUBSCRIPTION_PRICE_PENNIES)} a month. Your ` +
-  `first three jobs are free and there is nothing to pay until you have taken ` +
-  `them; after that the subscription starts and renews monthly until you ` +
-  `cancel. The transaction fee is charged separately, per payment.`;
-
-/**
- * What cancelling does, as SUB-6 (#666, merged 7 Sep) actually implements it.
- *
- * `cancel_at_period_end: true` on the Stripe subscription rather than a delete,
- * so the distinction the sentence draws — renewal stops, access does not — is
- * the one the code makes, and `isCancelling` still grants access where
- * `isCanceled` does not.
- */
-export const CANCELLATION_SENTENCE =
-  "Cancelling stops the next renewal. Your account stays fully usable until " +
-  "the end of the month you have paid for, and your quotes, contracts and " +
-  "invoices remain accessible afterwards.";
+export const NO_MONTHLY_CHARGE_SENTENCE =
+  "Motko has no monthly charge. The only thing we charge is the transaction " +
+  "fee below, and only when a customer pays you through Motko.";

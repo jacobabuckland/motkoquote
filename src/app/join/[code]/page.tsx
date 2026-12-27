@@ -34,7 +34,7 @@ export default function JoinPage(_props: JoinPageProps) {
           Someone you know thought you might find this useful.
         </p>
         <p className="text-white opacity-90 text-sm">
-          When you sign up with their referral code, they&apos;ll earn credit toward their subscription.
+          When you sign up with their referral code, they&apos;ll earn free jobs.
         </p>
       </div>
 
