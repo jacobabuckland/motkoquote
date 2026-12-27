@@ -68,11 +68,11 @@ describe("what the section still does", () => {
 });
 
 describe("the real schedule stays where it is derived", () => {
-  it("is one rate with no minimum and a cap, not a band ladder", () => {
+  it("is one rate with no minimum and no maximum, not a band ladder", () => {
     // Pinned so the deletion above cannot be read as "the ladder was right and
     // we hid it". It was wrong. This is what the code charges.
-    expect(FEE_SCHEDULE_SENTENCE).toMatch(/no minimum and no banding/i);
-    expect(FEE_SCHEDULE_SENTENCE).toMatch(/never more than/i);
+    expect(FEE_SCHEDULE_SENTENCE).toMatch(/no minimum, and no banding/i);
+    expect(FEE_SCHEDULE_SENTENCE).toMatch(/no maximum/i);
   });
 
   it("is nothing like the copy that was removed", () => {

@@ -4,6 +4,7 @@ import {
   isSelfReferral,
   normalizeReferralCode,
 } from "@/lib/referral";
+import { FREE_JOB_ALLOWANCE } from "@/lib/motko-fee";
 
 // Referral provisioning at trade signup. All writes here go through the
 // service-role admin client: `credit_events` and `referrals` are RLS
@@ -86,8 +87,8 @@ export const redeemReferral = async (
   return { redeemed: true };
 };
 
-// One-time provisioning for a newly-created trade: the +3 signup grant (the
-// free_jobs_remaining cache already defaults to 3; this keeps the ledger
+// One-time provisioning for a newly-created trade: the signup grant (the
+// free_jobs_remaining cache defaults to the same number, migration 90; this keeps the ledger
 // invariant sum(delta)==free_jobs_remaining), redemption of any code captured at
 // signup, and issuance of the trade's own shareable code. Idempotent — the
 // presence of a referral_code is the "already provisioned" gate, and each step
@@ -116,7 +117,7 @@ export const provisionNewContractor = async (
   if ((grantCount ?? 0) === 0) {
     await admin.from("credit_events").insert({
       contractor_id: params.contractorId,
-      delta: 3,
+      delta: FREE_JOB_ALLOWANCE,
       reason: "signup_grant",
     });
   }

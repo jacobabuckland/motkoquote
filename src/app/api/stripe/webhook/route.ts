@@ -207,6 +207,16 @@ export const POST = async (request: NextRequest) => {
       // has settled the charge, so "no application fee" is a fact about it, not
       // an absence of information.
       feeCollectedAtSourcePennies: paymentIntent.application_fee_amount ?? 0,
+      // Whether a free credit is why the fee was zero, as written when the
+      // payment was created. Absent on a payment from before this was recorded.
+      feeWaivedByCredit:
+        paymentIntent.metadata.motko_fee_waiver === undefined
+          ? undefined
+          : paymentIntent.metadata.motko_fee_waiver === "free_credit",
+      feeFullPennies:
+        paymentIntent.metadata.motko_fee_full_pennies === undefined
+          ? undefined
+          : Number(paymentIntent.metadata.motko_fee_full_pennies),
     });
 
     return NextResponse.json({ received: true });

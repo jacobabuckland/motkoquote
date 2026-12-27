@@ -29,14 +29,8 @@
 import { describe, expect, it } from "vitest";
 
 import { markPaidFeeLine } from "@/lib/fee-copy";
+import { motkoFeePennies } from "@/lib/motko-fee";
 import {
-  FEE_CAP_BINDS_AT_PENNIES,
-  FEE_CAP_PENNIES,
-  motkoFeePennies,
-} from "@/lib/motko-fee";
-import {
-  FEE_CAP,
-  FEE_CAP_FROM,
   FEE_FIXED,
   FEE_RATE,
   feeTableRows,
@@ -58,25 +52,23 @@ describe("the published facts are derived from the charge, not typed beside it",
     }
   });
 
-  it("spans the cap, so the table shows the fee flattening rather than implying it", () => {
+  it("runs high enough that a large payment's fee is stated rather than implied", () => {
     const rows = feeTableRows();
-    const values = rows.map((row) => row.jobValuePennies);
+    const fees = rows.map((row) => row.serviceFeePennies);
 
-    expect(Math.min(...values)).toBeLessThan(FEE_CAP_BINDS_AT_PENNIES);
-    expect(Math.max(...values)).toBeGreaterThan(FEE_CAP_BINDS_AT_PENNIES);
-    expect(rows[rows.length - 1]!.serviceFeePennies).toBe(FEE_CAP_PENNIES);
+    // No flat tail: every row costs more than the one before it.
+    for (let i = 1; i < fees.length; i += 1) {
+      expect(fees[i]).toBeGreaterThan(fees[i - 1]!);
+    }
+    expect(rows[rows.length - 1]!.jobValuePennies).toBeGreaterThanOrEqual(1_000_000);
   });
 
   it("states the headline figures the schedule actually uses", () => {
     expect(FEE_RATE).toBe("0.99%");
-    expect(FEE_CAP).toBe(poundsFromPennies(FEE_CAP_PENNIES));
-    expect(FEE_CAP_FROM).toBe("£960");
-
     // Published as 40p while 39.6p is charged — rounded from the constant, so
     // it cannot drift, and rounded UP so every real fee sits fractionally below
     // what the headline implies rather than above it.
     expect(FEE_FIXED).toBe("£0.40");
-    expect(motkoFeePennies(FEE_CAP_BINDS_AT_PENNIES, 0)).toBe(FEE_CAP_PENNIES);
   });
 });
 
@@ -91,9 +83,11 @@ describe("in-app copy states the numbers the app actually charges", () => {
   // argument entirely. Two rows sit below the knee, one sits on it.
   it.each([
     [100, 139], // £1.39 — 0.99% is 99p, and the fixed 39.6p rounds it up
-    [500, 535], // £5.35 — still on the rate, well clear of the cap
-    [960, 990], // £9.90 — the exact job value where the cap starts binding
-    [2_000, 990], // £9.90 — flat above it
+    [500, 535], // £5.35 — still on the rate
+    [960, 990], // £9.90 — where the old cap began; nothing bends here now
+    [1_000, 1_030], // £10.30
+    [2_000, 2_020], // £20.20 — was £9.90 under the cap
+    [10_000, 9_940], // £99.40
   ])("quotes the scheduled fee for a £%s job", (pounds, expectedPennies) => {
     const line = markPaidFeeLine({ freeJobsRemaining: 0, netSubtotalPounds: pounds });
 

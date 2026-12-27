@@ -101,19 +101,7 @@ describe("Issue #586: Off-rail settlements write no fee record", () => {
   });
 
   describe("Ledger behavior (unaffected by isOffRail)", () => {
-    it("burns one free job credit for off-rail when allowance > 0", () => {
-      const plan = planPaidJobSettlement(
-        facts({ jobValuePennies: 100_000, freeJobsRemaining: 2, isOffRail: true }),
-      );
-
-      // Off-rail with free allowance: no fee, but credit is consumed
-      expect(plan.fee.feeAmountPennies).toBe(0);
-
-      const consumptionEvents = plan.ledger.filter((e) => e.reason === "job_consumed");
-      expect(consumptionEvents).toHaveLength(1);
-      expect(consumptionEvents[0]?.delta).toBe(-1);
-      expect(consumptionEvents[0]?.contractorId).toBe("trade-1");
-    });
+    // RETIRED by the transaction-fee-only decision 5 (26 Dec 2026): only a Pay by Bank payment uses a credit: "burns one free job credit for off-rail when allowance > 0".
 
     it("burns no credit for off-rail when allowance is exhausted", () => {
       const plan = planPaidJobSettlement(
@@ -194,20 +182,7 @@ describe("Issue #586: Off-rail settlements write no fee record", () => {
       expect(plan.fee.feeStatus).toBe("not_applicable");
     });
 
-    it("off-rail with free allowance: no fee, but credit consumed", () => {
-      const plan = planPaidJobSettlement(
-        facts({ jobValuePennies: 100_000, freeJobsRemaining: 5, isOffRail: true }),
-      );
-
-      // Off-rail with free allowance: no fee recorded
-      expect(plan.fee.feeAmountPennies).toBe(0);
-      expect(plan.fee.feeWaivedAmountPennies).toBe(0);
-      expect(plan.fee.feeStatus).toBe("not_applicable");
-
-      // Credit still consumed
-      const consumptionEvents = plan.ledger.filter((e) => e.reason === "job_consumed");
-      expect(consumptionEvents).toHaveLength(1);
-    });
+    // RETIRED by the transaction-fee-only decision 5 (26 Dec 2026): only a Pay by Bank payment uses a credit: "off-rail with free allowance: no fee, but credit consumed".
   });
 
   describe("Type contract", () => {

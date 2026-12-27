@@ -221,17 +221,17 @@ describe("settlePaidJob — manual settle fee banding", () => {
     expect(db.jobs[0]!.fee_status).toBe("accrued");
   });
 
-  it("charges the cap on a £1,000 job", async () => {
+  it("charges the uncapped fee on a £1,000 job", async () => {
     const db = makeDb({ invoices: [invoiceRow({ total: 1000 })], freeJobs: 0 });
     await settle(db, "inv-1", "manual");
-    expect(db.jobs[0]!.fee_amount_pennies).toBe(990); // above the £960 knee, so capped
+    expect(db.jobs[0]!.fee_amount_pennies).toBe(1030); // 0.99% = 990p, + 39.6p
     expect(db.jobs[0]!.job_value_pennies).toBe(100_000);
   });
 
-  it("charges the cap on a £1,500 job", async () => {
+  it("charges the uncapped fee on a £1,500 job", async () => {
     const db = makeDb({ invoices: [invoiceRow({ total: 1500 })], freeJobs: 0 });
     await settle(db, "inv-1", "manual");
-    expect(db.jobs[0]!.fee_amount_pennies).toBe(990); // above the £960 knee, so capped
+    expect(db.jobs[0]!.fee_amount_pennies).toBe(1525); // 0.99% = 1485p, + 39.6p
     expect(db.jobs[0]!.fee_status).toBe("accrued");
   });
 
@@ -252,14 +252,14 @@ describe("settlePaidJob — manual settle fee banding", () => {
 
     // £1,500 net → 0.3% = £4.50, waived in full.
     expect(db.jobs[0]!.fee_amount_pennies).toBe(0);
-    expect(db.jobs[0]!.fee_waived_amount_pennies).toBe(990);
+    expect(db.jobs[0]!.fee_waived_amount_pennies).toBe(1525);
     expect(db.jobs[0]!.fee_status).toBe("not_applicable");
 
     // The invariant that replaces FEE-2's ceiling: waived plus payable is the
     // full computed fee, whatever the ceiling happens to be.
     const waived = db.jobs[0]!.fee_waived_amount_pennies as number;
     const payable = db.jobs[0]!.fee_amount_pennies as number;
-    expect(waived + payable).toBe(990);
+    expect(waived + payable).toBe(1525);
 
     // Free-job burn recorded in the ledger and reflected in the cache.
     expect(db.credit_events).toHaveLength(1);
@@ -272,7 +272,7 @@ describe("settlePaidJob — manual settle fee banding", () => {
     await settle(db, "inv-1", "manual");
 
     expect(db.jobs[0]!.fee_amount_pennies).toBe(0);
-    expect(db.jobs[0]!.fee_waived_amount_pennies).toBe(990);
+    expect(db.jobs[0]!.fee_waived_amount_pennies).toBe(8950);
     expect(db.jobs[0]!.fee_status).toBe("not_applicable");
   });
 });
@@ -323,7 +323,7 @@ describe("settlePaidJob — webhook vs manual race", () => {
     // Invoice flipped once; the loser's conditional update no-ops.
     expect(db.invoices[0]!.status).toBe("paid");
     // Fee accrued exactly once on the job.
-    expect(db.jobs[0]!.fee_amount_pennies).toBe(990); // £1,500 is above the £960 knee
+    expect(db.jobs[0]!.fee_amount_pennies).toBe(1525); // £1,500: 0.99% = 1485p, + 39.6p
     // Referral activated exactly once; a single referral_unlock ledger entry.
     expect(db.referrals[0]!.status).toBe("activated");
     const unlocks = db.credit_events.filter((e) => e.reason === "referral_unlock");
@@ -353,7 +353,7 @@ describe("settlePaidJob — deposit then final", () => {
     expect(db.invoices.find((i) => i.id === "inv-dep")!.status).toBe("paid");
     expect(db.invoices.find((i) => i.id === "inv-fin")!.status).toBe("paid");
     // Fee accrued exactly once, on the £1,500 job total (ladder: £4.50).
-    expect(db.jobs[0]!.fee_amount_pennies).toBe(990); // £1,500 is above the £960 knee
+    expect(db.jobs[0]!.fee_amount_pennies).toBe(1525); // £1,500: 0.99% = 1485p, + 39.6p
     expect(db.jobs[0]!.job_value_pennies).toBe(150_000);
     // No stray ledger entries (no allowance, no referral).
     expect(db.credit_events).toHaveLength(0);

@@ -20,38 +20,31 @@
 
 import { describe, expect, it } from "vitest";
 
-import {
-  FEE_CAP_BINDS_AT_PENNIES,
-  FEE_CAP_PENNIES,
-  FEE_FIXED_TENTHS,
-  motkoFeePennies,
-} from "@/lib/motko-fee";
+import { FEE_FIXED_TENTHS, motkoFeePennies } from "@/lib/motko-fee";
 import {
   FEE_FIXED_EXACT,
   FEE_SCHEDULE_SENTENCE,
   NO_MONTHLY_CHARGE_SENTENCE,
-  poundsFromPennies,
 } from "@/lib/pricing-facts";
 
 describe("the terms state the fee the app charges", () => {
-  it("names the cap, and the cap is what the function returns above it", () => {
-    expect(FEE_SCHEDULE_SENTENCE).toContain(poundsFromPennies(FEE_CAP_PENNIES));
+  it("says there is no maximum, and the function really has none", () => {
+    expect(FEE_SCHEDULE_SENTENCE).toMatch(/no maximum/i);
+    expect(FEE_SCHEDULE_SENTENCE).not.toMatch(/never more than/i);
+    expect(FEE_SCHEDULE_SENTENCE).not.toContain("£9.90");
 
-    // Not merely that the number appears — that it is true. A job above the
-    // knee pays exactly this, so "never more than" is a fact rather than a
-    // claim about a constant.
-    expect(motkoFeePennies(FEE_CAP_BINDS_AT_PENNIES * 10, 0)).toBe(FEE_CAP_PENNIES);
+    // Not merely that the words appear — that they are true. Each step up in
+    // the payment costs more, all the way out past anything a trade will take.
+    let previous = 0;
+    for (const pennies of [96_000, 100_000, 1_000_000, 100_000_000]) {
+      const fee = motkoFeePennies(pennies, 0);
+      expect(fee).toBeGreaterThan(previous);
+      previous = fee;
+    }
   });
 
-  it("names the job value where the cap starts biting, and it does bite there", () => {
-    expect(FEE_SCHEDULE_SENTENCE).toContain("£960");
-
-    // The claim is that the cap is REACHED at this value — so one penny of job
-    // below it must cost less, and the value itself must cost the cap exactly.
-    expect(motkoFeePennies(FEE_CAP_BINDS_AT_PENNIES, 0)).toBe(FEE_CAP_PENNIES);
-    expect(motkoFeePennies(FEE_CAP_BINDS_AT_PENNIES - 100, 0)).toBeLessThan(
-      FEE_CAP_PENNIES,
-    );
+  it("says the fee is on the payment excluding VAT", () => {
+    expect(FEE_SCHEDULE_SENTENCE).toMatch(/excluding VAT/i);
   });
 
   it("states the fixed component EXACTLY, not the rounded marketing figure", () => {
@@ -64,11 +57,11 @@ describe("the terms state the fee the app charges", () => {
     expect(FEE_FIXED_TENTHS).toBe(396);
   });
 
-  it("states a rate that produces the fee the function produces below the cap", () => {
+  it("states a rate that produces the fee the function produces ", () => {
     expect(FEE_SCHEDULE_SENTENCE).toContain("0.99%");
 
     // Read the sentence as arithmetic and check it against the function, at a
-    // value where the cap is not doing the work. This is what a contractor
+    // value. This is what a contractor
     // would do to verify a charge, so it is what the test does.
     const jobPennies = 50_000; // £500
     const stated = Math.round((jobPennies * 0.99) / 100 + FEE_FIXED_TENTHS / 10);
@@ -88,7 +81,6 @@ describe("the terms state the fee the app charges", () => {
       "0.2%",
       "0.15%",
       "£2.00 minimum",
-      "no maximum",
       "falls inside its band",
     ]) {
       expect(FEE_SCHEDULE_SENTENCE).not.toContain(retired);

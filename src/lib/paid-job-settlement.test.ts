@@ -33,13 +33,13 @@ describe("planPaidJobSettlement — fee outcome", () => {
     ]);
   });
 
-  it("accrues the capped fee for a £1,000 job once the allowance is exhausted", () => {
+  it("accrues the fee for a £1,000 job once the allowance is exhausted", () => {
     const plan = planPaidJobSettlement(facts({ freeJobsRemaining: 0, jobValuePennies: 100_000 }));
     expect(plan.fee).toEqual({
-      // £1,000 is above the £960 where the cap starts biting, so £9.90.
-      feeAmountPennies: 990,
-      feeNetPennies: 825,
-      feeVatPennies: 165,
+      // 0.99% of £1,000 is £9.90, plus 39.6p.
+      feeAmountPennies: 1030,
+      feeNetPennies: 858,
+      feeVatPennies: 172,
       feeWaivedAmountPennies: 0,
       feeWaivedReason: null,
       feeStatus: "accrued",
@@ -50,13 +50,13 @@ describe("planPaidJobSettlement — fee outcome", () => {
     expect(plan.ledger).toEqual([]);
   });
 
-  it("accrues the cap and no more, however large the job", () => {
+  it("accrues the uncapped fee, however large the job", () => {
     const plan = planPaidJobSettlement(facts({ freeJobsRemaining: 0, jobValuePennies: 5_000_000 }));
     // £50,000. Under the retired ladder this was £85 and rising without limit;
-    // the schedule caps every job at £9.90.
-    expect(plan.fee.feeAmountPennies).toBe(990);
-    expect(plan.fee.feeNetPennies).toBe(825);
-    expect(plan.fee.feeVatPennies).toBe(165);
+    // there is no cap now, so it is 0.99% plus 39.6p: £495.40.
+    expect(plan.fee.feeAmountPennies).toBe(49540);
+    expect(plan.fee.feeNetPennies).toBe(41283);
+    expect(plan.fee.feeVatPennies).toBe(8257);
     expect(plan.fee.feeStatus).toBe("accrued");
   });
 });

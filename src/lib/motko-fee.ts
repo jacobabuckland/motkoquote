@@ -1,36 +1,39 @@
-// The motko fee — a percentage plus a fixed component, capped.
+// The motko fee: a percentage plus a fixed component. No cap.
 //
-// motko only earns when a job is *paid*. The first `FREE_JOB_ALLOWANCE` paid
-// jobs per trade are free (fee waived). After that, per settlement:
+// motko earns one thing: a fee taken by Stripe, at source, when a customer pays
+// a trade by Pay by Bank. There is no subscription. Per payment:
 //
-//   0.99% + 39.6p, capped at £9.90
+//   0.99% + 39.6p of the payment's net (ex VAT) value, rounded once to the penny.
 //
-// SUB-3, from spec §3.2. It replaces the marginal ladder (0.3% / 0.2% / 0.15%,
-// £2 floor, no cap) that shipped as FEE-1…FEE-9, which lost money on every job
-// between roughly £293 and £2,000 — a band containing the median job.
+// (Jacob, 26 Dec 2026: the same rate and fixed part as before; only the £9.90
+// cap is gone. The fee base is unchanged.) A new trade gets one free credit,
+// which waives the whole fee on ONE Pay by Bank payment. Cash, cheque and
+// ordinary bank transfer carry no fee and use no credit.
 //
-// WHERE THE NUMBERS COME FROM. Stripe's Pay by Bank fee is 0.5% + 20p capped at
-// £5. motko is not yet VAT-registered and cannot reclaim the VAT on it, so the
-// real cost today is 0.6% + 24p capped at £6.00. The schedule above is exactly
-// 1.65× that, cap and knee included — which is why margin is always 0.65 × cost
-// and no job can lose money by construction. Free jobs are the only exception
-// and are deliberate.
-//
-// 1.65 IS THE DERIVATION, NOT A RUNTIME FACTOR. When motko registers for VAT
-// its cost drops back to 0.5% + 20p capped at £5; the charged fee does NOT
-// change and the extra margin is retained. Do not reintroduce the multiplier as
-// code — these are fixed constants that happen to have been derived that way.
-//
-// And never describe it to a trade as "Stripe's fee plus 65%": that stops being
-// true the day motko registers, and a trade can check it. Describe the rate.
+// WHAT A PAYMENT COSTS MOTKO. An earlier version of this comment said no job
+// could lose money by construction. That was wrong: it counted only the Pay by
+// Bank charge and left out Connect. The fuller cost, per payment, is:
+//   - Pay by Bank: 0.6% + 24p, capped at £6 (0.5% + 20p capped at £5, plus VAT
+//     motko cannot reclaim while it is not VAT-registered);
+//   - Connect payout: 0.25% + 10p per payout;
+//   - £2 per connected account paid out in the month.
+// Small payments and trades with many small payouts can therefore cost more
+// than they earn. The fee is a stated price, not a mark-up on any of these, and
+// must never be described to a trade as one.
 //
 // All amounts are in pennies (integers). The fee is taken at source: Stripe
 // deducts it from the customer's payment as an application_fee_amount on the
-// destination charge, so the trade receives the job value minus this fee (see
-// stripe-payments.ts). Jobs settled that way are recorded 'collected'
-// immediately. Only legacy jobs and hand-marked payments still 'accrue'.
+// destination charge, so the trade receives the payment minus this fee (see
+// stripe-payments.ts). Payments settled that way are recorded 'collected'
+// immediately. Only legacy jobs still 'accrue'.
 
-export const FREE_JOB_ALLOWANCE = 3;
+/**
+ * Free credits a NEW trade is granted. One constant for the three places that
+ * used to write it separately: this file, the signup ledger grant
+ * (`referral-signup.ts`) and the database default (migration 90). Existing
+ * balances are never reduced to it.
+ */
+export const FREE_JOB_ALLOWANCE = 1;
 
 // The schedule. The fixed component is 39.6p — not a whole number of pennies —
 // so it is held in TENTHS of a penny and the arithmetic is done at that scale,
@@ -38,11 +41,6 @@ export const FREE_JOB_ALLOWANCE = 3;
 // £100 is 138.6p, which is £1.39, and the spec's own table says so.
 export const FEE_RATE_BPS = 99; // 0.99% = 99 basis points
 export const FEE_FIXED_TENTHS = 396; // 39.6p, in tenths of a penny
-export const FEE_CAP_PENNIES = 990; // £9.90
-
-// The cap binds at exactly £960 — as does Stripe's own £6.00 cap, since the
-// whole function is 1.65× theirs. Above it every job pays £9.90 and costs £6.00.
-export const FEE_CAP_BINDS_AT_PENNIES = 96_000;
 
 /**
  * How much of the service fee one free-job credit waives.
@@ -100,12 +98,13 @@ export const waiverSplit = (
   return { waivedPennies, payablePennies: fullFeePennies - waivedPennies };
 };
 
-// The fee for a single paid job. `freeJobsRemaining` is the trade's cached free
-// allowance at the moment of payment; when > 0 the job is free and consumes one
-// credit (the caller records the `job_consumed` ledger event).
+// The fee for a single payment. `freeJobsRemaining` is the trade's cached free
+// allowance at the moment of payment; when > 0 the fee is waived. Whether a
+// credit is then USED is decided by the caller, and only for a Pay by Bank
+// payment (see paid-job-settlement.ts).
 //
-// PER SETTLEMENT, IN FULL. The percentage, the fixed component and the cap all
-// apply per charge, mirroring Stripe, whose own fee is per payment. A staged job
+// PER PAYMENT, IN FULL. The percentage and the fixed component both apply per
+// charge, mirroring Stripe, whose own fee is per payment. A staged job
 // pays this once per stage; nothing is apportioned across stages.
 export const motkoFeePennies = (
   jobValuePennies: number,
@@ -120,10 +119,10 @@ export const motkoFeePennies = (
 
   // Tenths of a penny throughout: (value × 99 / 10_000) × 10 is value × 99 / 1000.
   const rateTenths = (jobValuePennies * FEE_RATE_BPS) / 1_000;
-  const cappedTenths = Math.min(rateTenths + FEE_FIXED_TENTHS, FEE_CAP_PENNIES * 10);
+  const totalTenths = rateTenths + FEE_FIXED_TENTHS;
 
   // Round half up, once, at the end.
-  return Math.round(cappedTenths / 10);
+  return Math.round(totalTenths / 10);
 };
 
 /**

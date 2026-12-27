@@ -58,11 +58,11 @@ describe("createStripePayment", () => {
     expect(result.applicationFeePennies).toBe(832);
   });
 
-  it("charges the cap on a larger job", async () => {
-    // £2,000 is well above the £960 where the cap starts biting.
+  it("charges the uncapped fee on a larger job", async () => {
+    // £2,000: 0.99% = £19.80, + 39.6p = £20.20. No cap.
     await createStripePayment(input({ jobValuePennies: 200_000 }));
 
-    expect(paramsFromLastCall().application_fee_amount).toBe(990);
+    expect(paramsFromLastCall().application_fee_amount).toBe(2020);
   });
 
   it("omits application_fee_amount entirely on a free job below the floor", async () => {
@@ -91,7 +91,7 @@ describe("createStripePayment", () => {
     expect(result.applicationFeePennies).toBe(0);
   });
 
-  it("waives in full on a job large enough to hit the cap too", async () => {
+  it("waives in full on a large job too", async () => {
     const result = await createStripePayment(
       input({ jobValuePennies: 150_000, freeJobsRemaining: 1 }),
     );
