@@ -9,7 +9,7 @@ import { AccountPrompt } from "@/components/guest/account-prompt";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { mergeSowToolDelta, EMPTY_SOW_STATE } from "@/lib/schemas/sow";
-import { generateGuestReference } from "@/lib/guest/quote";
+import { generateGuestReference } from "@/lib/guest/reference";
 import {
   clearGuestArtefact,
   hasGuestArtefact,

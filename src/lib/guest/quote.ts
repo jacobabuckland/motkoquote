@@ -55,23 +55,7 @@ export type GuestQuote = {
   unpricedMaterials: boolean;
 };
 
-// A guest quote has no row and therefore no id to derive a reference from.
-// Generated client-side and carried on the artefact so the same reference
-// appears on screen and on the PDF.
-export const generateGuestReference = (): string => {
-  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  let out = "";
-  const bytes = new Uint8Array(8);
-  if (typeof globalThis.crypto?.getRandomValues === "function") {
-    globalThis.crypto.getRandomValues(bytes);
-    for (const byte of bytes) out += alphabet[byte % alphabet.length];
-    return out;
-  }
-  for (let i = 0; i < 8; i += 1) {
-    out += alphabet[Math.floor(Math.random() * alphabet.length)];
-  }
-  return out;
-};
+export { generateGuestReference } from "@/lib/guest/reference";
 
 export type DraftGuestQuoteInput = {
   sow: SowState;
