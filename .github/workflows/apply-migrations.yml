@@ -1,0 +1,99 @@
+name: Apply migrations
+
+# The ONLY way a migration reaches production. Manual trigger, main only:
+#
+#   1. Dry run: lists exactly which migrations are pending. Nothing is applied.
+#   2. Waits for your approval (the "production" environment's required reviewer).
+#      Approve from the GitHub mobile app. Read the dry-run summary first.
+#   3. `supabase db push`, then `supabase migration list`.
+#   4. Reads every new table and column back from PRODUCTION to prove it exists.
+#      The ledger alone is not proof (a ghost apply records a version while the
+#      DDL never ran), so a recorded-but-missing object fails this run.
+#
+# Schema precedes code: apply a migration BEFORE merging the code that uses it.
+#
+# One-time setup, in GitHub (Settings > Secrets and variables > Actions):
+#   SUPABASE_ACCESS_TOKEN   supabase.com > Account > Access Tokens
+#   SUPABASE_DB_PASSWORD    the project's database password
+#   SUPABASE_PROJECT_REF    the project reference (the id in the dashboard URL)
+# And Settings > Environments > New environment "production": tick "Required
+# reviewers" and add yourself; under "Deployment branches" choose main only.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: apply-migrations
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+  SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+
+jobs:
+  dry-run:
+    name: Dry run (nothing is applied)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      pending: ${{ steps.plan.outputs.pending }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Check the secrets are set
+        run: |
+          for v in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v is not set. Add it under Settings > Secrets and variables > Actions."; exit 1; fi
+          done
+      - name: Link the project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: Pending migrations (dry run)
+        id: plan
+        run: |
+          supabase db push --dry-run 2>&1 | tee dry-run.txt
+          {
+            echo "### Pending migrations (dry run, nothing applied)"
+            echo '```'
+            cat dry-run.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q "up to date" dry-run.txt; then
+            echo "pending=none" >> "$GITHUB_OUTPUT"
+          else
+            echo "pending=some" >> "$GITHUB_OUTPUT"
+          fi
+
+  apply:
+    name: Apply to production (needs your approval)
+    needs: dry-run
+    if: github.ref == 'refs/heads/main' && needs.dry-run.outputs.pending == 'some'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Link the project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: Work out which migrations are about to run
+        id: pending
+        run: |
+          supabase db push --dry-run 2>&1 | tee dry-run.txt
+          grep -oE '[0-9]{14}_[a-z0-9_]+\.sql|[0-9]+_[a-z0-9_]+\.sql' dry-run.txt | sort -u > pending.txt || true
+          cat pending.txt
+      - name: Apply
+        run: supabase db push --yes
+      - name: Ledger
+        run: supabase migration list
+      - name: Read the new tables and columns back from production
+        run: |
+          files=$(sed 's#^#supabase/migrations/#' pending.txt | tr '\n' ' ')
+          python3 scripts/ci/verify-applied-migrations.py $files | tee readback.txt
+          { echo "### Read back from production"; echo '```'; cat readback.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

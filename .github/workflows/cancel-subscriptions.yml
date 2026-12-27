@@ -1,0 +1,45 @@
+name: Cancel old subscriptions
+
+# Step 3 of the subscription removal. RUN ONLY AFTER the release that removed the
+# subscription is live (the old code treated a cancelled subscription as a
+# lock-out). Manual trigger, main only. Dry run first (lists every subscription;
+# changes nothing), then waits for your approval, then cancels. Safe to run twice.
+# If any subscription has ever taken a payment it changes nothing and says so:
+# that is a refund decision for a person.
+#
+# Extra secrets (Settings > Secrets and variables > Actions):
+#   STRIPE_SECRET_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+jobs:
+  dry-run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Dry run
+        run: npx tsx scripts/cancel-subscriptions.ts 2>&1 | tee dry.txt; { echo '### Dry run'; echo '```'; cat dry.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+  execute:
+    needs: dry-run
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Cancel
+        run: npx tsx scripts/cancel-subscriptions.ts --execute 2>&1 | tee run.txt; { echo '### Cancelled'; echo '```'; cat run.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
