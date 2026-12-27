@@ -114,10 +114,6 @@ export type SettlementPlan = {
   fee: JobFeeOutcome;
   ledger: LedgerEntry[];
   referralActivation: ReferralActivation;
-  // REF-3: Credits to bank for the referrer on every 5th activation.
-  // The caller creates rows in referral_credits for this contractor.
-  referralCreditsToBankForReferrer: number;
-  referralCreditRecipient: string | null;
 };
 
 export const planPaidJobSettlement = (facts: PaidJobFacts): SettlementPlan => {
@@ -260,8 +256,6 @@ export const planPaidJobSettlement = (facts: PaidJobFacts): SettlementPlan => {
   // the referrer, never the referee.
   // Tier: activations 1-4 grant +3, activations 5+ grant +5.
   let referralActivation: ReferralActivation = null;
-  let referralCreditsToBankForReferrer = 0;
-  let referralCreditRecipient: string | null = null;
 
   if (facts.isFirstPaidJob && facts.pendingReferral) {
     referralActivation = {
@@ -291,20 +285,11 @@ export const planPaidJobSettlement = (facts: PaidJobFacts): SettlementPlan => {
       });
     }
 
-    // REF-3: Bank a credit on every 5th activation. Credits accumulate without
-    // cap (unlike free jobs). Banking does NOT replace referral_unlock — both
-    // fire on the fifth activation.
-    if (reward.banksCredit) {
-      referralCreditsToBankForReferrer = 1;
-      referralCreditRecipient = facts.pendingReferral.referrerContractorId;
-    }
   }
 
   return {
     fee,
     ledger,
     referralActivation,
-    referralCreditsToBankForReferrer,
-    referralCreditRecipient,
   };
 };

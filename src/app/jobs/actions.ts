@@ -105,7 +105,6 @@ import {
 } from "@/lib/quote-send-guards";
 import { withCustomerDetailsFlag } from "@/lib/customer-details-guard";
 import { z } from "zod";
-import { accessRestrictedMessage, isAccessRestricted } from "@/lib/subscription";
 import { transcribeAudioForm } from "@/lib/voice/transcribe";
 import { extractSowFromTranscript } from "@/lib/voice/talk-first/extract";
 
@@ -180,17 +179,6 @@ export const createRealtimeSession = async (
     .eq("owner_user_id", user.id)
     .single();
   if (!contractor) throw new Error("No contractor profile — finish setup first");
-
-  // SUB-4: Check subscription status before allowing creation
-  const { data: projection } = await supabase
-    .from("subscription_projection")
-    .select("subscription_status")
-    .eq("contractor_id", contractor.id)
-    .maybeSingle();
-
-  if (isAccessRestricted(projection?.subscription_status ?? null)) {
-    throw actionableError(accessRestrictedMessage(projection?.subscription_status ?? null));
-  }
 
   // No knowledge retrieval here, deliberately — do not reinstate it.
   //
@@ -348,17 +336,6 @@ export const createManualJob = async (): Promise<{ jobId: string }> => {
     .eq("owner_user_id", user.id)
     .single();
   if (!contractor) throw new Error("No contractor profile — finish setup first");
-
-  // SUB-4: Check subscription status before allowing creation
-  const { data: projection } = await supabase
-    .from("subscription_projection")
-    .select("subscription_status")
-    .eq("contractor_id", contractor.id)
-    .maybeSingle();
-
-  if (isAccessRestricted(projection?.subscription_status ?? null)) {
-    throw actionableError(accessRestrictedMessage(projection?.subscription_status ?? null));
-  }
 
   const { data: newJob, error: jobError } = await supabase
     .from("jobs")
@@ -2209,7 +2186,7 @@ export const sendQuote = async (input: z.input<typeof sendQuoteSchema>) => {
         });
         if (result.activated) {
           console.log(
-            `[referral_activated_on_quote] referral=${result.referralId} free_jobs=${result.grantedFreeJobs} credit=${result.bankedCredit}`,
+            `[referral_activated_on_quote] referral=${result.referralId} free_jobs=${result.grantedFreeJobs}`,
           );
         }
       } catch (err) {
@@ -2682,15 +2659,6 @@ const talkFirstContractor = async () => {
 
 export const startTalkFirstCapture = async (): Promise<{ jobId: string }> => {
   const { supabase, contractor } = await talkFirstContractor();
-
-  const { data: projection } = await supabase
-    .from("subscription_projection")
-    .select("subscription_status")
-    .eq("contractor_id", contractor.id)
-    .maybeSingle();
-  if (isAccessRestricted(projection?.subscription_status ?? null)) {
-    throw actionableError(accessRestrictedMessage(projection?.subscription_status ?? null));
-  }
 
   const { data: job, error } = await supabase
     .from("jobs")

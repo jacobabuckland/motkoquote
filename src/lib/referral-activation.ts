@@ -33,7 +33,7 @@ const UNIQUE_VIOLATION = "23505";
 
 export type ReferralActivationResult =
   | { activated: false; reason: "no-pending-referral" | "referrer-missing" | "already-credited" }
-  | { activated: true; referralId: string; grantedFreeJobs: number; bankedCredit: boolean };
+  | { activated: true; referralId: string; grantedFreeJobs: number};
 
 export const activateReferralOnFirstQuote = async (
   admin: SupabaseClient,
@@ -115,13 +115,6 @@ export const activateReferralOnFirstQuote = async (
     });
   }
 
-  // REF-3: one banked month every fifth activation, on top of the free jobs.
-  if (reward.banksCredit) {
-    await admin.from("referral_credits").insert({
-      contractor_id: row.referrer_contractor_id,
-    });
-  }
-
   // Conditional on `status = 'pending'` so a lost race updates nothing rather
   // than re-stamping a referral another request already activated.
   await admin
@@ -134,6 +127,5 @@ export const activateReferralOnFirstQuote = async (
     activated: true,
     referralId: row.id,
     grantedFreeJobs: reward.grantedFreeJobs,
-    bankedCredit: reward.banksCredit,
   };
 };

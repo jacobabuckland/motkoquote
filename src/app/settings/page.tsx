@@ -4,7 +4,6 @@ import { ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { AppHeader } from "@/components/ui/app-header";
-import type { SubscriptionProjection } from "@/lib/subscription";
 // Namespace import, deliberately, and it must stay this way.
 //
 // tests/acceptance/359.test.tsx locates the notifications section by searching
@@ -29,12 +28,9 @@ import { StripeConnectSection } from "./stripe-connect-section";
 import { ReferralSection } from "./referral-section";
 import { DeleteAccount } from "./delete-account";
 import { SupportSection } from "./support-section";
-import { SubscriptionSection } from "./subscription-section";
-import { BillingSection } from "./billing-section";
 import { refreshAccountStatus } from "@/lib/stripe-connect";
 import type { NotificationEvent } from "@/lib/schemas/notification";
 import { Disclosure } from "@/components/ui/disclosure";
-import { cancelSubscription } from "./actions";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -85,18 +81,6 @@ export default async function SettingsPage() {
         .limit(5),
     ]);
 
-  // Fetch subscription projection for this contractor
-  const contractorIdForSubscription = contractor ? contractor.id : null;
-  const { data: subscriptionRow } = contractorIdForSubscription
-    ? await supabase
-        .from("subscription_projection")
-        .select(
-          "contractor_id, stripe_subscription_id, stripe_customer_id, subscription_status, trial_end, last_event_id, last_event_created",
-        )
-        .eq("contractor_id", contractorIdForSubscription)
-        .maybeSingle()
-    : { data: null };
-
   const disabledEvents =
     (prefs?.disabled_events as NotificationEvent[] | null) ?? [];
 
@@ -111,183 +95,6 @@ export default async function SettingsPage() {
     arrival_date: string | null;
     created_at: string;
   }[];
-
-  const subscription = (subscriptionRow as SubscriptionProjection | null) ?? null;
-
-  // ONE primitive, read once, used everywhere below — including inside the
-  // inline Server Action, which must never dereference `subscription` itself.
-  //
-  // The first cut of this page took `subscription.stripe_customer_id` in two
-  // places, each behind its own `if (subscription?.…)` guard. TypeScript was
-  // satisfied and production was not: /settings threw
-  // `TypeError: Cannot read properties of null (reading 'stripe_customer_id')`
-  // on every render, which took out the whole page — and with it both buttons on
-  // the allowance panel, since they are ordinary links to this route.
-  //
-  // A `const` string cannot be null-dereferenced, so hoisting removes the class
-  // rather than patching whichever of the two lines it was. It is also less
-  // code.
-  const stripeCustomerId = subscription?.stripe_customer_id ?? null;
-
-  // Read live from Stripe rather than cached in the projection: it owns the
-  // truth about payment methods, and a stale "card on file" here would be worse
-  // than a Stripe call — it would tell a trade they are covered when the next
-  // invoice is about to fail. One call, and only for a trade who has a
-  // subscription at all.
-  let hasCard = false;
-  if (stripeCustomerId) {
-    try {
-      const { default: Stripe } = await import("stripe");
-      const { hasPaymentMethodOnFile } = await import("@/lib/subscription");
-      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? "", {
-        apiVersion: "2026-07-29.dahlia",
-      });
-      hasCard = await hasPaymentMethodOnFile(stripe, stripeCustomerId);
-    } catch (err) {
-      // Settings must still render if Stripe is briefly unreachable. Failing
-      // closed shows "no card on file", which invites a harmless re-add rather
-      // than falsely reassuring.
-      console.error("Failed to read the payment method on file:", err);
-    }
-  }
-
-  // Server action wrapper to call cancelSubscription with the current contractor
-  const handleCancelSubscription = async () => {
-    "use server";
-    const cid = contractor ? contractor.id : null;
-    if (!cid) {
-      return { success: false, error: "No contractor found" };
-    }
-    const supabase = await createClient();
-    // Import Stripe on demand to avoid loading it in the client bundle
-    const { default: Stripe } = await import("stripe");
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? "", {
-      apiVersion: "2026-07-29.dahlia",
-    });
-    return cancelSubscription(supabase, stripe, cid);
-  };
-
-  // Starting a subscription from the app, which was not possible before.
-  //
-  // SUB-1 creates the subscription in `persistContractorSetup` and nowhere
-  // else. That is fine for a trade signing up today and leaves NO RECOVERY for
-  // anyone the silent creation missed — and it missed everyone: SUB-1 shipped
-  // on 6 Sep, every contractor in production completed setup before it, and
-  // `subscription_projection` is empty across the whole database. The section
-  // read "No active subscription found" beside no way to get one.
-  //
-  // THE ERROR IS NOT SWALLOWED, and that is deliberate. Setup wraps the same
-  // call in `catch { console.warn }`, which is why this has been failing
-  // unseen: Buckland Plastering's Stripe CUSTOMER exists and its SUBSCRIPTION
-  // does not, so `subscriptions.create` is throwing and nobody has ever read
-  // the reason. Surfacing it here is the same move N4.1 made for push — the
-  // person who can act on the failure gets told what it was.
-  //
-  // Idempotent through createSubscriptionForContractor: it returns any existing
-  // projection row rather than creating a second subscription, and keys both
-  // Stripe calls on the contractor id.
-  const handleStartSubscription = async () => {
-    "use server";
-    const cid = contractor ? contractor.id : null;
-    if (!cid) {
-      return { success: false, error: "No contractor found" };
-    }
-    const priceId = process.env.STRIPE_SUBSCRIPTION_PRICE_ID;
-    if (!priceId) {
-      return {
-        success: false,
-        error: "Billing isn't configured on this environment yet.",
-      };
-    }
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    const { default: Stripe } = await import("stripe");
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? "", {
-      apiVersion: "2026-07-29.dahlia",
-    });
-    try {
-      const { createSubscriptionForContractor } = await import("@/lib/subscription");
-      const { createAdminClient } = await import("@/lib/supabase/admin");
-      const { revalidatePath } = await import("next/cache");
-      await createSubscriptionForContractor(createAdminClient(), stripe, {
-        contractorId: cid,
-        email: user?.email ?? "",
-        companyName: contractor?.company_name ?? "",
-        priceId,
-      });
-      revalidatePath("/settings");
-      return { success: true };
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Couldn't start the subscription.",
-      };
-    }
-  };
-
-  /**
-   * Opens a Stripe Checkout session in `setup` mode — the card form itself.
-   *
-   * `setup` rather than `subscription`: the subscription already exists and is
-   * trialing, so this only needs to put a payment method on file. Creating a
-   * second subscription through Checkout would double-bill.
-   *
-   * The card is NOT attached here. `checkout.session.completed` in the Stripe
-   * webhook does that, from Stripe's own state, for the same reason nothing else
-   * in this module writes the projection locally — and because the trade may
-   * close the browser on Stripe's page, in which case the return never happens
-   * but the setup did.
-   */
-  const handleAddCard = async () => {
-    "use server";
-    const cid = contractor ? contractor.id : null;
-    if (!cid) {
-      return { success: false, error: "No contractor found" };
-    }
-    if (!stripeCustomerId) {
-      return {
-        success: false,
-        error: "Start your subscription first — there's nothing to bill yet.",
-      };
-    }
-
-    const { default: Stripe } = await import("stripe");
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? "", {
-      apiVersion: "2026-07-29.dahlia",
-    });
-
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
-    try {
-      const session = await stripe.checkout.sessions.create({
-        mode: "setup",
-        // REQUIRED in setup mode, and Stripe's error names only the parameter:
-        // "Missing required param: currency". A subscription-mode session infers
-        // it from the price; a setup-mode session has no line items to infer it
-        // from, so it must be stated. GBP because that is what the £9.99 price
-        // is denominated in — a mismatch here would collect a card that cannot
-        // be charged for the thing it was collected for.
-        currency: "gbp",
-        customer: stripeCustomerId,
-        // Carried so the webhook can find the contractor without a lookup, the
-        // same link every subscription webhook resolves through.
-        metadata: { contractor_id: cid },
-        success_url: `${appUrl}/settings?card=added#billing`,
-        cancel_url: `${appUrl}/settings#billing`,
-      });
-
-      if (!session.url) {
-        return { success: false, error: "Stripe returned no checkout URL." };
-      }
-      return { success: true, url: session.url };
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Couldn't open the card form.",
-      };
-    }
-  };
 
   // Stripe Connect onboarding completes on Stripe's hosted page, out of band.
   // If the contractor has started onboarding but payouts aren't enabled yet,
@@ -416,31 +223,6 @@ export default async function SettingsPage() {
               <ReferralSection
                 referralCode={contractor?.referral_code ?? null}
                 appUrl={process.env.NEXT_PUBLIC_APP_URL ?? ""}
-              />
-            </Disclosure>
-            <Disclosure
-              id="subscription"
-              title="Subscription"
-              defaultOpen={true}
-            >
-              <SubscriptionSection
-                projection={subscription}
-                currentPeriodEnd={null}
-                onCancel={handleCancelSubscription}
-                onStart={handleStartSubscription}
-              />
-            </Disclosure>
-            {/* Directly under Subscription: the two are one subject, and three
-                lockout messages send trades here by name. */}
-            <Disclosure
-              id="billing"
-              title="Billing"
-              defaultOpen={true}
-            >
-              <BillingSection
-                hasCard={hasCard}
-                hasSubscription={Boolean(stripeCustomerId)}
-                onAddCard={handleAddCard}
               />
             </Disclosure>
             <settingsClientModule.SettingsClient

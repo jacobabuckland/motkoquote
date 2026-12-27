@@ -2,12 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripeClient } from "@/lib/stripe-client";
 import { settlePaidJob } from "@/lib/settle-paid-job";
-import {
-  applySubscriptionEvent,
-  attachPaymentMethod,
-  endTrialIfAllowanceExhausted,
-  toSubscriptionEvent,
-} from "@/lib/subscription";
 import type Stripe from "stripe";
 
 // Single Stripe webhook endpoint for both halves of the migration:
@@ -285,138 +279,18 @@ export const POST = async (request: NextRequest) => {
     return NextResponse.json({ received: true });
   }
 
-  // ── Subscription state (SUB-1) ──
-  //
-  // `subscription_projection` is a projection of Stripe's state and this is the
-  // only thing that writes it. Replay and out-of-order delivery are decided in
-  // `projectSubscriptionEvent`, not here.
-  //
-  // A dropped event still answers 200. Returning non-2xx would make Stripe
-  // redeliver an event we have deliberately ignored, and keep redelivering it.
+  // There is no subscription any more, so nothing reads or writes subscription
+  // state. Events from the ones already created in Stripe (customer.subscription.*,
+  // their invoices, and setup-mode checkout sessions for cards) can still arrive
+  // until those are cancelled, and they are acknowledged with a 200 and ignored:
+  // a non-2xx would make Stripe retry an event nobody will ever act on.
   if (
-    event.type === "customer.subscription.created" ||
-    event.type === "customer.subscription.updated" ||
-    event.type === "customer.subscription.deleted"
+    event.type.startsWith("customer.subscription.") ||
+    event.type === "checkout.session.completed" ||
+    event.type.startsWith("setup_intent.") ||
+    event.type.startsWith("invoice.")
   ) {
-    const subscription = event.data.object as Stripe.Subscription;
-    const decision = await applySubscriptionEvent(
-      admin,
-      toSubscriptionEvent(event, subscription),
-    );
-
-    if (!decision.apply) {
-      console.log(
-        `[subscription_event_skipped] ${event.type} ${event.id} for ${subscription.id}: ${decision.reason}`,
-      );
-    }
-
-    return NextResponse.json({ received: true });
-  }
-
-  // The card the trade just entered on Stripe's hosted Checkout page.
-  //
-  // Attached HERE rather than on the return redirect, because the two are not
-  // equivalent: the trade may close the browser on Stripe's page, in which case
-  // the setup succeeded and the redirect never happened. Doing it on the webhook
-  // means the card lands whether or not they come back.
-  //
-  // `mode: "setup"` only — a subscription-mode session would mean a second
-  // subscription, and this trade already has one.
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
-
-    if (session.mode !== "setup") {
-      return NextResponse.json({ received: true });
-    }
-
-    const setupIntentId =
-      typeof session.setup_intent === "string"
-        ? session.setup_intent
-        : session.setup_intent?.id;
-    const customerId =
-      typeof session.customer === "string" ? session.customer : session.customer?.id;
-
-    if (!setupIntentId || !customerId) {
-      console.log(
-        `[card_setup_incomplete] ${event.id}: setup_intent=${setupIntentId ?? "none"} customer=${customerId ?? "none"}`,
-      );
-      return NextResponse.json({ received: true });
-    }
-
-    try {
-      const setupIntent = await stripe.setupIntents.retrieve(setupIntentId);
-      const paymentMethodId =
-        typeof setupIntent.payment_method === "string"
-          ? setupIntent.payment_method
-          : setupIntent.payment_method?.id;
-
-      if (!paymentMethodId) {
-        console.log(`[card_setup_no_payment_method] ${event.id} ${setupIntentId}`);
-        return NextResponse.json({ received: true });
-      }
-
-      // The subscription id comes from the projection rather than the session,
-      // which carries no subscription in setup mode.
-      const contractorId = session.metadata?.contractor_id ?? null;
-      const { data: projection } = contractorId
-        ? await admin
-            .from("subscription_projection")
-            .select("stripe_subscription_id")
-            .eq("contractor_id", contractorId)
-            .maybeSingle()
-        : { data: null };
-
-      await attachPaymentMethod(stripe, {
-        customerId,
-        subscriptionId:
-          (projection as { stripe_subscription_id: string } | null)?.stripe_subscription_id ??
-          null,
-        paymentMethodId,
-      });
-
-      console.log(`[card_attached] contractor=${contractorId ?? "unknown"} ${paymentMethodId}`);
-
-      // BILLING STARTS WHEN THE FREE JOBS ARE USED, which is what Settings →
-      // Billing has always told a trade: "Motko charges it £9.99 a month once
-      // your three free jobs are used." Until now the trial was only ended on the
-      // settlement path, so a trade whose allowance was already spent added a
-      // card and was charged nothing until their NEXT paid job — which could be
-      // weeks, and which the copy did not say. Jacob confirmed the copy is the
-      // truth (11 Sep); this is the line that makes the behaviour match it.
-      //
-      // `endTrialIfAllowanceExhausted` is unchanged and still decides: it ends
-      // nothing unless the allowance is spent AND the subscription is still
-      // trialing AND a card is now on file. A trade with free jobs left is
-      // untouched, which is the acceptance criterion it was built around.
-      //
-      // AFTER `attachPaymentMethod`, necessarily — the card check reads
-      // `invoice_settings.default_payment_method`, which the attach above is what
-      // sets.
-      //
-      // Its own try/catch, and deliberately NOT a 500. The card is attached by
-      // this point, and that is the part a redelivery exists to secure; failing
-      // the webhook here would retry the attach to fix a trial end. The
-      // settlement path still calls this too, so a failure now is retried on the
-      // next paid job exactly as before.
-      if (contractorId) {
-        try {
-          const outcome = await endTrialIfAllowanceExhausted(admin, stripe, contractorId);
-          console.log(
-            `[trial_end_on_card_added] contractor=${contractorId} ended=${outcome.ended}${
-              outcome.reason ? ` reason=${outcome.reason}` : ""
-            }`,
-          );
-        } catch (err) {
-          console.error(`[trial_end_on_card_added_failed] contractor=${contractorId}:`, err);
-        }
-      }
-    } catch (err) {
-      // A 500 here would make Stripe redeliver, which is what we want: the card
-      // exists and is simply not attached yet, so a retry can still fix it.
-      console.error(`[card_attach_failed] ${event.id}:`, err);
-      return NextResponse.json({ error: "Failed to attach payment method" }, { status: 500 });
-    }
-
+    console.log(`[subscription_event_ignored] ${event.type} ${event.id}`);
     return NextResponse.json({ received: true });
   }
 

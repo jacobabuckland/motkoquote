@@ -36,17 +36,13 @@ describe("what one activation is worth", () => {
     }
   });
 
-  it("banks a credit on every fifth activation, and only then", () => {
-    expect(planReferralReward({ activatedReferralCount: 4 }).banksCredit).toBe(false);
-    expect(planReferralReward({ activatedReferralCount: 5 }).banksCredit).toBe(true);
-    expect(planReferralReward({ activatedReferralCount: 9 }).banksCredit).toBe(false);
-    expect(planReferralReward({ activatedReferralCount: 10 }).banksCredit).toBe(true);
+  it("grants the established-tier free jobs on the fifth activation", () => {
+    const reward = planReferralReward({ activatedReferralCount: 5 });
+    expect(reward.grantedFreeJobs).toBe(REFERRAL_REWARD_ESTABLISHED_FREE_JOBS);
   });
 
-  it("banks a credit AND grants free jobs on the fifth — not one or the other", () => {
-    const reward = planReferralReward({ activatedReferralCount: 5 });
-    expect(reward.banksCredit).toBe(true);
-    expect(reward.grantedFreeJobs).toBe(REFERRAL_REWARD_ESTABLISHED_FREE_JOBS);
+  it("no longer banks a month of access: there is no subscription to extend", () => {
+    expect(planReferralReward({ activatedReferralCount: 5 })).not.toHaveProperty("banksCredit");
   });
 });
 
@@ -60,7 +56,7 @@ describe("the FEE-11 cap, which REF-4 is the first caller to actually feed", () 
     expect(reward.grantedFreeJobs).toBe(2);
   });
 
-  it("still activates and still banks the credit when the grant truncates to zero", () => {
+  it("still activates when the grant truncates to zero", () => {
     // Truncated, never refused: the referral activated and the referrer keeps
     // whatever else they earned.
     const reward = planReferralReward({
@@ -68,7 +64,6 @@ describe("the FEE-11 cap, which REF-4 is the first caller to actually feed", () 
       referrerFreeJobsRemaining: MAX_BANKED_FREE_JOBS,
     });
     expect(reward.grantedFreeJobs).toBe(0);
-    expect(reward.banksCredit).toBe(true);
   });
 
   it("never emits a negative grant for a balance already over the cap", () => {
@@ -116,13 +111,6 @@ describe("lifting the rules out left the settlement planner unchanged", () => {
     expect(unlock?.relatedReferralId).toBe("ref_1");
   });
 
-  it("still banks a credit for the referrer on their fifth", () => {
-    const plan = planPaidJobSettlement(facts({ activatedReferralCount: REFERRAL_CREDIT_EVERY }));
-
-    expect(plan.referralCreditsToBankForReferrer).toBe(1);
-    expect(plan.referralCreditRecipient).toBe("ctr_referrer");
-  });
-
   it("still does nothing when there is no pending referral", () => {
     // Which is the state REF-4 leaves it in: a quote already activated the
     // referral, so by the time the first paid job settles there is none pending
@@ -131,6 +119,5 @@ describe("lifting the rules out left the settlement planner unchanged", () => {
 
     expect(plan.ledger.find((e) => e.reason === "referral_unlock")).toBeUndefined();
     expect(plan.referralActivation).toBeNull();
-    expect(plan.referralCreditsToBankForReferrer).toBe(0);
   });
 });
