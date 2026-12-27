@@ -636,10 +636,14 @@ export const completeSowConversation = async (
       `${preNarrativeExtraction.job_type} ${preNarrativeExtraction.scope_items.join(" ")}`,
     ),
     findKnownMaterialPrices(contractor.id, preNarrativeExtraction.materials_mentioned),
-    generateSowNarrative(sowState, {
-      trade: contractor.trade,
-      companyName: contractor.company_name,
-    }),
+    generateSowNarrative(
+      sowState,
+      {
+        trade: contractor.trade,
+        companyName: contractor.company_name,
+      },
+      { contractorId: contractor.id, jobId },
+    ),
     getContractorTendencies(contractor.id),
     countLearnedQuotes(contractor.id),
   ]);
@@ -737,6 +741,7 @@ export const completeSowConversation = async (
         contractor_tendencies: contractorTendencies,
       },
       statedPrices,
+      { contractorId: contractor.id, jobId },
     );
 
     // The pricing contract: the LLM proposed structure only, code computes
@@ -1133,6 +1138,7 @@ export const redraftJob = async (
       contractor_tendencies: contractorTendencies,
     },
     statedPrices,
+    { contractorId: contractor.id, jobId },
   );
 
   const { lineItems: compiledItems, contractorFlags } = compileDraftToLineItems(
@@ -2675,7 +2681,8 @@ export const transcribeTalkFirstAudio = async (
   formData: FormData,
 ): Promise<{ text: string }> => {
   await talkFirstContractor();
-  return transcribeAudioForm(formData, "talk-first.webm");
+  const { contractor } = await talkFirstContractor();
+  return transcribeAudioForm(formData, "talk-first.webm", { contractorId: contractor.id });
 };
 
 const extractTalkFirstSchema = z.object({
@@ -2697,7 +2704,10 @@ export const extractTalkFirstJob = async (
     .single();
   if (!job) throw new Error("Job not found");
 
-  const sowState = await extractSowFromTranscript(transcript);
+  const sowState = await extractSowFromTranscript(transcript, {
+    contractorId: contractor.id,
+    jobId,
+  });
   await supabase.from("jobs").update({ sow_json: sowState, transcript }).eq("id", jobId);
   return { sowState };
 };

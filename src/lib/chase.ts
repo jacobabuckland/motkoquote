@@ -1,5 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { formatGBP } from "@/lib/format";
+import type { AiUsageContext } from "@/lib/ai-usage/context";
+import { recordAiUsage } from "@/lib/ai-usage/record";
+import { usageFromAnthropic } from "@/lib/ai-usage/estimate";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -11,7 +14,10 @@ type ChaseCopyInput = {
   itemType?: "invoice" | "payment";
 };
 
-export const draftChaseMessage = async (input: ChaseCopyInput): Promise<string> => {
+export const draftChaseMessage = async (
+  input: ChaseCopyInput,
+  usage?: AiUsageContext,
+): Promise<string> => {
   const tone =
     input.daysOverdue >= 14 ? "firm" : input.daysOverdue >= 7 ? "direct but polite" : "friendly reminder";
 
@@ -30,6 +36,15 @@ export const draftChaseMessage = async (input: ChaseCopyInput): Promise<string> 
           content: `Write a short payment chase email body (2-3 sentences, plain text, no subject line, no greeting, no sign-off) from ${input.companyName} to their customer ${input.customerName}. The ${itemLabel} for ${formatGBP(input.amount)} is ${input.daysOverdue} days overdue. Tone: ${tone}.`,
         },
       ],
+    });
+
+    recordAiUsage({
+      contractorId: usage?.contractorId ?? null,
+      jobId: usage?.jobId,
+      feature: "chase_copy",
+      provider: "anthropic",
+      model: "claude-haiku-4-5",
+      usage: usageFromAnthropic(message.usage),
     });
 
     const block = message.content[0];

@@ -7505,3 +7505,10 @@ Rationale: decision 5 made the old "this is one of your free jobs" on cash false
 Ticket: n/a (Jacob's brief, 26 Dec 2026)
 Reversible: yes
 Precedent: no
+
+## 2026-12-27 — PR 4: how AI cost per trade is recorded
+Decision: One table, `ai_usage_events` (migration 91, service role only), written by `recordAiUsage` at each provider call (Claude drafting, narrative, talk-first extraction, chase copy, receipt reading, the assistant; OpenAI transcription, embeddings) and, for the Realtime session that runs browser-to-OpenAI, by the browser posting `response.done` usage to the authenticated `/api/ai-usage/realtime` (trade from the session, model the server's, stored `client_estimate`). Cost is USD from one dated price table; a model with no published price is stored with its tokens and an EMPTY cost, never a guess; GBP conversion happens only in the report, with a rate the caller supplies. Recording is never awaited and swallows every failure. The guest funnel's Realtime session (no account) is not recorded. Report: `docs/queries/monthly-trade-margin.sql`.
+Rationale: decision 8 (26 Dec): record AI cost per trade, do not limit or charge it. A guessed price in a margin report reads as a fact.
+Ticket: n/a (Jacob's brief, 26 Dec 2026)
+Reversible: yes
+Precedent: yes

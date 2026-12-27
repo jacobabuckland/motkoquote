@@ -27,7 +27,7 @@ const buildQuoteContent = (input: SyncQuoteKnowledgeInput): string => {
 export const syncQuoteKnowledge = async (input: SyncQuoteKnowledgeInput): Promise<void> => {
   try {
     const content = buildQuoteContent(input);
-    const embedding = await embedText(content);
+    const embedding = await embedText(content, { contractorId: input.contractorId });
     const admin = createAdminClient();
 
     await admin
@@ -55,7 +55,7 @@ export const findSimilarPastJobs = async (
   limit = 3,
 ): Promise<string[]> => {
   try {
-    const embedding = await embedText(queryText);
+    const embedding = await embedText(queryText, { contractorId });
     const admin = createAdminClient();
 
     const { data, error } = await admin.rpc("match_knowledge_chunks", {
@@ -109,7 +109,7 @@ export const syncBusinessSetupKnowledge = async (
   try {
     const admin = createAdminClient();
     const content = buildBusinessSetupContent(state);
-    const embedding = await embedText(content);
+    const embedding = await embedText(content, { contractorId });
 
     await admin
       .from("knowledge_chunks")
@@ -128,7 +128,7 @@ export const syncBusinessSetupKnowledge = async (
 
     if (state.notes.length > 0) {
       const notesContent = `Notes from talking to ${state.company_name ?? "the contractor"}: ${state.notes.join(" | ")}`;
-      const notesEmbedding = await embedText(notesContent);
+      const notesEmbedding = await embedText(notesContent, { contractorId });
 
       await admin
         .from("knowledge_chunks")

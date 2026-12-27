@@ -1,5 +1,6 @@
 "use client";
 
+import { reportRealtimeUsage } from "@/lib/ai-usage/report-realtime-usage";
 import { useEffect, useRef, useState } from "react";
 import {
   classifyRealtimeConnectFailure,
@@ -475,6 +476,8 @@ export const CostIntake = ({ adapter }: { adapter: CostIntakeAdapter }) => {
             transcriptRef.current.push(data.transcript);
             setTranscript([...transcriptRef.current]);
           } else if (data.type === "response.done") {
+            // Cost only: the token usage, never what was said. Best effort.
+            reportRealtimeUsage(data);
             // Check session timeout
             const elapsed = sessionStartedAtRef.current
               ? Date.now() - sessionStartedAtRef.current

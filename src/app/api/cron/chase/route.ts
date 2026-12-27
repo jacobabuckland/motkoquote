@@ -259,7 +259,7 @@ export const GET = async (request: NextRequest) => {
         customerName: job.customer!.name,
         amount: invoice.amount,
         daysOverdue,
-      });
+      }, { contractorId: null, jobId: job.id });
 
       let waveSent = false;
       if (canEmail && (await claim(invoice.id, "email", template))) {
@@ -403,7 +403,7 @@ export const GET = async (request: NextRequest) => {
         amount: stage.amount_pennies,
         daysOverdue,
         itemType: "payment",
-      });
+      }, { contractorId: null, jobId: stage.job.id });
 
       let waveSent = false;
       if (canEmail && (await claimStage(stage.id, "email", template))) {

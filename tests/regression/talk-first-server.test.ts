@@ -113,7 +113,10 @@ describe("talk-first is gated on voice_v2", () => {
     h.state.voiceV2 = true;
     const { sowState } = await extractTalkFirstJob({ jobId: JOB, transcript: "a bathroom refit" });
 
-    expect(h.extractSowFromTranscript).toHaveBeenCalledWith("a bathroom refit");
+    expect(h.extractSowFromTranscript).toHaveBeenCalledWith(
+      "a bathroom refit",
+      expect.objectContaining({ contractorId: expect.any(String) }),
+    );
     expect(sowState).toEqual({ job_type: "bathroom" });
     expect(h.state.updated).toContainEqual(
       expect.objectContaining({ table: "jobs", sow_json: { job_type: "bathroom" }, transcript: "a bathroom refit" }),

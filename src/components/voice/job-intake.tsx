@@ -1,5 +1,6 @@
 "use client";
 
+import { reportRealtimeUsage } from "@/lib/ai-usage/report-realtime-usage";
 import { useEffect, useRef, useState } from "react";
 import {
   classifyRealtimeConnectFailure,
@@ -967,6 +968,8 @@ export const JobIntake = ({ adapter }: { adapter: JobIntakeAdapter }) => {
               text: data.transcript,
             });
           } else if (data.type === "response.done") {
+            // Cost only: the token usage, never what was said. Best effort.
+            reportRealtimeUsage(data);
             // The machine counts SPOKEN turns toward the hard caps (VOICE-1), pumps
             // the queue and ends the call on a cap. `skipUiTail` is the original
             // early return: a cap that started a detour or ended the call does not

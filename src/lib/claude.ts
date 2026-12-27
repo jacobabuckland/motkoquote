@@ -9,6 +9,9 @@ import type { SowState } from "@/lib/schemas/sow";
 import { DRAFTING_MODEL, DRAFTING_TEMPERATURE } from "@/lib/models";
 import type { StatedPrice } from "@/lib/schemas/stated-price";
 import { getChargeableStatedPrices } from "@/lib/voice/stated-prices";
+import type { AiUsageContext } from "@/lib/ai-usage/context";
+import { recordAiUsage } from "@/lib/ai-usage/record";
+import { usageFromAnthropic } from "@/lib/ai-usage/estimate";
 
 const client = () => new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -31,6 +34,7 @@ const extractJson = (text: string): unknown => {
 export const generateSowNarrative = async (
   sow: SowState,
   contractor: { trade: string | null; companyName: string },
+  usage?: AiUsageContext,
 ): Promise<string> => {
   const message = await client().messages.create({
     model: DRAFTING_MODEL,
@@ -99,6 +103,15 @@ export const generateSowNarrative = async (
     ],
   });
 
+  recordAiUsage({
+    contractorId: usage?.contractorId ?? null,
+    jobId: usage?.jobId,
+    feature: "sow_narrative",
+    provider: "anthropic",
+    model: DRAFTING_MODEL,
+    usage: usageFromAnthropic(message.usage),
+  });
+
   return message.content
     .filter((block) => block.type === "text")
     .map((block) => block.text)
@@ -136,6 +149,7 @@ export const draftQuoteLineItems = async (
   extraction: JobExtraction,
   contractor: ContractorContext,
   statedPrices: StatedPrice[] = [],
+  usage?: AiUsageContext,
 ): Promise<QuoteDraft> => {
   // Filter to chargeable stated prices (non-superseded, non-excluded, non-already_paid)
   const chargeablePrices = getChargeableStatedPrices(statedPrices);
@@ -256,6 +270,15 @@ export const draftQuoteLineItems = async (
         content: JSON.stringify({ job: extraction, contractor }),
       },
     ],
+  });
+
+  recordAiUsage({
+    contractorId: usage?.contractorId ?? null,
+    jobId: usage?.jobId,
+    feature: "quote_draft",
+    provider: "anthropic",
+    model: DRAFTING_MODEL,
+    usage: usageFromAnthropic(message.usage),
   });
 
   const text = message.content

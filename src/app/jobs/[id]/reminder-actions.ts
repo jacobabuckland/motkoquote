@@ -144,7 +144,7 @@ export const sendReminderNow = async (
     customerName: job.customer.name,
     amount: invoice.amount,
     daysOverdue: overdueBy,
-  });
+  }, { contractorId: null, jobId: job.id });
 
   const paymentUrl = `${process.env.NEXT_PUBLIC_APP_URL}/i/${invoice.id}`;
 
