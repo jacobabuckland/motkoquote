@@ -1,9 +1,9 @@
 {
-  "taken_at": "2026-12-27T19:09:03.991Z",
+  "taken_at": "2026-12-27T23:15:42.934Z",
   "main": {
-    "sha": "41d37460bf728ca4d38a1e02310741e3ec25e637",
+    "sha": "1b60dc38c1d006b31579da97ca6c1beb69fbe523",
     "ci": "green",
-    "run_url": "https://github.com/jacobabuckland/motkoquote/actions/runs/51971737192"
+    "run_url": "https://github.com/jacobabuckland/motkoquote/actions/runs/52183026389"
   },
   "live_checks": {
     "state": "red",
@@ -374,7 +374,7 @@
       "preview_url": null,
       "preview_status": "unknown",
       "halt_open": false,
-      "qa_rejections": 3
+      "qa_rejections": 2
     },
     "3d91e4f908b481f7aa4ddf0c8e041033": {
       "db": "roadmap",
