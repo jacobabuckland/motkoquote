@@ -20,6 +20,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { resolveAppHomeHref } from "@/lib/app-home";
 import {
   FEE_SCHEDULE_SENTENCE,
+  FREE_CREDIT_SENTENCE,
+  REFERRAL_REWARD_SENTENCE,
   REPRICE_RULE,
   NO_MONTHLY_CHARGE_SENTENCE,
 } from "@/lib/pricing-facts";
@@ -80,20 +82,14 @@ export default async function TermsPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-semibold">Free jobs and referrals</h2>
+            <h2 className="text-lg font-semibold">Free credits and referrals</h2>
+            <p>{FREE_CREDIT_SENTENCE}</p>
             <p>
-              Your first three jobs are free: a credit is applied to one
-              payment, not to a whole job, so a job paid in stages uses one
-              credit against one stage and the remaining stages are charged
-              normally. A credit covers the whole fee on the payment it is
-              applied to, whatever the job is worth.
+              A job paid in stages uses one credit against one payment, and the
+              other payments are charged. A credit covers the whole fee on the
+              payment it is applied to, whatever it is worth.
             </p>
-            <p>
-              Referring another tradesperson earns free jobs when they complete
-              their first paid job. Credits stack and do not expire, and you can
-              hold up to 10 at a time — a reward that would take you above that
-              is reduced to the room you have left.
-            </p>
+            <p>{REFERRAL_REWARD_SENTENCE}</p>
           </section>
 
           <section className="space-y-2">

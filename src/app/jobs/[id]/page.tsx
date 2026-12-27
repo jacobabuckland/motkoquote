@@ -704,6 +704,8 @@ export default async function JobPage({
                 }}
                 customerName={customerName}
                 termDays={invoiceTermDays}
+                quoteNetSubtotal={quoteNetSubtotal}
+                freeJobsRemaining={freeJobsRemaining}
                 paymentStages={paymentStages?.map((s) => ({
                   id: s.id,
                   stage_number: s.stage_number,
@@ -740,6 +742,8 @@ export default async function JobPage({
               }}
               customerName={customerName}
               termDays={invoiceTermDays}
+              quoteNetSubtotal={quoteNetSubtotal}
+              freeJobsRemaining={freeJobsRemaining}
               paymentStages={paymentStages?.map((s) => ({
                 id: s.id,
                 stage_number: s.stage_number,

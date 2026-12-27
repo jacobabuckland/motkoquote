@@ -11,6 +11,7 @@ import { InlineLink } from "@/components/ui/inline-link";
 import { ShareLinkButton } from "@/components/ui/share-link-button";
 import * as haptics from "@/lib/haptics";
 import { actionableMessage } from "@/lib/actionable-error";
+import { FeePreview } from "@/components/fee-preview";
 
 type Props = {
   quoteId: string;
@@ -32,9 +33,12 @@ type Props = {
    * 14-day default, which is what `defaultInvoiceDueDate` does with no argument.
    */
   termDays?: number;
+  /** The quote's net (ex VAT) subtotal and the trade's free credits, for the fee estimate. */
+  quoteNetSubtotal?: number;
+  freeJobsRemaining?: number;
 };
 
-export const CreateInvoiceForm = ({ quoteId, quoteTotal, previewAmounts, jobId, customerName, paymentStages, termDays }: Props) => {
+export const CreateInvoiceForm = ({ quoteId, quoteTotal, previewAmounts, jobId, customerName, paymentStages, termDays, quoteNetSubtotal, freeJobsRemaining }: Props) => {
   const router = useRouter();
   const [invoiceType, setInvoiceType] = useState<"deposit" | "final">("final");
   // Falls back to the quote total only where no preview was supplied — the
@@ -239,6 +243,15 @@ export const CreateInvoiceForm = ({ quoteId, quoteTotal, previewAmounts, jobId, 
         We work out the amount automatically — the deposit from your contract, or
         the balance left on the quote.
       </p>
+      {previewAmount != null && quoteNetSubtotal != null && quoteTotal > 0 && (
+        // This invoice's share of the quote's net value, so the VAT-free fee
+        // base stays in proportion to what is actually being invoiced.
+        <FeePreview
+          grossPennies={Math.round(previewAmount * 100)}
+          netPennies={Math.round(previewAmount * (quoteNetSubtotal / quoteTotal) * 100)}
+          freeCredits={freeJobsRemaining ?? 0}
+        />
+      )}
       {error && <p className="text-sm text-red">{error}</p>}
       <Button type="submit" disabled={isPending || sent} className="self-start">
         {sent ? "Sent ✓" : isPending ? "Sending…" : "Send invoice"}

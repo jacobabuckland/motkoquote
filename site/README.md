@@ -1,32 +1,23 @@
 # motko.co.uk Marketing Site
 
-> ⚠️ **NOT THE PUBLISHED SITE, AND NOT VERIFIED, as of 7 Sep 2026.** The live
-> marketing copy is published from the website itself, not from this directory
-> (Jacob, 7 Sep). `tests/regression/pricing-copy.test.ts` used to check every
-> figure in `pricing.html` against `motkoFeePennies`; SUB-3 removed that half,
-> because pinning a static file nobody deploys is worse than not checking —
-> a green suite read as "the site agrees with the charge" while the page
-> customers actually see was free to drift.
->
-> **The figures below and in `pricing.html` are stale.** They describe the
-> marginal ladder (0.3% / 0.2% / 0.15%, £2.00 minimum, no maximum) that SUB-3
-> replaced with a single rate: **0.99% + 39.6p per payment, capped at £9.90**,
-> the cap binding at a job value of £960. Read the current numbers off
-> `src/lib/pricing-facts.ts`, which derives them all from `motkoFeePennies` —
-> never from this file.
->
-> Either update this directory and restore the check, or delete it. Leaving it
-> here unverified is the state this warning exists to make visible.
+> ⚠️ **NOT THE PUBLISHED SITE, AND NOT VERIFIED.** The live marketing copy is
+> published from the website itself, not from this directory (Jacob, 7 Sep
+> 2026), and no test holds these files to the charge. They were rewritten on
+> 27 Dec 2026 for transaction-fee-only pricing (no monthly charge; 0.99% + 39.6p
+> of the payment excluding VAT, no maximum; one free credit on a first Pay by
+> Bank payment). If the charge changes again, read the numbers off
+> `src/lib/pricing-facts.ts`, which derives them from `motkoFeePennies`, and
+> never from this file. The published site needs the same change by hand.
 
 Static marketing site for motko, to be deployed to motko.co.uk (separate from the motko.app product).
 
 ## Structure
 
-- `index.html` - Homepage with "Your first three jobs are free" messaging, and
+- `index.html` - Homepage with "no monthly charge, first Pay by Bank payment has no fee" messaging, and
   the **only App Store link in either codebase** — motko.app is held to zero App
   Store references by `tests/regression/app-store-link.test.ts`, so if the
   listing moves, `site/index.html` is the one line to change.
-- `pricing.html` - Full pricing page with fee ladder and referral rewards
+- `pricing.html` - Full pricing page with the fee table and referral rewards
 - `styles.css` - Basic styling for the marketing site
 
 ## Deployment
@@ -41,7 +32,7 @@ Configure the deployment:
 ## Key Messaging
 
 ### Homepage
-- "Your first three jobs are free" (exact number "three")
+- "Your first Pay by Bank payment has no fee" and "no monthly charge"
 - No "free while in early access" or similar open-ended claims
 - No "beta" used to imply pricing
 
@@ -53,11 +44,10 @@ ladder in `src/lib/motko-fee.ts` and update the page to match what
 `tests/regression/pricing-copy.test.ts` then reports.
 
 **One fee:**
-- 0.3% of the first £5,000, 0.2% of the next £5,000, 0.15% above £10,000,
-  minimum £2.00, **no maximum**
-- **No payment-processing pass-through.** FEE-7 would have charged Stripe's
-  cost through and was dropped on 31 Aug (#475); motko absorbs it. Do not
-  reintroduce that claim without reviving the ticket first.
+- 0.99% of the payment (excluding VAT) plus 39.6p, rounded to the nearest
+  penny, **no maximum**
+- **No payment-processing pass-through.** The fee is a stated price, never
+  described as a mark-up on Stripe's price.
 
 **Key points:**
 - Charged on the job value **excluding VAT**
@@ -67,13 +57,14 @@ ladder in `src/lib/motko-fee.ts` and update the page to match what
 - motko is **not** VAT registered; fees are not VAT-inclusive
 
 **Referral rewards:**
-- 3 free jobs per referral who completes their first paid job
-- After 5 successful referrals: 5 free jobs per referral
-- Credits stack and accumulate
+- 3 free credits per referral who sends their first quote
+- After 5 successful referrals: 5 free credits per referral
+- Credits stack and do not expire; up to 10 held at once
 
-**Free job waiver rule:**
-- A credit applies to **one payment**, not a whole job
-- A credit waives up to £2.00 of the service fee; the rest is payable
+**Free credit rule:**
+- A new trade gets one. A credit applies to **one Pay by Bank payment**, not a
+  whole job, and waives the whole fee on it
+- Cash and ordinary bank transfer have no fee and do not use a credit
 
 ## Deployment Sequencing
 
@@ -84,11 +75,6 @@ and `tests/regression/pricing-copy.test.ts` now enforces it against
 
 FEE-7's processing pass-through was **dropped** (#475), so this page no longer
 describes one and there is no longer a code dependency holding the site back.
-
-The free-job waiver copy states the £2.00 cap, which is what
-`planPaidJobSettlement` does today. **FEE-11 (#466) removes that cap.** When it
-lands, this page and `src/lib/fee-copy.ts` change together — a regression test
-pins them to the code, so it will fail rather than drift.
 
 Still outstanding before this page goes live, both human rather than technical:
 the founder notice email to existing contractors, and the accountant's sign-off

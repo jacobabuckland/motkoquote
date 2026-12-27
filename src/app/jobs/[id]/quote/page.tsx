@@ -27,7 +27,7 @@ export default async function QuotePage({
   // as authorising the row, and the job page has always done both.
   const { data: contractor, error: contractorError } = await supabase
     .from("contractors")
-    .select("id, vat_registered")
+    .select("id, vat_registered, free_jobs_remaining")
     .eq("owner_user_id", user.id)
     .maybeSingle();
 
@@ -94,6 +94,7 @@ export default async function QuotePage({
           sentTotal={quote.sent_total ?? null}
           contractorFlags={(quote.contractor_flags_json as string[] | null) ?? []}
           vatRegistered={contractor.vat_registered ?? false}
+          freeJobsRemaining={Math.max(0, contractor.free_jobs_remaining ?? 0)}
           initialDepositPennies={(quote.deposit_pennies as number | null) ?? null}
           recordedQuote={{
             total: quote.total ?? 0,
