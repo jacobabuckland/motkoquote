@@ -1,0 +1,70 @@
+{
+ "journey": "public-smoke",
+ "network": "fast4g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-27T22:47:07.776Z",
+ "completed": true,
+ "timeToDoneMs": 7669,
+ "actions": {
+  "taps": 2,
+  "keystrokes": 0,
+  "screens": 2
+ },
+ "waits": [
+  {
+   "step": "open login",
+   "ms": 2851,
+   "cause": "network",
+   "slowRequest": "/favicon.ico",
+   "visibleProgress": false
+  },
+  {
+   "step": "go to sign up",
+   "ms": 364,
+   "cause": "network",
+   "slowRequest": "/favicon.ico",
+   "visibleProgress": true
+  }
+ ],
+ "slowestWaitMs": 2851,
+ "deadEnds": [],
+ "noise": 0,
+ "consoleErrors": [],
+ "failedRequests": [],
+ "screens": [
+  {
+   "step": "login",
+   "url": "/login",
+   "vitals": {
+    "lcp": 780,
+    "cls": 0.00016988525725975467,
+    "tbt": 207,
+    "inp": null
+   },
+   "jsBytes": 313060,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/instrument-check/shots/public-smoke-01-login.png"
+  },
+  {
+   "step": "signup",
+   "url": "/signup",
+   "vitals": {
+    "lcp": 256,
+    "cls": 0,
+    "tbt": 0,
+    "inp": null
+   },
+   "jsBytes": 313060,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/instrument-check/shots/public-smoke-02-signup.png"
+  }
+ ]
+}
