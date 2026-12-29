@@ -1,0 +1,73 @@
+{
+ "journey": "J2-returning-quote",
+ "network": "fast4g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:56:21.412Z",
+ "completed": true,
+ "timeToDoneMs": 8314,
+ "actions": {
+  "taps": 3,
+  "keystrokes": 139,
+  "screens": 2
+ },
+ "waits": [
+  {
+   "step": "open the app",
+   "ms": 2910,
+   "cause": "render",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 2910,
+ "deadEnds": [],
+ "noise": 0,
+ "consoleErrors": [],
+ "failedRequests": [
+  "GET /jobs net::ERR_ABORTED",
+  "GET /jobs/bd1cceb3-9435-4a15-b5bc-0512dbd829ab net::ERR_ABORTED",
+  "GET /jobs/1a5aa39f-cae9-4a0d-9e81-22fad8257457 net::ERR_ABORTED",
+  "GET /jobs/22e846c9-9ed1-4c20-b8e4-0724301e6c27 net::ERR_ABORTED",
+  "GET /settings net::ERR_ABORTED",
+  "GET /money net::ERR_ABORTED"
+ ],
+ "screens": [
+  {
+   "step": "home",
+   "url": "/dashboard",
+   "vitals": {
+    "lcp": 1124,
+    "cls": 0.00028275739149891235,
+    "tbt": 294,
+    "inp": null
+   },
+   "jsBytes": 317695,
+   "axe": {
+    "serious": 1,
+    "critical": 0,
+    "rules": [
+     "label-content-name-mismatch"
+    ]
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J2-returning-quote-01-home.png"
+  },
+  {
+   "step": "quote ready",
+   "url": "/dashboard",
+   "vitals": {
+    "lcp": 1124,
+    "cls": 0.00028275739149891235,
+    "tbt": 986,
+    "inp": 32
+   },
+   "jsBytes": 317695,
+   "axe": {
+    "serious": 1,
+    "critical": 0,
+    "rules": [
+     "label-content-name-mismatch"
+    ]
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J2-returning-quote-02-quote-ready.png"
+  }
+ ]
+}

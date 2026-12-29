@@ -1,0 +1,87 @@
+{
+ "journey": "J4-money",
+ "network": "fast4g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:57:22.456Z",
+ "completed": true,
+ "timeToDoneMs": 10028,
+ "actions": {
+  "taps": 4,
+  "keystrokes": 0,
+  "screens": 3
+ },
+ "waits": [
+  {
+   "step": "open the app",
+   "ms": 2898,
+   "cause": "render",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 2898,
+ "deadEnds": [],
+ "noise": 0,
+ "consoleErrors": [],
+ "failedRequests": [
+  "GET /jobs net::ERR_ABORTED",
+  "GET /jobs/ab06fbbc-631a-47c9-8cae-741511d4326f net::ERR_ABORTED",
+  "GET /jobs/ae64c12e-ec02-498b-a1fe-ef08044c3af9 net::ERR_ABORTED",
+  "GET /jobs/2387e432-c2af-4f95-aa23-94943425e1c1 net::ERR_ABORTED",
+  "GET /settings net::ERR_ABORTED",
+  "GET /money net::ERR_ABORTED",
+  "GET /jobs/e695609a-b63d-468c-aa09-e15e258ae3a6 net::ERR_ABORTED"
+ ],
+ "screens": [
+  {
+   "step": "money",
+   "url": "/money",
+   "vitals": {
+    "lcp": 1152,
+    "cls": 0.0003336537219687166,
+    "tbt": 291,
+    "inp": 32
+   },
+   "jsBytes": 317695,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J4-money-01-money.png"
+  },
+  {
+   "step": "overdue job",
+   "url": "/jobs/2387e432-c2af-4f95-aa23-94943425e1c1",
+   "vitals": {
+    "lcp": 1152,
+    "cls": 0.0003336537219687166,
+    "tbt": 975,
+    "inp": 32
+   },
+   "jsBytes": 323275,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J4-money-02-overdue-job.png"
+  },
+  {
+   "step": "reminder sent",
+   "url": "/jobs/2387e432-c2af-4f95-aa23-94943425e1c1",
+   "vitals": {
+    "lcp": 1152,
+    "cls": 0.0003336537219687166,
+    "tbt": 1147,
+    "inp": 32
+   },
+   "jsBytes": 420249,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J4-money-03-reminder-sent.png"
+  }
+ ]
+}

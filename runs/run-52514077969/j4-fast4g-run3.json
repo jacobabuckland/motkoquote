@@ -1,0 +1,86 @@
+{
+ "journey": "J4-money",
+ "network": "fast4g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:57:45.125Z",
+ "completed": true,
+ "timeToDoneMs": 10011,
+ "actions": {
+  "taps": 4,
+  "keystrokes": 0,
+  "screens": 3
+ },
+ "waits": [
+  {
+   "step": "open the app",
+   "ms": 2897,
+   "cause": "render",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 2897,
+ "deadEnds": [],
+ "noise": 0,
+ "consoleErrors": [],
+ "failedRequests": [
+  "GET /jobs net::ERR_ABORTED",
+  "GET /jobs/ab06fbbc-631a-47c9-8cae-741511d4326f net::ERR_ABORTED",
+  "GET /jobs/bd912b15-96b8-4f36-82df-f3c9c9d6e552 net::ERR_ABORTED",
+  "GET /jobs/113ed016-ab3b-4ac7-b86a-8655ca78f8f7 net::ERR_ABORTED",
+  "GET /settings net::ERR_ABORTED",
+  "GET /money net::ERR_ABORTED"
+ ],
+ "screens": [
+  {
+   "step": "money",
+   "url": "/money",
+   "vitals": {
+    "lcp": 1148,
+    "cls": 0.0003336537219687166,
+    "tbt": 297,
+    "inp": 32
+   },
+   "jsBytes": 317695,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J4-money-01-money.png"
+  },
+  {
+   "step": "overdue job",
+   "url": "/jobs/113ed016-ab3b-4ac7-b86a-8655ca78f8f7",
+   "vitals": {
+    "lcp": 1148,
+    "cls": 0.0003336537219687166,
+    "tbt": 929,
+    "inp": 32
+   },
+   "jsBytes": 323275,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J4-money-02-overdue-job.png"
+  },
+  {
+   "step": "reminder sent",
+   "url": "/jobs/113ed016-ab3b-4ac7-b86a-8655ca78f8f7",
+   "vitals": {
+    "lcp": 1148,
+    "cls": 0.0003336537219687166,
+    "tbt": 1099,
+    "inp": 32
+   },
+   "jsBytes": 420249,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J4-money-03-reminder-sent.png"
+  }
+ ]
+}

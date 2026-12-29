@@ -1,0 +1,658 @@
+{
+ "J1-first-quote": {
+  "screens": [
+   {
+    "file": "J1-first-quote-01-signup.png",
+    "scores": {
+     "next_step_obvious": 5,
+     "plain_language": 5,
+     "no_skippable_reading": 4,
+     "tap_targets_44px": 4,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "Placeholder text in the Password field ('At least 8 characters') is light grey on white, likely failing AA contrast (~2.5:1).",
+      "fix": "Darken placeholder text to at least #767676 on white, or move the hint text to a persistent label below the field."
+     },
+     {
+      "problem": "Placeholder text in the Referral code field ('If a trade gave you one') is light grey on white, likely failing AA contrast.",
+      "fix": "Use a darker placeholder colour or display hint text as static helper text beneath the input."
+     },
+     {
+      "problem": "'Sign in' inline link at the bottom has a small tap target — visually it appears to be under 44 px tall.",
+      "fix": "Increase the tappable area of 'Sign in' to at least 44×44 px using padding."
+     },
+     {
+      "problem": "No terms-of-service or privacy notice is shown before account creation, which could be a legal/trust issue for a new user.",
+      "fix": "Add a brief 'By creating an account you agree to our Terms & Privacy Policy' line with links above the CTA."
+     }
+    ]
+   },
+   {
+    "file": "J1-first-quote-02-after-sign-up.png",
+    "scores": {
+     "next_step_obvious": 2,
+     "plain_language": 3,
+     "no_skippable_reading": 3,
+     "tap_targets_44px": 2,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "The loading state button ('Creating account…') is grey on a dark-green background but the button itself is light grey with dark text — the greyed-out button text has low contrast against the light-grey button background (~2.8:1).",
+      "fix": "Ensure disabled/loading button text meets at least 3:1 contrast, or use a spinner overlay rather than greying out the button."
+     },
+     {
+      "problem": "No progress indicator (spinner, progress bar) is visible to tell the user something is happening; the only signal is the button label changing to 'Creating account…'.",
+      "fix": "Add a visible spinner icon inside the button and/or a brief status message below it so users know the system is working."
+     },
+     {
+      "problem": "All form fields are now blank and appear editable during the loading state, which could confuse users into re-entering data.",
+      "fix": "Disable and visually grey-out all input fields during submission to make the locked state obvious."
+     },
+     {
+      "problem": "Next step after loading is completely unclear — there is no indication of where the user will land.",
+      "fix": "Add a brief inline note such as 'You'll be taken to set up your business next' to set expectations."
+     }
+    ]
+   },
+   {
+    "file": "J1-first-quote-03-setup-saved.png",
+    "scores": {
+     "next_step_obvious": 2,
+     "plain_language": 4,
+     "no_skippable_reading": 3,
+     "tap_targets_44px": 4,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "A browser-native tooltip ('Please fill out this field.') appears anchored to the Rates row but is triggered by clicking 'Save details' without opening any sub-section. The user has not been told what field inside Rates is required.",
+      "fix": "Replace browser validation tooltips with inline error messages inside the relevant section. Automatically open and scroll to the section containing the error so the user can fix it."
+     },
+     {
+      "problem": "It is unclear which sections are mandatory vs optional — all five rows look identical, so a new user doesn't know where to start.",
+      "fix": "Mark required sections (e.g., with a 'Required' badge or asterisk) and consider showing a recommended completion order (numbered steps)."
+     },
+     {
+      "problem": "'Save details' button is half-width and left-aligned at the bottom, which is visually inconsistent with full-width CTAs seen elsewhere and easy to miss.",
+      "fix": "Make the 'Save details' button full-width and position it consistently at the bottom of the screen."
+     },
+     {
+      "problem": "'Set up by talking instead' button has very low contrast — light grey background with dark text (~3.5:1) and may not meet AA for a UI component.",
+      "fix": "Increase the button's text/background contrast or add a visible border so it reads as an interactive element at AA."
+     },
+     {
+      "problem": "Helper text 'Your details save automatically as you go.' contradicts the presence of a 'Save details' button at the bottom, causing confusion.",
+      "fix": "Either remove the 'Save details' button (if truly auto-saving) or change the helper text to clarify when saving occurs."
+     }
+    ]
+   },
+   {
+    "file": "J1-first-quote-04-type-the-quote.png",
+    "scores": {
+     "next_step_obvious": 2,
+     "plain_language": 3,
+     "no_skippable_reading": 1,
+     "tap_targets_44px": 4,
+     "text_contrast_AA": 2
+    },
+    "problems": [
+     {
+      "problem": "A raw developer error message is displayed to the end user: 'An error occurred in the Server Components render. The specific message is omitted in production builds…'. This is completely inappropriate in a production interface.",
+      "fix": "Catch server errors and display a friendly message such as 'Something went wrong. Please try again.' with a retry button. Never expose internal error details to end users."
+     },
+     {
+      "problem": "The raw error text is rendered in orange (~#D04000) on a white background — contrast ratio is approximately 3.0:1, failing WCAG AA for normal-weight body text (requires 4.5:1).",
+      "fix": "Use a darker red/orange (e.g., #B83C00) on white, or display error text in a standard dark colour on a tinted background that meets 4.5:1."
+     },
+     {
+      "problem": "The microphone icon button in the centre of the screen has no visible label; a new user may not know tapping it starts recording.",
+      "fix": "Add a short label beneath the microphone icon such as 'Tap to start' or rely on the 'Start talking' button as the sole primary action and remove the ambiguous standalone icon."
+     },
+     {
+      "problem": "Large empty whitespace above the microphone icon gives no context about what screen this is or what task the user is on (no heading or page title).",
+      "fix": "Add a clear heading such as 'Tell me about the job' above the microphone area so the user knows they are creating a quote."
+     },
+     {
+      "problem": "'Type the quote in instead' link has a small tap target height (appears ~36 px) and low-contrast underline-only styling on a white background.",
+      "fix": "Increase tap target to 44 px minimum height and ensure the link text colour meets 4.5:1 contrast against white."
+     }
+    ]
+   }
+  ]
+ },
+ "J2-returning-quote": {
+  "screens": [
+   {
+    "file": "J2-returning-quote-01-home.png",
+    "scores": {
+     "next_step_obvious": 2,
+     "plain_language": 3,
+     "no_skippable_reading": 3,
+     "tap_targets_44px": 3,
+     "text_contrast_AA": 4
+    },
+    "problems": [
+     {
+      "problem": "No clear entry point to start a new quote via chat; the primary CTA visible is 'Chase the payment' which pulls attention away from the user's goal of describing a job and getting a quote",
+      "fix": "Add a prominent 'New quote' or 'Start a job' button in the home screen hero area or as a persistent FAB so the quoting flow is immediately discoverable"
+     },
+     {
+      "problem": "'3 free jobs left' link uses white underlined text on a dark green background — the underline-only affordance is easy to miss and the touch target appears smaller than 44px tall",
+      "fix": "Make the link a pill/button with at least 44px height and ensure label clearly explains what tapping will do, e.g. 'You have 3 free jobs left — upgrade'"
+     },
+     {
+      "problem": "'Journey Owing hdwv' and 'Journey Draft hdwv' are placeholder/test names visible to the user, which are meaningless and erode trust",
+      "fix": "Replace all placeholder strings with realistic or anonymised real data before usability testing or production"
+     },
+     {
+      "problem": "Bottom nav label 'motko' is not plain language — users won't know this is the chat/home section",
+      "fix": "Replace 'motko' with a recognisable label such as 'Home' or 'Chat' and use a matching icon"
+     },
+     {
+      "problem": "The chat input field placeholder 'Message motko' at the bottom does not guide the user on how to describe a job to get a quote; there is no hint text about the AI quoting capability",
+      "fix": "Update placeholder to something like 'Describe a job to get a quote…' to signal the action the user should take"
+     }
+    ]
+   },
+   {
+    "file": "J2-returning-quote-02-quote-ready.png",
+    "scores": {
+     "next_step_obvious": 2,
+     "plain_language": 2,
+     "no_skippable_reading": 2,
+     "tap_targets_44px": 3,
+     "text_contrast_AA": 4
+    },
+    "problems": [
+     {
+      "problem": "Three nearly identical dark chat bubbles repeat the same dictated text with no visible differentiation — the user cannot tell which one is the final processed version or what has changed",
+      "fix": "Show only the confirmed/processed message once, or clearly label intermediate states (e.g. 'Transcribing…', 'Processing…', 'Quote ready') so the user understands what each bubble represents"
+     },
+     {
+      "problem": "No visible quote result, summary card, or CTA telling the user 'Your quote is ready — review and send'; the next step is completely hidden below the fold",
+      "fix": "After AI processing, scroll the chat to show the generated quote card with a clear 'Review quote' or 'Send quote' button visible without scrolling"
+     },
+     {
+      "problem": "Truncated subtitle text 'Draft quote waiting for you t…' and 'Draft quote waiting for you to ch…' cuts off the actionable instruction, forcing the user to tap to read it",
+      "fix": "Allow two lines of subtitle text or rewrite to fit in one line, e.g. 'Draft — tap to review and send'"
+     },
+     {
+      "problem": "'See all (5)' link has a small tap target and understated styling, risking it being overlooked when the user wants to find their new quote",
+      "fix": "Increase tap target to at least 44px height; consider surfacing the newly created quote more prominently rather than requiring the user to browse a list"
+     },
+     {
+      "problem": "'Journey Draft hdwv: Job' is a meaningless placeholder name shown in the top list items, reducing comprehension of which quote corresponds to the job just described",
+      "fix": "Display the customer name and job summary derived from the chat input, e.g. 'Dave Marsh – Consumer unit & downlights'"
+     },
+     {
+      "problem": "The 'Dave Marsh: general' entry shows £0.00 with no explanation, which may confuse the user into thinking the quote has no value",
+      "fix": "Show a pending state indicator (e.g. 'Price TBC') or suppress the amount until the quote has been priced"
+     }
+    ]
+   }
+  ]
+ },
+ "J3-fix-and-send": {
+  "screens": [
+   {
+    "file": "J3-fix-and-send-01-home.png",
+    "scores": {
+     "next_step_obvious": 2,
+     "plain_language": 3,
+     "no_skippable_reading": 3,
+     "tap_targets_44px": 4,
+     "text_contrast_AA": 4
+    },
+    "problems": [
+     {
+      "problem": "The draft quote the user needs to open is only partially visible at the bottom of the screen ('Journey Draft l81b: Job') with no clear affordance to tap it; it is cut off and competes with the dominant 'Chase the payment' CTA above it.",
+      "fix": "Surface the draft quote card fully in a 'Needs you' section with a clear 'Open draft' or 'Edit & send' button so the next step is immediately obvious without scrolling."
+     },
+     {
+      "problem": "The 'Chase the payment' card occupies most of the visible area and draws attention away from the actual task (editing and sending a draft quote), causing the user to focus on the wrong job.",
+      "fix": "Prioritise the draft quote that needs sending at the top of 'Needs you', or add a separate 'Drafts' section so draft quotes are not buried below overdue invoice prompts."
+     },
+     {
+      "problem": "'3 free jobs left >' is an underlined link in small text on a dark green background; the chevron is small and the touch target may be under 44px tall.",
+      "fix": "Increase the tap target height to at least 44px and ensure the contrast of the small underlined text meets AA against the dark green (#006400-equivalent) background."
+     },
+     {
+      "problem": "The bottom 'Message motko' input bar and microphone button partially obscure the draft quote card at the bottom of the screen.",
+      "fix": "Dock the message bar in a persistent but collapsible footer so it does not cover content cards the user needs to tap."
+     }
+    ]
+   },
+   {
+    "file": "J3-fix-and-send-02-jobs.png",
+    "scores": {
+     "next_step_obvious": 1,
+     "plain_language": 1,
+     "no_skippable_reading": 1,
+     "tap_targets_44px": 1,
+     "text_contrast_AA": 1
+    },
+    "problems": [
+     {
+      "problem": "The entire screen is a skeleton/loading state with no visible text, labels, or interactive elements. The user cannot identify the draft quote or take any action.",
+      "fix": "Show a loading indicator with a status message (e.g. 'Loading your jobs…') so users understand what is happening and are not presented with a completely blank, interaction-free screen."
+     },
+     {
+      "problem": "There is no way to distinguish which skeleton card corresponds to the draft quote; all cards look identical during loading.",
+      "fix": "Cache and display the last-known job list immediately while fresh data loads in the background (stale-while-revalidate), so the user can tap into the draft quote without waiting."
+     },
+     {
+      "problem": "All five criteria cannot be evaluated because no content is rendered; this represents a gap in the user journey where the user is blocked.",
+      "fix": "Reduce load time and/or implement optimistic UI so that the jobs list appears within 1 second on a typical mobile connection."
+     }
+    ]
+   },
+   {
+    "file": "J3-fix-and-send-03-job.png",
+    "scores": {
+     "next_step_obvious": 1,
+     "plain_language": 1,
+     "no_skippable_reading": 1,
+     "tap_targets_44px": 1,
+     "text_contrast_AA": 1
+    },
+    "problems": [
+     {
+      "problem": "The screen is a skeleton/loading state again; no text or interactive elements are visible. The user cannot see the quote, edit it, or proceed.",
+      "fix": "Cache and display the last-known job detail immediately while data loads. At minimum show the job title and a 'Loading…' spinner so the user knows they are in the right place."
+     },
+     {
+      "problem": "Two consecutive full-screen loading states (screens 02 and 03) create a double delay before the user reaches any editable content, significantly increasing perceived wait time.",
+      "fix": "Combine the jobs-list fetch and the job-detail prefetch so only one loading state is experienced, or navigate directly to the quote editor from the home screen card."
+     },
+     {
+      "problem": "Without visible content, all five usability criteria fail by default; there is no path forward the user can discover.",
+      "fix": "Implement skeleton screens with representative placeholder text and a visible primary action button (greyed out) so the layout is comprehensible before data arrives."
+     }
+    ]
+   },
+   {
+    "file": "J3-fix-and-send-04-quote-editor.png",
+    "scores": {
+     "next_step_obvious": 1,
+     "plain_language": 1,
+     "no_skippable_reading": 1,
+     "tap_targets_44px": 1,
+     "text_contrast_AA": 1
+    },
+    "problems": [
+     {
+      "problem": "The screen appears to be completely blank/white with no visible UI elements, text, fields, or buttons. The quote editor has apparently failed to render any content.",
+      "fix": "Ensure the quote editor view renders its content reliably; add an error state with a 'Retry' button if data fails to load, so the user is never left on a blank screen."
+     },
+     {
+      "problem": "This is the most critical screen for the user's task (changing a price, changing the deposit) and it shows nothing, completely blocking the journey.",
+      "fix": "Prioritise fixing the rendering failure on this screen. Use error boundaries to catch render errors and display a friendly error message with recovery options."
+     },
+     {
+      "problem": "Without any rendered content, the user has no way to change a price, change the deposit, or send the quote — the entire stated task fails at this step.",
+      "fix": "Conduct a technical audit of the quote editor component to identify why it renders blank. Add integration tests that verify key form fields (line item price, deposit field, send button) are present after navigation."
+     }
+    ]
+   },
+   {
+    "file": "J3-fix-and-send-05-sent.png",
+    "scores": {
+     "next_step_obvious": 3,
+     "plain_language": 3,
+     "no_skippable_reading": 2,
+     "tap_targets_44px": 3,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "The confirmation card says 'Quote saved — send the link yourself' because the system 'couldn't reach Journey', but the status badge already says 'Sent'. This contradiction will confuse the user about whether the quote was actually sent.",
+      "fix": "Use a single unambiguous status: either 'Sent' (if delivery was confirmed) or 'Not sent — copy the link below' (if delivery failed). Do not show both simultaneously."
+     },
+     {
+      "problem": "The 'Actions' section contains two paragraphs of explanatory text ('They haven't opened it yet. You'll get an email…' and 'This is one of your free jobs — no service fee when paid.') that the user must read to understand what to do next, adding cognitive load.",
+      "fix": "Move the free-job note to a less prominent secondary location (e.g. a tooltip or info icon). Keep the Actions card to a single sentence and a single CTA ('Copy quote link')."
+     },
+     {
+      "problem": "The 'Copy quote link' element appears to be a small inline text link (~18px tall tap target), which is likely below the 44px minimum touch target size.",
+      "fix": "Promote 'Copy quote link' to a full-width button with at least 44px height so it is easily tappable with a thumb."
+     },
+     {
+      "problem": "The 'Sent' badge text and the 'Job' subheading text appear in a medium grey colour on white background; the contrast ratio may fall below the WCAG AA threshold of 4.5:1 for normal text.",
+      "fix": "Darken the grey text to at least #767676 on white (4.54:1) or use a darker shade to ensure AA compliance for all body and label text."
+     },
+     {
+      "problem": "The 'Call' button at the very bottom of the screen is partially cut off, suggesting additional actions are hidden below the fold with no scroll indicator.",
+      "fix": "Ensure the bottom action buttons are fully visible or add a visible scroll indicator so the user knows more options exist below the visible area."
+     }
+    ]
+   }
+  ]
+ },
+ "J4-money": {
+  "screens": [
+   {
+    "file": "J4-money-01-money.png",
+    "scores": {
+     "next_step_obvious": 4,
+     "plain_language": 4,
+     "no_skippable_reading": 4,
+     "tap_targets_44px": 3,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "'Chase the payment' is a text link with no button affordance, making its tap target likely under 44px tall and visually easy to miss",
+      "fix": "Convert 'Chase the payment' to a full-height button (min 44px) with a clear button shape to signal interactivity"
+     },
+     {
+      "problem": "'Overdue' status badge (red text on pale pink) and 'Paid, last 30 days' (dark green on pale green) may not meet WCAG AA 4.5:1 contrast for small text",
+      "fix": "Darken the text colour or deepen the background tint on both summary badges to ensure ≥4.5:1 contrast ratio"
+     },
+     {
+      "problem": "Secondary label text ('owed across 2 invoices', 'Final invoice · due 10 days ago') is small and light on the dark green header or white background, risking contrast failure",
+      "fix": "Increase font size to at least 14px bold or verify contrast; use a lighter shade of white/near-white for text on dark header to confirm ≥4.5:1"
+     },
+     {
+      "problem": "The 'Awaiting payment' badge at the bottom of the screen is barely visible (very low contrast grey on white) and not clearly tappable",
+      "fix": "Increase contrast of badge text and ensure the row containing it has a full 44px tap target if it is interactive"
+     }
+    ]
+   },
+   {
+    "file": "J4-money-02-overdue-job.png",
+    "scores": {
+     "next_step_obvious": 1,
+     "plain_language": 1,
+     "no_skippable_reading": 1,
+     "tap_targets_44px": 1,
+     "text_contrast_AA": 1
+    },
+    "problems": [
+     {
+      "problem": "Screen appears to be in a loading/skeleton state with no visible text, labels, or interactive elements — the user cannot read anything or take any action",
+      "fix": "Show a proper loading indicator (spinner + 'Loading…' label) or ensure content renders before the screen is presented; never show a fully blank skeleton with no status message"
+     },
+     {
+      "problem": "No next step is communicated — the user has no idea what this screen is or what to do",
+      "fix": "Display at minimum a page title and a progress indicator so the user knows the app is working and what will appear"
+     },
+     {
+      "problem": "All tap targets are invisible/non-existent in this state so their size cannot be verified or used",
+      "fix": "Ensure interactive controls are rendered with visible labels before the screen is shown to the user"
+     }
+    ]
+   },
+   {
+    "file": "J4-money-03-reminder-sent.png",
+    "scores": {
+     "next_step_obvious": 3,
+     "plain_language": 3,
+     "no_skippable_reading": 3,
+     "tap_targets_44px": 4,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "'Sending…' button is in a disabled/loading state with low-contrast grey text on a grey background, giving no clear confirmation that the reminder has been sent or what happens next",
+      "fix": "Replace with a clear success state (e.g. '✓ Reminder sent') with sufficient contrast, then re-enable the button or change it to a relevant next action"
+     },
+     {
+      "problem": "Two small-print paragraphs ('Sends the next reminder now instead of waiting…' and 'This is one of your free jobs — no service fee…') require reading to understand context; this is skippable detail that slows the user",
+      "fix": "Move the fee information to a secondary info icon/tooltip; keep only the essential action description in one short sentence"
+     },
+     {
+      "problem": "'Job' subheading under the invoice name is vague — it does not tell the user what type of record they are viewing in context of chasing payment",
+      "fix": "Replace 'Job' with a more descriptive label such as 'Invoice' or 'Overdue invoice' to reinforce the context"
+     },
+     {
+      "problem": "The yellow 'Payment is overdue' banner and the red 'Actions' section text repeat the overdue message already shown in the badge, adding redundant reading load",
+      "fix": "Consolidate overdue status into one prominent banner; remove the duplicate red text in the Actions card"
+     },
+     {
+      "problem": "'Payment is overdue' on a pale yellow background may not achieve 4.5:1 contrast for body-weight text",
+      "fix": "Use a darker text colour (e.g. near-black) on the yellow banner, or switch to a higher-contrast colour pairing"
+     },
+     {
+      "problem": "The primary CTA reads 'Next: mark as paid' — this is misleading while the reminder is still sending; the user should not mark it paid before the customer has actually paid",
+      "fix": "Change the primary CTA to 'Done' or 'Back to invoices' after sending a reminder; surface 'Mark as paid' only when appropriate"
+     }
+    ]
+   }
+  ]
+ },
+ "J5-cost": {
+  "screens": [
+   {
+    "file": "J5-cost-01-job.png",
+    "scores": {
+     "next_step_obvious": 2,
+     "plain_language": 2,
+     "no_skippable_reading": 2,
+     "tap_targets_44px": 3,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "No visible 'Add cost' or 'Record cost' action on this screen; the primary CTA is 'Next: mark as paid', which is unrelated to the task of recording a cost. The user has no obvious path to record a cost from here.",
+      "fix": "Add a clearly labelled 'Add cost' or 'Record cost' button/link in the Actions section or as a bottom-bar action so the task entry point is immediately visible."
+     },
+     {
+      "problem": "The job title 'Journey Owing m9rp' uses an opaque internal code ('m9rp') that is meaningless to the user and forces them to decode context.",
+      "fix": "Display the job reference in a secondary style (smaller, labelled 'Ref:') and lead with a human-readable job name or customer name."
+     },
+     {
+      "problem": "The 'Actions' section contains a wall of small explanatory text ('Sends the next reminder now instead of waiting. 3 more will be left after it.' and a partially clipped line) that the user must read to understand what the action does. This is skippable reading that adds friction.",
+      "fix": "Collapse secondary descriptions behind a disclosure ('?') tooltip or 'Learn more' link so the action label alone is scannable."
+     },
+     {
+      "problem": "Red text in the Actions section ('This invoice is past its due date. Chase Journey for payment.') may not meet WCAG AA contrast on the light-grey card background.",
+      "fix": "Use a darker red (e.g. #b91c1c or darker) or switch to a standard dark-on-light error style to guarantee 4.5:1 contrast ratio."
+     },
+     {
+      "problem": "The 'Overdue' badge and 'Call' / 'Message' buttons appear smaller than 44 × 44 px; the badge in particular looks like a ~36 px tall chip.",
+      "fix": "Increase tap-target height to at least 44 px for all three chips, using padding if needed to avoid changing visual weight."
+     },
+     {
+      "problem": "The bottom 'Call' button is visually much smaller and lower-contrast than 'Next: mark as paid', yet both are primary actions; the asymmetry is confusing and 'Call' appears below 44 px tall.",
+      "fix": "Give both bottom buttons equal or deliberately tiered sizing; ensure the secondary 'Call' button is at least 44 × 44 px."
+     }
+    ]
+   },
+   {
+    "file": "J5-cost-02-cost-recorded.png",
+    "scores": {
+     "next_step_obvious": 2,
+     "plain_language": 3,
+     "no_skippable_reading": 2,
+     "tap_targets_44px": 3,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "It is unclear from this screen that a cost has just been successfully recorded. There is no confirmation message, success toast, or highlighted new cost entry. The user cannot confirm their action succeeded.",
+      "fix": "Show a brief success banner or highlight the newly added cost row (e.g. 'Cost of £64.50 added') immediately after recording so the user has clear feedback."
+     },
+     {
+      "problem": "The primary CTA remains 'Next: mark as paid' which is irrelevant to cost recording; there is no 'Add another cost' or 'Done' action visible, leaving the user uncertain about next steps for the cost workflow.",
+      "fix": "After recording a cost, surface contextually relevant actions such as 'Add another cost' or 'Done / Back to job' as the primary CTA."
+     },
+     {
+      "problem": "The disclaimer text 'Estimate only, not tax advice. Check with your accountant.' is small body text that interrupts the financial summary and forces the user to read it to know whether the figures are authoritative.",
+      "fix": "Move the disclaimer to a footnote area or place it behind an info icon so it does not break the reading flow of the financial summary."
+     },
+     {
+      "problem": "The VAT explanatory paragraph ('VAT wasn't recorded on this job's invoices, so this is the amount invoiced including any VAT. Profit below may be overstated by that VAT.') is long and uses accounting jargon mid-flow.",
+      "fix": "Condense to a single short line with an info icon for detail, e.g. 'VAT not recorded — profit may be overstated ⓘ'."
+     },
+     {
+      "problem": "'More options' card at the bottom is a vague label; users cannot predict what it contains, so they may tap it unnecessarily or miss it.",
+      "fix": "Replace with specific labelled options (e.g. 'Edit job', 'Delete job') or use a standard overflow menu icon with an accessible label."
+     },
+     {
+      "problem": "Grey label text ('Invoiced', 'Costs (net)', 'Activity') appears to use a light grey that may fall below 4.5:1 contrast ratio against the white/light background.",
+      "fix": "Darken secondary label text to at least #767676 on white (or verify contrast ratio and adjust to meet WCAG AA 4.5:1 for normal-weight text)."
+     }
+    ]
+   }
+  ]
+ },
+ "J6-customer": {
+  "screens": [
+   {
+    "file": "J6-customer-01-quote.png",
+    "scores": {
+     "next_step_obvious": 5,
+     "plain_language": 4,
+     "no_skippable_reading": 5,
+     "tap_targets_44px": 4,
+     "text_contrast_AA": 4
+    },
+    "problems": [
+     {
+      "problem": "Customer name shown as 'Journey Customer mqex' — looks like a system test slug, not a real name, which may confuse real customers",
+      "fix": "Display the customer's actual name or omit the subtitle if it adds no value to the customer"
+     },
+     {
+      "problem": "'Decline quote' is a plain text link with no visible tap target boundary; at ~30px tall it likely falls below 44px minimum",
+      "fix": "Make 'Decline quote' a full-width outlined button with at least 44px height to ensure reliable tapping"
+     },
+     {
+      "problem": "'Download PDF' link tap target appears small (~30px height) and left-aligned without padding",
+      "fix": "Increase the touch area to at least 44×44px by adding vertical padding around the link"
+     },
+     {
+      "problem": "The two line items (£560 + £180 = £740) do not sum to the stated total of £888; discrepancy may concern the customer",
+      "fix": "Ensure line items add up to the total, or display any additional charges (e.g. VAT, labour) as explicit line items"
+     }
+    ]
+   },
+   {
+    "file": "J6-customer-02-accepted.png",
+    "scores": {
+     "next_step_obvious": 1,
+     "plain_language": 3,
+     "no_skippable_reading": 4,
+     "tap_targets_44px": 3,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "No next-step CTA after accepting — the user is left on a confirmation banner with no clear path to the contract signing step",
+      "fix": "Add a prominent 'Continue to sign contract' button directly below or replacing the confirmation banner"
+     },
+     {
+      "problem": "Green text ('You accepted this quote.') on a light-green background may fail WCAG AA contrast ratio (est. ~2.5:1)",
+      "fix": "Use dark green text (e.g. #1a4a2e) on the light-green background, or use a white/dark background to ensure ≥4.5:1 contrast"
+     },
+     {
+      "problem": "Confirmation banner does not explain what happens next (contract will be sent, next action needed, etc.)",
+      "fix": "Add a brief sentence: e.g. 'Next: review and sign the contract below' or auto-navigate to the contract screen"
+     },
+     {
+      "problem": "'Download PDF' link tap target is too small (~30px)",
+      "fix": "Increase touch area to at least 44px height"
+     }
+    ]
+   },
+   {
+    "file": "J6-customer-03-contract.png",
+    "scores": {
+     "next_step_obvious": 3,
+     "plain_language": 3,
+     "no_skippable_reading": 2,
+     "tap_targets_44px": 3,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "The total quote value on the contract (£1,488) does not match the quote total (£888) with no explanation, which will alarm the user",
+      "fix": "Ensure amounts are consistent across screens, or clearly explain any difference (e.g. additional scope, VAT)"
+     },
+     {
+      "problem": "Checkbox label is a long legal paragraph (~4 lines) that users will skip; combined with redundant instructional text at the bottom it creates double reading burden",
+      "fix": "Shorten the checkbox label to 'I agree to the contract terms' and move the legal detail to a collapsible section or linked page"
+     },
+     {
+      "problem": "Instructional footer text ('Type your full name and tick the box above to enable signing') duplicates information already on screen and is in low-contrast grey on white",
+      "fix": "Remove the footer hint; instead use inline validation on the button (keep it disabled with a tooltip until conditions are met)"
+     },
+     {
+      "problem": "Checkbox (~20×20px) is well below the 44px minimum tap target",
+      "fix": "Wrap the checkbox and its label in a full-row tap target of at least 44px height; increase the visible checkbox to ≥24px"
+     },
+     {
+      "problem": "'Sign contract' button appears greyed out/disabled; it is unclear to the user what they must do to enable it without reading small text",
+      "fix": "Display an inline prompt adjacent to the button (e.g. a tooltip or badge) that briefly states the remaining required actions"
+     },
+     {
+      "problem": "'Decline contract' text link has insufficient tap target height",
+      "fix": "Convert to a full-width outlined button with ≥44px height"
+     }
+    ]
+   },
+   {
+    "file": "J6-customer-04-signed.png",
+    "scores": {
+     "next_step_obvious": 1,
+     "plain_language": 4,
+     "no_skippable_reading": 4,
+     "tap_targets_44px": 3,
+     "text_contrast_AA": 3
+    },
+    "problems": [
+     {
+      "problem": "No CTA or link to the invoice after signing — user has completed signing but has no way to reach the invoice without a separate link/email",
+      "fix": "Add a 'View your invoice' button prominently below the confirmation banner to guide the user forward"
+     },
+     {
+      "problem": "Green text on light-green background in the confirmation banner likely fails WCAG AA contrast",
+      "fix": "Use dark green (#1a4a2e or darker) on the light-green background to achieve ≥4.5:1 contrast ratio"
+     },
+     {
+      "problem": "'Download PDF' link tap target is too small (~30px height)",
+      "fix": "Increase touch area to at least 44px height"
+     },
+     {
+      "problem": "Page heading still says 'Contract for Journey Signer mqex' — the journey/test identifier is exposed to the end user",
+      "fix": "Display the customer's real name or a friendly label such as 'Your contract with Harrison Electrical'"
+     }
+    ]
+   },
+   {
+    "file": "J6-customer-05-invoice.png",
+    "scores": {
+     "next_step_obvious": 1,
+     "plain_language": 3,
+     "no_skippable_reading": 3,
+     "tap_targets_44px": 4,
+     "text_contrast_AA": 4
+    },
+    "problems": [
+     {
+      "problem": "Missing word in warning banner: 'Harrison Electricalhasn't' — no space between company name and contraction",
+      "fix": "Fix the copy to read 'Harrison Electrical hasn't finished setting up payments yet.'"
+     },
+     {
+      "problem": "No payment action is available; the customer is told to 'get in touch' but there is no phone number, email, or contact button",
+      "fix": "Display the trader's contact details (phone/email) directly in the banner, or add a 'Contact Harrison Electrical' button"
+     },
+     {
+      "problem": "Yellow banner background with near-black text may pass contrast, but yellow conveys 'warning/error' — a customer might think something has gone wrong rather than understanding this is a normal offline-payment situation",
+      "fix": "Use a neutral blue or grey informational banner style and rewrite copy to be reassuring: e.g. 'Pay by bank transfer — details below' (if applicable)"
+     },
+     {
+      "problem": "Invoice amount (£1,344) does not obviously reconcile with either the quote (£888) or contract (£1,488); no breakdown is visible at first scroll",
+      "fix": "Include a line-item breakdown on the invoice, or show a clear summary explaining deposit already paid and balance due"
+     },
+     {
+      "problem": "No next step — the journey ends with an instruction to contact the trader manually, which breaks the digital flow",
+      "fix": "Either integrate a payment method (card, bank transfer link) or at minimum surface the trader's contact details with a one-tap call/email action"
+     }
+    ]
+   }
+  ]
+ }
+}

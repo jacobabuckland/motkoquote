@@ -1,0 +1,116 @@
+{
+ "journey": "J1-first-quote",
+ "network": "fast4g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:51:35.675Z",
+ "completed": false,
+ "timeToDoneMs": 87171,
+ "actions": {
+  "taps": 11,
+  "keystrokes": 70,
+  "screens": 4
+ },
+ "waits": [
+  {
+   "step": "open sign up",
+   "ms": 2840,
+   "cause": "render",
+   "visibleProgress": false
+  },
+  {
+   "step": "go to setup",
+   "ms": 817,
+   "cause": "render",
+   "visibleProgress": false
+  },
+  {
+   "step": "start a quote",
+   "ms": 534,
+   "cause": "render",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 2840,
+ "deadEnds": [
+  "\"save details\" did nothing (no change, no navigation, no request)"
+ ],
+ "noise": 0,
+ "consoleErrors": [
+  "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ ],
+ "failedRequests": [
+  "GET /dashboard net::ERR_ABORTED",
+  "POST /jobs/new 500"
+ ],
+ "screens": [
+  {
+   "step": "signup",
+   "url": "/signup",
+   "vitals": {
+    "lcp": 768,
+    "cls": 0,
+    "tbt": 235,
+    "inp": null
+   },
+   "jsBytes": 313212,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J1-first-quote-01-signup.png"
+  },
+  {
+   "step": "after sign up",
+   "url": "/signup",
+   "vitals": {
+    "lcp": 768,
+    "cls": 0,
+    "tbt": 903,
+    "inp": 56
+   },
+   "jsBytes": 313956,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J1-first-quote-02-after-sign-up.png"
+  },
+  {
+   "step": "setup saved",
+   "url": "/setup",
+   "vitals": {
+    "lcp": 560,
+    "cls": 0,
+    "tbt": 42,
+    "inp": 24
+   },
+   "jsBytes": 391254,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J1-first-quote-03-setup-saved.png"
+  },
+  {
+   "step": "type the quote",
+   "url": "/jobs/new",
+   "vitals": {
+    "lcp": 280,
+    "cls": 0,
+    "tbt": 2,
+    "inp": null
+   },
+   "jsBytes": 395184,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J1-first-quote-04-type-the-quote.png"
+  }
+ ],
+ "failure": "locator.fill: Timeout 30000ms exceeded. Call log:   - waiting for locator('textarea').first()"
+}

@@ -1,0 +1,136 @@
+{
+ "journey": "J3-fix-and-send",
+ "network": "slow3g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:59:20.434Z",
+ "completed": true,
+ "timeToDoneMs": 27696,
+ "actions": {
+  "taps": 9,
+  "keystrokes": 5,
+  "screens": 5
+ },
+ "waits": [
+  {
+   "step": "open the app",
+   "ms": 10328,
+   "cause": "render",
+   "visibleProgress": false
+  },
+  {
+   "step": "Price it up",
+   "ms": 1881,
+   "cause": "network",
+   "slowRequest": "/jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6/quote",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 10328,
+ "deadEnds": [],
+ "noise": 0,
+ "consoleErrors": [],
+ "failedRequests": [
+  "GET /jobs net::ERR_ABORTED",
+  "GET /jobs/ab06fbbc-631a-47c9-8cae-741511d4326f net::ERR_ABORTED",
+  "GET /jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6 net::ERR_ABORTED",
+  "GET /jobs/9bd434bf-2afd-4e67-9439-5ea6ac091e72 net::ERR_ABORTED",
+  "GET /settings net::ERR_ABORTED",
+  "GET /money net::ERR_ABORTED",
+  "GET /dashboard net::ERR_ABORTED",
+  "GET /jobs net::ERR_ABORTED",
+  "GET /jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6 net::ERR_ABORTED",
+  "GET /jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6/quote net::ERR_ABORTED",
+  "GET /jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6/add-cost-voice net::ERR_ABORTED",
+  "GET /jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6 net::ERR_ABORTED",
+  "GET /jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6 net::ERR_ABORTED"
+ ],
+ "screens": [
+  {
+   "step": "home",
+   "url": "/dashboard",
+   "vitals": {
+    "lcp": 4332,
+    "cls": 0.0006735214248505027,
+    "tbt": 295,
+    "inp": null
+   },
+   "jsBytes": 317695,
+   "axe": {
+    "serious": 1,
+    "critical": 0,
+    "rules": [
+     "label-content-name-mismatch"
+    ]
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J3-fix-and-send-01-home.png"
+  },
+  {
+   "step": "jobs",
+   "url": "/jobs",
+   "vitals": {
+    "lcp": 4332,
+    "cls": 0.0006735214248505027,
+    "tbt": 1301,
+    "inp": 32
+   },
+   "jsBytes": 317695,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J3-fix-and-send-02-jobs.png"
+  },
+  {
+   "step": "job",
+   "url": "/jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6",
+   "vitals": {
+    "lcp": 4332,
+    "cls": 0.0006735214248505027,
+    "tbt": 1509,
+    "inp": 32
+   },
+   "jsBytes": 321063,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J3-fix-and-send-03-job.png"
+  },
+  {
+   "step": "quote editor",
+   "url": "/jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6/quote",
+   "vitals": {
+    "lcp": 4332,
+    "cls": 0.0006735214248505027,
+    "tbt": 1676,
+    "inp": 32
+   },
+   "jsBytes": 418037,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J3-fix-and-send-04-quote-editor.png"
+  },
+  {
+   "step": "sent",
+   "url": "/jobs/5135fedd-5317-4b8e-80ef-64e8d35288a6",
+   "vitals": {
+    "lcp": 4332,
+    "cls": 0.0011374338741181776,
+    "tbt": 2011,
+    "inp": 40
+   },
+   "jsBytes": 443874,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J3-fix-and-send-05-sent.png"
+  }
+ ]
+}

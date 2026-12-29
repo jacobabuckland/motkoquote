@@ -1,0 +1,99 @@
+{
+ "journey": "J4-money",
+ "network": "slow3g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:59:49.450Z",
+ "completed": true,
+ "timeToDoneMs": 18564,
+ "actions": {
+  "taps": 4,
+  "keystrokes": 0,
+  "screens": 3
+ },
+ "waits": [
+  {
+   "step": "open the app",
+   "ms": 10360,
+   "cause": "render",
+   "visibleProgress": false
+  },
+  {
+   "step": "open Money",
+   "ms": 604,
+   "cause": "network",
+   "slowRequest": "/money",
+   "visibleProgress": false
+  },
+  {
+   "step": "send a reminder",
+   "ms": 1849,
+   "cause": "network",
+   "slowRequest": "/jobs/f7122a4f-31cc-4b4c-a8f5-68a9e580a8db",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 10360,
+ "deadEnds": [],
+ "noise": 1,
+ "consoleErrors": [],
+ "failedRequests": [
+  "GET /money net::ERR_ABORTED",
+  "GET /money net::ERR_ABORTED",
+  "GET /dashboard net::ERR_ABORTED",
+  "GET /settings net::ERR_ABORTED",
+  "GET /jobs/f7122a4f-31cc-4b4c-a8f5-68a9e580a8db net::ERR_ABORTED"
+ ],
+ "screens": [
+  {
+   "step": "money",
+   "url": "/money",
+   "vitals": {
+    "lcp": 4336,
+    "cls": 0.0006735214248505027,
+    "tbt": 333,
+    "inp": 40
+   },
+   "jsBytes": 317695,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J4-money-01-money.png"
+  },
+  {
+   "step": "overdue job",
+   "url": "/jobs/f7122a4f-31cc-4b4c-a8f5-68a9e580a8db",
+   "vitals": {
+    "lcp": 4336,
+    "cls": 0.0006735214248505027,
+    "tbt": 1021,
+    "inp": 40
+   },
+   "jsBytes": 323275,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J4-money-02-overdue-job.png"
+  },
+  {
+   "step": "reminder sent",
+   "url": "/jobs/f7122a4f-31cc-4b4c-a8f5-68a9e580a8db",
+   "vitals": {
+    "lcp": 4336,
+    "cls": 0.0006735214248505027,
+    "tbt": 1198,
+    "inp": 40
+   },
+   "jsBytes": 420249,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/run-52514077969/shots/J4-money-03-reminder-sent.png"
+  }
+ ]
+}
