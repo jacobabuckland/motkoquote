@@ -22,6 +22,16 @@ run, or reply one word. The three one-time setup items need the GitHub website
 5. **Subscription removal (#882 is live).** Add S3, then **Actions > "Cancel old subscriptions" > Run workflow**, read the dry run, approve. Then in Stripe remove `STRIPE_SUBSCRIPTION_PRICE_ID` and archive the £9.99 price (Stripe dashboard on your phone; I cannot do it).
 6. **Pricing change (PRs #883, #884, #885).** Not ready to merge yet; each waits on the previous. Reply **`start date <date>`** and I will re-point them, put the date in the notice for you to approve, and tell you the order of taps.
 
+## Production-ready mission (`docs/rebuild/PRODUCTION.md`)
+
+I built the measuring instruments but **cannot take a baseline** (and so cannot start fixing) without a test backend. One-time, from your phone browser:
+
+- **P1:** Supabase: create a second project named `motko-test` (not production). Reply **`test project made`** and add its secrets in GitHub: `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_SUPABASE_SERVICE_ROLE_KEY`.
+- **P2:** Vercel: add a Preview environment pointing at those values. Reply **`preview ready`** with its URL.
+- I then add "Apply migrations to the test project" and a seed workflow, you approve them, and I write J1 to J6 against the preview and take the baseline.
+- **P3:** Reviewer model: reply **`use claude`** to let the usability review use an Anthropic key, or tell me another provider.
+- **P4 (recovery gate):** Supabase dashboard > Project Settings > Database > Backups: confirm **Point in time recovery** is on, then reply **`pitr on`** or **`pitr off`**. I cannot see this from here.
+
 ## Decisions waiting on you (reply one word)
 
 - **Pipeline Scenario 1: `waive` or `fix`.** See the status report. I recommend `waive` for 14 days (a re-record needs an Anthropic key).

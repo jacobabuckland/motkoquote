@@ -1,0 +1,40 @@
+name: Production measure
+
+# Runs the Playwright journeys on the throttled phone profile (390x844, CPU 4x,
+# Fast 4G or Slow 3G) against a URL and uploads the raw results. Manual trigger.
+# Journeys other than public-smoke need a seeded TEST backend and account:
+#   E2E_BASE_URL (preview or staging), E2E_EMAIL, E2E_PASSWORD  (Actions secrets)
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: URL to measure
+        default: https://motko.app
+      journey:
+        description: Journey (public-smoke now; j1..j6 once a test backend exists)
+        default: public-smoke
+      network:
+        description: fast4g or slow3g
+        default: fast4g
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Measure (3 runs)
+        run: npx tsx scripts/production/measure.ts --base="${{ inputs.base_url }}" --journey="${{ inputs.journey }}" --network="${{ inputs.network }}" --runs=3 --label="${{ github.run_id }}"
+      - name: Medians
+        run: npx tsx scripts/production/scorecard.ts "${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-measure-${{ github.run_id }}
+          path: harness/results/production/${{ github.run_id }}
