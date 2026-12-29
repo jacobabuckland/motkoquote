@@ -1,0 +1,125 @@
+{
+ "journey": "J6-customer",
+ "network": "slow3g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:46:08.874Z",
+ "completed": true,
+ "timeToDoneMs": 23992,
+ "actions": {
+  "taps": 7,
+  "keystrokes": 10,
+  "screens": 5
+ },
+ "waits": [
+  {
+   "step": "open the quote link",
+   "ms": 10053,
+   "cause": "render",
+   "visibleProgress": false
+  },
+  {
+   "step": "open the contract link",
+   "ms": 1018,
+   "cause": "render",
+   "visibleProgress": false
+  },
+  {
+   "step": "open the invoice link",
+   "ms": 1025,
+   "cause": "render",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 10053,
+ "deadEnds": [],
+ "noise": 1,
+ "consoleErrors": [],
+ "failedRequests": [],
+ "screens": [
+  {
+   "step": "quote",
+   "url": "/q/2faeeb66-732a-4ca8-b811-d9580611905c",
+   "vitals": {
+    "lcp": 2120,
+    "cls": 0.0005476082771944555,
+    "tbt": 104,
+    "inp": null
+   },
+   "jsBytes": 309465,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J6-customer-01-quote.png"
+  },
+  {
+   "step": "accepted",
+   "url": "/q/2faeeb66-732a-4ca8-b811-d9580611905c",
+   "vitals": {
+    "lcp": 2120,
+    "cls": 0.0005476082771944555,
+    "tbt": 386,
+    "inp": 40
+   },
+   "jsBytes": 309465,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J6-customer-02-accepted.png"
+  },
+  {
+   "step": "contract",
+   "url": "/c/e81b2f82-2a7c-422d-af84-c58e71720cf9",
+   "vitals": {
+    "lcp": 828,
+    "cls": 0,
+    "tbt": 0,
+    "inp": null
+   },
+   "jsBytes": 310414,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J6-customer-03-contract.png"
+  },
+  {
+   "step": "signed",
+   "url": "/c/e81b2f82-2a7c-422d-af84-c58e71720cf9",
+   "vitals": {
+    "lcp": 828,
+    "cls": 0,
+    "tbt": 119,
+    "inp": 32
+   },
+   "jsBytes": 310414,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J6-customer-04-signed.png"
+  },
+  {
+   "step": "invoice",
+   "url": "/i/6472374c-fe55-45ba-a114-bf0796fcb81b",
+   "vitals": {
+    "lcp": 844,
+    "cls": 0,
+    "tbt": 0,
+    "inp": null
+   },
+   "jsBytes": 310599,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J6-customer-05-invoice.png"
+  }
+ ]
+}

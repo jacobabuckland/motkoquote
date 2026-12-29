@@ -1,0 +1,62 @@
+name: Nightly database backup
+
+# An off-Supabase copy of production, every night, kept 14 days. Independent of
+# Supabase's own backups (free plan: none to restore from; Pro: daily, 7 days).
+# The dump holds customer data, so it is ENCRYPTED before it leaves this job.
+# Restore steps: docs/rebuild/RESTORE.md.
+#
+# Secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, SUPABASE_PROJECT_REF
+# (the same three as "Apply migrations") and BACKUP_PASSPHRASE (new: a long
+# random phrase; keep a copy in your password manager, without it a backup
+# cannot be opened).
+
+on:
+  schedule:
+    - cron: "47 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Check the secrets are set
+        env:
+          A: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          B: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          C: ${{ secrets.SUPABASE_PROJECT_REF }}
+          D: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          for v in A B C D; do if [ -z "${!v}" ]; then echo "::error::A backup secret is missing (SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, SUPABASE_PROJECT_REF, BACKUP_PASSPHRASE)."; exit 1; fi; done
+      - name: Dump
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --password "$SUPABASE_DB_PASSWORD"
+          mkdir -p out
+          supabase db dump --linked -f out/schema.sql
+          supabase db dump --linked --data-only --use-copy -s public,auth -f out/data.sql
+          supabase db dump --linked --role-only -f out/roles.sql
+          test -s out/schema.sql && test -s out/data.sql
+          tar -C out -czf dump.tgz .
+      - name: Encrypt
+        env:
+          P: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$P" --symmetric --cipher-algo AES256 -o "motko-$(date -u +%F).tgz.gpg" dump.tgz
+          ls -l motko-*.tgz.gpg
+          # Prove it opens before we trust it.
+          gpg --batch --pinentry-mode loopback --passphrase "$P" -d motko-*.tgz.gpg | tar -tz | head -5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motko-db-backup-${{ github.run_id }}
+          path: motko-*.tgz.gpg
+          retention-days: 14
+          if-no-files-found: error
