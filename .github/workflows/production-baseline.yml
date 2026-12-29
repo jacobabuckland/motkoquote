@@ -1,0 +1,101 @@
+name: Production baseline (local backend)
+
+# Starts a LOCAL Supabase in Docker (every migration applied), seeds invented
+# data, builds the app against it, and runs the six journeys on the throttled
+# phone profile. Nothing here touches production: Stripe is unset, Resend is a
+# no-op key, Twilio is unset, and the send journeys refuse to run otherwise.
+#
+# Runs on every push to claude/production-* branches and on demand. Results are
+# pushed to the `production-results` branch (and kept as an artifact) so the
+# next change can be measured against them.
+#
+# Secret (optional, needed for J1 and J2 which call the model, and the review):
+#   ANTHROPIC_API_KEY
+
+on:
+  push:
+    branches: ["claude/production-**"]
+  workflow_dispatch:
+    inputs:
+      journeys:
+        description: Comma list
+        default: j1,j2,j3,j4,j5,j6
+      runs:
+        description: Runs per journey
+        default: "3"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: production-baseline-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JOURNEYS: ${{ inputs.journeys || 'j1,j2,j3,j4,j5,j6' }}
+  RUNS: ${{ inputs.runs || '3' }}
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Local Supabase with every migration
+        run: bash scripts/ci/local-backend.sh > backend.env
+      - name: Seed the demo trade
+        run: |
+          set -a; . ./backend.env; set +a
+          NEXT_PUBLIC_SUPABASE_URL="$API_URL" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" npx tsx scripts/seed-demo-contractor.ts
+      - name: Build the app against it
+        run: |
+          set -a; . ./backend.env; set +a
+          export NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" NEXT_PUBLIC_APP_URL=http://localhost:3100
+          export RESEND_API_KEY=noop ANTHROPIC_API_KEY="${{ secrets.ANTHROPIC_API_KEY }}"
+          npm run build
+          nohup npx next start -p 3100 > next.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs localhost:3100/login >/dev/null && break; sleep 2; done
+      - name: Journeys (Fast 4G)
+        run: |
+          set -a; . ./backend.env; set +a
+          export NEXT_PUBLIC_SUPABASE_URL="$API_URL" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          J="$JOURNEYS"
+          if [ -z "${{ secrets.ANTHROPIC_API_KEY }}" ]; then J=$(echo "$J" | sed 's/j1,//; s/j2,//; s/,j1//; s/,j2//'); echo "No ANTHROPIC_API_KEY: skipping j1 and j2"; fi
+          npx tsx scripts/production/measure.ts --base=http://localhost:3100 --journey="$J" --runs="$RUNS" --network=fast4g --label="run-${{ github.run_id }}"
+      - name: Journeys (Slow 3G, one run each)
+        run: |
+          set -a; . ./backend.env; set +a
+          export NEXT_PUBLIC_SUPABASE_URL="$API_URL" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          npx tsx scripts/production/measure.ts --base=http://localhost:3100 --journey=j3,j4,j5,j6 --runs=1 --network=slow3g --label="run-${{ github.run_id }}"
+        continue-on-error: true
+      - name: Usability review (needs ANTHROPIC_API_KEY)
+        if: always() && env.HAS_KEY == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npx tsx scripts/production/review.ts "run-${{ github.run_id }}"
+        continue-on-error: true
+      - name: Medians
+        if: always()
+        run: npx tsx scripts/production/scorecard.ts "run-${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-baseline-${{ github.run_id }}
+          path: harness/results/production/run-${{ github.run_id }}
+      - name: Publish results to the production-results branch
+        if: always()
+        run: |
+          rm -f harness/results/production/run-${{ github.run_id }}/auth.json
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          D=$(mktemp -d); cp -r harness/results/production/run-${{ github.run_id }} "$D/"
+          npx tsx scripts/production/scorecard.ts "run-${{ github.run_id }}" > "$D/run-${{ github.run_id }}/medians.md" || true
+          echo "${{ github.sha }} ${{ github.ref_name }}" > "$D/run-${{ github.run_id }}/commit.txt"
+          if git fetch origin production-results; then git checkout -f -B production-results FETCH_HEAD; else git checkout -f --orphan production-results; git rm -rf . -q || true; fi
+          mkdir -p runs && cp -r "$D/run-${{ github.run_id }}" runs/
+          git add runs && git commit -m "Results for ${{ github.sha }} (run ${{ github.run_id }})" && git push origin production-results

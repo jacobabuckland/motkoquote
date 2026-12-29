@@ -1,0 +1,79 @@
+{
+ "journey": "J4-money",
+ "network": "fast4g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:43:10.762Z",
+ "completed": true,
+ "timeToDoneMs": 9772,
+ "actions": {
+  "taps": 4,
+  "keystrokes": 0,
+  "screens": 3
+ },
+ "waits": [
+  {
+   "step": "open the app",
+   "ms": 2831,
+   "cause": "render",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 2831,
+ "deadEnds": [],
+ "noise": 0,
+ "consoleErrors": [],
+ "failedRequests": [],
+ "screens": [
+  {
+   "step": "money",
+   "url": "/money",
+   "vitals": {
+    "lcp": 1152,
+    "cls": 0.000802808943445876,
+    "tbt": 265,
+    "inp": 32
+   },
+   "jsBytes": 406296,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J4-money-01-money.png"
+  },
+  {
+   "step": "overdue job",
+   "url": "/jobs/1bc95cff-5af3-477b-9328-0a60d2f85b33",
+   "vitals": {
+    "lcp": 1152,
+    "cls": 0.000802808943445876,
+    "tbt": 552,
+    "inp": 32
+   },
+   "jsBytes": 411877,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J4-money-02-overdue-job.png"
+  },
+  {
+   "step": "reminder sent",
+   "url": "/jobs/1bc95cff-5af3-477b-9328-0a60d2f85b33",
+   "vitals": {
+    "lcp": 1152,
+    "cls": 0.000802808943445876,
+    "tbt": 660,
+    "inp": 32
+   },
+   "jsBytes": 444051,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J4-money-03-reminder-sent.png"
+  }
+ ]
+}

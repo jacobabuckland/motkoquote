@@ -24,13 +24,11 @@ run, or reply one word. The three one-time setup items need the GitHub website
 
 ## Production-ready mission (`docs/rebuild/PRODUCTION.md`)
 
-I built the measuring instruments but **cannot take a baseline** (and so cannot start fixing) without a test backend. One-time, from your phone browser:
+The baseline now runs on a **local** Supabase inside GitHub Actions, so nothing here blocks it. When you add a `motko-test` project and preview, I re-baseline against it (Stripe test mode, no-op Resend/Twilio; send journeys refuse to run otherwise).
 
-- **P1:** Supabase: create a second project named `motko-test` (not production). Reply **`test project made`** and add its secrets in GitHub: `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_SUPABASE_SERVICE_ROLE_KEY`.
-- **P2:** Vercel: add a Preview environment pointing at those values. Reply **`preview ready`** with its URL.
-- I then add "Apply migrations to the test project" and a seed workflow, you approve them, and I write J1 to J6 against the preview and take the baseline.
-- **P3:** Reviewer model: reply **`use claude`** to let the usability review use an Anthropic key, or tell me another provider.
-- **P4 (recovery gate):** Supabase dashboard > Project Settings > Database > Backups: confirm **Point in time recovery** is on, then reply **`pitr on`** or **`pitr off`**. I cannot see this from here.
+- **Add secret `ANTHROPIC_API_KEY`** (console.anthropic.com > API keys). One key does both jobs: J1 and J2 call the model to draft a quote, and the usability review uses it. Without it those two journeys are skipped.
+- **Add secret `BACKUP_PASSPHRASE`** (a long random phrase, copy kept in your password manager), then run **Actions > "Nightly database backup" > Run workflow** once and check it goes green. Restore steps: `docs/rebuild/RESTORE.md`. Needs the three Supabase secrets already listed in S2.
+- **Recovery:** point-in-time recovery is off by your decision. Reply **`free`** or **`pro`** so I can record the plan (I cannot see it from here); the nightly copy is the safety net either way.
 
 ## Decisions waiting on you (reply one word)
 

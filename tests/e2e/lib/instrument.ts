@@ -110,12 +110,15 @@ export const startJourney = async (
     const reqBefore = inflight.size;
     const a = Date.now();
     await fn(page);
+    const fnMs = Date.now() - a;
+    const navigated = page.url() !== urlBefore;
     r.actions.taps += taps;
     r.actions.keystrokes += keys;
     // Time until the page visibly responds: a DOM change or a navigation.
-    let first = 0;
+    // A navigation is the whole load: the user sees the old screen or a blank until it finishes.
+    let first = navigated ? fnMs : 0;
     const deadline = a + 8000;
-    while (Date.now() < deadline) {
+    while (!navigated && Date.now() < deadline) {
       const m = await page.evaluate(() => (window as unknown as { __m: { mut: number } }).__m?.mut ?? 0).catch(() => before + 1);
       if (m !== before || page.url() !== urlBefore) { first = Date.now() - a; break; }
       await page.waitForTimeout(25);

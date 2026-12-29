@@ -6,7 +6,7 @@ import type { JourneyResult } from "../../tests/e2e/lib/instrument";
 const dir = `harness/results/production/${process.argv[2]}`;
 const med = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
 const rows: Record<string, JourneyResult[]> = {};
-for (const f of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+for (const f of readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "auth.json")) {
   const r = JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as JourneyResult;
   (rows[`${r.journey} @ ${r.network}`] ??= []).push(r);
 }

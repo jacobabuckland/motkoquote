@@ -1,0 +1,62 @@
+{
+ "journey": "J5-cost",
+ "network": "fast4g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:44:04.829Z",
+ "completed": true,
+ "timeToDoneMs": 9618,
+ "actions": {
+  "taps": 5,
+  "keystrokes": 15,
+  "screens": 2
+ },
+ "waits": [
+  {
+   "step": "open the job",
+   "ms": 3287,
+   "cause": "render",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 3287,
+ "deadEnds": [],
+ "noise": 0,
+ "consoleErrors": [],
+ "failedRequests": [],
+ "screens": [
+  {
+   "step": "job",
+   "url": "/jobs/87f808f2-7716-43ec-9d1f-4e13c9a20697",
+   "vitals": {
+    "lcp": 832,
+    "cls": 0,
+    "tbt": 253,
+    "inp": null
+   },
+   "jsBytes": 403569,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J5-cost-01-job.png"
+  },
+  {
+   "step": "cost recorded",
+   "url": "/jobs/87f808f2-7716-43ec-9d1f-4e13c9a20697",
+   "vitals": {
+    "lcp": 832,
+    "cls": 0,
+    "tbt": 677,
+    "inp": 80
+   },
+   "jsBytes": 403569,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J5-cost-02-cost-recorded.png"
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "journey": "J3-fix-and-send",
+ "network": "fast4g",
+ "base": "http://localhost:3100",
+ "startedAt": "2026-12-29T11:42:54.901Z",
+ "completed": true,
+ "timeToDoneMs": 14719,
+ "actions": {
+  "taps": 9,
+  "keystrokes": 5,
+  "screens": 5
+ },
+ "waits": [
+  {
+   "step": "open the app",
+   "ms": 2842,
+   "cause": "render",
+   "visibleProgress": false
+  }
+ ],
+ "slowestWaitMs": 2842,
+ "deadEnds": [],
+ "noise": 0,
+ "consoleErrors": [],
+ "failedRequests": [],
+ "screens": [
+  {
+   "step": "home",
+   "url": "/dashboard",
+   "vitals": {
+    "lcp": 1136,
+    "cls": 0.000802808943445876,
+    "tbt": 277,
+    "inp": null
+   },
+   "jsBytes": 406296,
+   "axe": {
+    "serious": 1,
+    "critical": 0,
+    "rules": [
+     "label-content-name-mismatch"
+    ]
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J3-fix-and-send-01-home.png"
+  },
+  {
+   "step": "jobs",
+   "url": "/jobs",
+   "vitals": {
+    "lcp": 1136,
+    "cls": 0.000802808943445876,
+    "tbt": 646,
+    "inp": 40
+   },
+   "jsBytes": 406296,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J3-fix-and-send-02-jobs.png"
+  },
+  {
+   "step": "job",
+   "url": "/jobs/e67598bb-58d9-49dc-ab6e-9c2a0efb560c",
+   "vitals": {
+    "lcp": 1136,
+    "cls": 0.000802808943445876,
+    "tbt": 775,
+    "inp": 48
+   },
+   "jsBytes": 409664,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J3-fix-and-send-03-job.png"
+  },
+  {
+   "step": "quote editor",
+   "url": "/jobs/e67598bb-58d9-49dc-ab6e-9c2a0efb560c/quote",
+   "vitals": {
+    "lcp": 1136,
+    "cls": 0.000802808943445876,
+    "tbt": 868,
+    "inp": 48
+   },
+   "jsBytes": 441838,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J3-fix-and-send-04-quote-editor.png"
+  },
+  {
+   "step": "sent",
+   "url": "/jobs/e67598bb-58d9-49dc-ab6e-9c2a0efb560c",
+   "vitals": {
+    "lcp": 1136,
+    "cls": 0.0012563546340706977,
+    "tbt": 948,
+    "inp": 48
+   },
+   "jsBytes": 463197,
+   "axe": {
+    "serious": 0,
+    "critical": 0,
+    "rules": []
+   },
+   "screenshot": "harness/results/production/local-backend-baseline/shots/J3-fix-and-send-05-sent.png"
+  }
+ ]
+}
