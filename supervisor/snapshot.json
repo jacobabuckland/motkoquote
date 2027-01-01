@@ -1,14 +1,14 @@
 {
-  "taken_at": "2027-01-01T11:51:12.220Z",
+  "taken_at": "2027-01-01T20:30:27.781Z",
   "main": {
     "sha": "e5f4d6064a5c8cfa509abf4341527ec3baf439ca",
-    "ci": "green",
-    "run_url": "https://github.com/jacobabuckland/motkoquote/actions/runs/52508625295"
+    "ci": "pending",
+    "run_url": null
   },
   "live_checks": {
     "state": "red",
-    "run_url": "https://github.com/jacobabuckland/motkoquote/actions/runs/52984380971",
-    "completed_at": "2026-12-31T14:47:20Z",
+    "run_url": "https://github.com/jacobabuckland/motkoquote/actions/runs/53156902707",
+    "completed_at": "2027-01-01T15:13:40Z",
     "stale": false
   },
   "tickets": {
